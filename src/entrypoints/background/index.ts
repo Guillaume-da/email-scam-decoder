@@ -1,9 +1,17 @@
 import { browser } from 'wxt/browser';
 import { defineBackground } from 'wxt/sandbox';
+import { analyzeEmail } from '../../core/engine';
 import { binaryStringToBytes } from '../../core/parsing/bytes';
 import { parseEmail } from '../../core/parsing/parse-email';
-import type { AnalyzeRequest, AnalyzeResponse, ParseSummary } from '../../types/messages';
+import { catalogEntry } from '../../core/rules/registry';
+import type {
+  AnalyzeRequest,
+  AnalyzeResponse,
+  AssessmentSummary,
+  ParseSummary,
+} from '../../types/messages';
 import type { ParsedEmail } from '../../types/parsed-email';
+import type { AnalysisContext } from '../../types/rule';
 
 /**
  * Service worker — parsing, et à partir de la phase 2, moteur de règles.
@@ -41,14 +49,56 @@ function summarize(email: ParsedEmail, parseMs: number): ParseSummary {
   };
 }
 
+/**
+ * Contexte d'analyse de la phase 2.
+ *
+ * Le carnet de contacts appris arrive en phase 4 : `A5`, `G1`, `G3` et `G4` restent donc muettes.
+ * Ce qui est déjà disponible, c'est l'identité du destinataire, lue dans `Delivered-To` — elle
+ * suffit à `A6`, l'usurpation du domaine de l'utilisateur.
+ */
+function buildContext(email: ParsedEmail): AnalysisContext {
+  const address = email.deliveredTo?.trim() ?? null;
+  return {
+    userAddress: address,
+    userDomain: address === null ? null : (address.split('@')[1]?.toLowerCase() ?? null),
+    knownContacts: [],
+    knownSenderDomains: [],
+    excludedAddresses: [],
+    excludedDomains: [],
+  };
+}
+
+function summarizeAssessment(outcome: ReturnType<typeof analyzeEmail>): AssessmentSummary {
+  return {
+    level: outcome.level,
+    score: outcome.score,
+    hasCritical: outcome.hasCritical,
+    byCategory: outcome.byCategory,
+    findings: outcome.findings.map((finding) => ({
+      ruleId: finding.ruleId,
+      label: catalogEntry(finding.ruleId)?.label ?? finding.ruleId,
+      category: finding.category,
+      surface: finding.surface,
+      severity: finding.severity,
+      isCritical: finding.isCritical === true,
+      evidence: finding.evidence,
+    })),
+    failedRules: outcome.failedRules,
+    analysisMs: outcome.analysisMs,
+  };
+}
+
 async function handleAnalyze(request: AnalyzeRequest): Promise<AnalyzeResponse> {
   const startedAt = performance.now();
   try {
     const email = await parseEmail(binaryStringToBytes(request.rawBinary));
+    const parseMs = Math.round(performance.now() - startedAt);
+
     return {
       type: 'parsed',
       messageKey: request.messageKey,
-      summary: summarize(email, Math.round(performance.now() - startedAt)),
+      summary: summarize(email, parseMs),
+      assessment: summarizeAssessment(analyzeEmail(email, buildContext(email))),
     };
   } catch (cause) {
     // Un message malformé ne doit pas faire taire l'extension : l'échec est nommé et remonté,

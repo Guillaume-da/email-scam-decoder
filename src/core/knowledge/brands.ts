@@ -1,0 +1,95 @@
+/**
+ * Catalogue des marques.
+ *
+ * Sert trois usages distincts, et c'est pour ça qu'il porte à la fois des libellés et des domaines :
+ *
+ * - `A1` cherche un libellé de marque dans le nom affiché, absent du domaine réel ;
+ * - `C1` compare un domaine de lien aux domaines connus, à faible distance d'édition ;
+ * - `C3` cherche un domaine de marque placé en sous-domaine ou dans le chemin ;
+ * - `B3` fait de l'échec DMARC une règle couperet quand le `From` prétend être une marque.
+ *
+ * Liste volontairement courte et française. Une liste longue augmente mécaniquement les faux
+ * positifs de `C1` : chaque marque ajoutée est un nouveau centre autour duquel des domaines
+ * légitimes sans rapport tombent dans le rayon de la distance d'édition.
+ */
+
+export type Brand = {
+  /** Identifiant stable, affiché dans les preuves. */
+  name: string;
+  /** Domaines enregistrables légitimes de la marque. */
+  domains: string[];
+  /** Formes rencontrées dans un nom affiché, en minuscules et sans accents. */
+  aliases: string[];
+};
+
+export const BRANDS: readonly Brand[] = [
+  { name: 'PayPal', domains: ['paypal.com', 'paypal.fr'], aliases: ['paypal'] },
+  {
+    name: 'Microsoft',
+    domains: ['microsoft.com', 'office365.com', 'outlook.com', 'live.com'],
+    aliases: ['microsoft', 'microsoft 365', 'office 365', 'm365', 'outlook'],
+  },
+  { name: 'Apple', domains: ['apple.com', 'icloud.com'], aliases: ['apple', 'icloud'] },
+  { name: 'Google', domains: ['google.com', 'gmail.com'], aliases: ['google', 'gmail'] },
+  { name: 'Amazon', domains: ['amazon.fr', 'amazon.com'], aliases: ['amazon'] },
+  { name: 'Netflix', domains: ['netflix.com'], aliases: ['netflix'] },
+  { name: 'LinkedIn', domains: ['linkedin.com'], aliases: ['linkedin'] },
+  { name: 'GitHub', domains: ['github.com'], aliases: ['github'] },
+  {
+    name: 'La Poste',
+    domains: ['laposte.fr', 'laposte.net', 'colissimo.fr'],
+    aliases: ['la poste', 'laposte', 'colissimo'],
+  },
+  {
+    name: 'Impôts',
+    domains: ['impots.gouv.fr', 'dgfip.finances.gouv.fr'],
+    aliases: [
+      'impots',
+      'impots.gouv.fr',
+      'dgfip',
+      'direction generale des finances',
+      // Volontairement absent : « administration fiscale ». Trop générique — il désigne
+      // l'institution, pas une marque, et le porter ferait déclencher A1 sur toute correspondance
+      // administrative légitime. Voir tests/fixtures/legitimate/admin-fiscal-legit.eml.
+    ],
+  },
+  { name: 'Ameli', domains: ['ameli.fr'], aliases: ['ameli', 'assurance maladie'] },
+  { name: 'CAF', domains: ['caf.fr'], aliases: ['caf', 'allocations familiales'] },
+  { name: 'ANTS', domains: ['ants.gouv.fr'], aliases: ['ants', 'carte grise'] },
+  { name: 'Orange', domains: ['orange.fr'], aliases: ['orange'] },
+  { name: 'SFR', domains: ['sfr.fr'], aliases: ['sfr'] },
+  { name: 'Free', domains: ['free.fr'], aliases: ['free mobile'] },
+  { name: 'EDF', domains: ['edf.fr'], aliases: ['edf'] },
+  { name: 'Chronopost', domains: ['chronopost.fr'], aliases: ['chronopost'] },
+  { name: 'DHL', domains: ['dhl.com', 'dhl.fr'], aliases: ['dhl'] },
+  { name: 'Banque Méridien', domains: ['banque-meridien.fr'], aliases: ['banque meridien'] },
+];
+
+/** Minuscules, sans accents, ponctuation réduite à des espaces. */
+export function normalizeLabel(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+const DOMAIN_INDEX = new Map<string, Brand>();
+for (const brand of BRANDS) {
+  for (const domain of brand.domains) DOMAIN_INDEX.set(domain, brand);
+}
+
+export function brandByDomain(registrableDomain: string): Brand | null {
+  return DOMAIN_INDEX.get(registrableDomain.toLowerCase()) ?? null;
+}
+
+/** Toutes les marques citées dans un texte libre — nom affiché, sujet. */
+export function brandsMentionedIn(text: string): Brand[] {
+  const normalized = ` ${normalizeLabel(text)} `;
+  return BRANDS.filter((brand) =>
+    brand.aliases.some((alias) => normalized.includes(` ${normalizeLabel(alias)} `)),
+  );
+}
+
+export const BRAND_DOMAINS: readonly string[] = BRANDS.flatMap((brand) => brand.domains);

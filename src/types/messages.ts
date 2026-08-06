@@ -17,8 +17,10 @@ export type AnalyzeRequest = {
 };
 
 /**
- * Résumé de la phase 1. Il grandira en `RiskAssessment` à la phase 2, quand les règles existeront.
- * Volontairement sans corps de message : rien de plus que ce que l'appelant doit afficher.
+ * Ce que le service worker renvoie.
+ *
+ * Volontairement sans corps de message : rien de plus que ce que l'appelant doit afficher. La
+ * phase 3 y ajoutera les textes pédagogiques, qui vivent dans `core/knowledge` et non ici.
  */
 export type ParseSummary = {
   subject: string;
@@ -38,8 +40,35 @@ export type ParseSummary = {
   parseMs: number;
 };
 
+/** Un signal, réduit à ce qui s'affiche. */
+export type FindingSummary = {
+  ruleId: string;
+  label: string;
+  category: string;
+  surface: string;
+  severity: string;
+  isCritical: boolean;
+  evidence: Array<{ label: string; value: string }>;
+};
+
+export type AssessmentSummary = {
+  /** `aucun` ne veut pas dire « sûr » : au mieux « aucun signal détecté » (§2.2). */
+  level: string;
+  score: number;
+  hasCritical: boolean;
+  byCategory: Record<string, number>;
+  findings: FindingSummary[];
+  failedRules: Array<{ ruleId: string; message: string }>;
+  analysisMs: number;
+};
+
 export type AnalyzeResponse =
-  | { type: 'parsed'; messageKey: string; summary: ParseSummary }
+  | {
+      type: 'parsed';
+      messageKey: string;
+      summary: ParseSummary;
+      assessment: AssessmentSummary;
+    }
   | { type: 'parse-error'; messageKey: string; message: string };
 
 export type ExtensionMessage = AnalyzeRequest;

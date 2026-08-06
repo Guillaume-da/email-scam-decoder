@@ -1,0 +1,55 @@
+import type { Finding } from '../../../types/finding';
+import type { Rule } from '../../../types/rule';
+import { registrableDomainOf } from '../../knowledge/registrable-domain';
+import { embeddedUrlsOf, parseHref } from '../../knowledge/url';
+import { makeFinding } from '../make-finding';
+
+/**
+ * `C7` — une URL en contient une autre.
+ *
+ * Deux usages partagent exactement cette forme : le suivi de clics d'un ESP, et la redirection
+ * ouverte dont un attaquant se sert pour emprunter la réputation d'un domaine de confiance. La
+ * forme ne les sépare pas — seule la destination le fait, et c'est `C5` qui la juge.
+ *
+ * `C7` se contente donc de **rendre visible ce qui était encodé**, à poids faible. Sa valeur est
+ * pédagogique : montrer à l'utilisateur que l'adresse qu'il croyait lire en contenait une autre.
+ * Vérifié sur le corpus, ce signal apparaît tel quel sur une newsletter parfaitement légitime.
+ */
+export const c7OpenRedirect: Rule = {
+  id: 'C7',
+  category: 'c-links',
+  weight: 15,
+  defaultSeverity: 'low',
+
+  detect(email) {
+    const findings: Finding[] = [];
+    const seen = new Set<string>();
+
+    for (const link of email.links) {
+      const embedded = embeddedUrlsOf(link.href)[0];
+      if (embedded === undefined || seen.has(link.href)) continue;
+      seen.add(link.href);
+
+      const visibleHost = parseHref(link.href)?.host;
+      const hiddenHost = parseHref(embedded)?.host;
+      if (hiddenHost == null) continue;
+
+      findings.push(
+        makeFinding({
+          ruleId: 'C7',
+          category: 'c-links',
+          surface: 'link-domain',
+          severity: 'low',
+          weight: 15,
+          evidence: [
+            { label: 'Domaine visible dans l’adresse', value: visibleHost ?? '—' },
+            { label: 'Domaine réellement encodé dedans', value: registrableDomainOf(hiddenHost) },
+            { label: 'Adresse encodée', value: embedded },
+          ],
+        }),
+      );
+    }
+
+    return findings;
+  },
+};

@@ -87,14 +87,32 @@ async function analyze(message: RawMessage): Promise<void> {
     return;
   }
 
-  const { summary } = response;
+  const { summary, assessment } = response;
+  const critical = assessment.findings.filter((finding) => finding.isCritical).length;
+
   console.info(
-    `${LOG} analysé en ${roundTrip} ms (dont ${summary.parseMs} ms de parsing) · ` +
-      `spf ${summary.auth.spf} · dkim ${summary.auth.dkim} · dmarc ${summary.auth.dmarc} · ` +
-      `${summary.counts.links} lien(s) dont ${summary.counts.hiddenLinks} masqué(s) · ` +
-      `${summary.counts.attachments} PJ · ${summary.counts.received} saut(s)`,
+    `${LOG} ${assessment.level.toUpperCase()} · score ${assessment.score} · ` +
+      `${assessment.findings.length} signal(aux)${critical > 0 ? ` dont ${critical} critique(s)` : ''} · ` +
+      `${roundTrip} ms (parsing ${summary.parseMs} ms, règles ${assessment.analysisMs} ms)`,
   );
-  console.debug(`${LOG} résumé`, summary);
+
+  for (const finding of assessment.findings) {
+    console.info(
+      `${LOG}   ${finding.isCritical ? '⚠ ' : ''}${finding.ruleId} ${finding.label} [${finding.surface}]\n` +
+        finding.evidence.map((item) => `        ${item.label} : ${item.value}`).join('\n'),
+    );
+  }
+
+  if (assessment.findings.length === 0) {
+    // Jamais « ce message est sûr » (§2.2).
+    console.info(`${LOG}   aucun signal détecté — cela ne garantit pas la légitimité du message`);
+  }
+  if (assessment.failedRules.length > 0) {
+    console.warn(`${LOG} règles en échec`, assessment.failedRules);
+  }
+
+  // Livrable de la phase 2 (§9) : sortie JSON complète, avant toute interface.
+  console.debug(`${LOG} JSON`, JSON.stringify({ summary, assessment }, null, 2));
 }
 
 async function probe(): Promise<void> {

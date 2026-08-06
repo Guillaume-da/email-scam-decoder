@@ -1,0 +1,45 @@
+import type { Rule } from '../../../types/rule';
+import { domainOf } from '../../parsing/addresses';
+import { makeFinding } from '../make-finding';
+
+/**
+ * `A7` — l'identifiant du message est émis par un autre domaine que l'expéditeur.
+ *
+ * Signal très bruyant, et le §6 le dit lui-même. Tout routeur génère le `Message-ID` sur son propre
+ * domaine : sur le corpus, il apparaît sur des newsletters, des notifications SaaS et des messages
+ * transactionnels tous parfaitement légitimes.
+ *
+ * Conservé à poids très faible parce qu'il a une valeur réelle **en combinaison** : associé à une
+ * divergence d'enveloppe et à un échec d'alignement, il confirme que le message n'a pas été émis
+ * par l'infrastructure qu'il prétend. Seul, il ne doit jamais faire franchir un seuil — d'où
+ * 6 points, sous le premier palier.
+ */
+export const a7MessageIdMismatch: Rule = {
+  id: 'A7',
+  category: 'a-identity',
+  weight: 6,
+  defaultSeverity: 'info',
+
+  detect(email) {
+    const from = email.from;
+    if (from === null || email.messageId === null) return [];
+
+    const idDomain = domainOf(email.messageId);
+    if (idDomain.length === 0 || idDomain === from.domain) return [];
+
+    return [
+      makeFinding({
+        ruleId: 'A7',
+        category: 'a-identity',
+        surface: 'sender-domain',
+        severity: 'info',
+        weight: 6,
+        confidence: 0.7,
+        evidence: [
+          { label: 'Domaine de l’expéditeur', value: from.domain },
+          { label: 'Domaine de l’identifiant du message', value: idDomain },
+        ],
+      }),
+    ];
+  },
+};

@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { RETIRED_RULE_IDS, RULE_IDS } from '../src/core/rules/registry';
+import { CATALOG_IDS, RETIRED_RULE_IDS } from '../src/core/rules/registry';
 import { RISK_LEVELS } from '../src/types/finding';
 
 /**
@@ -65,10 +65,17 @@ describe('corpus — identifiants de règles', () => {
     expect(leaks).toEqual([]);
   });
 
-  // Le registre est vide en phase 0. Cette vérification prend effet en phase 2, dès la première
-  // règle enregistrée — et c'est elle qui empêche un `forbiddenRules` fantôme de passer inaperçu.
-  it.skipIf(RULE_IDS.size === 0)('ne cite que des règles présentes au registre', () => {
-    const unknown = [...cited].filter((rule) => !RULE_IDS.has(rule)).sort();
+  /**
+   * La vérification qui empêche un `forbiddenRules` fantôme de passer inaperçu.
+   *
+   * Elle porte sur le **catalogue**, pas sur le registre : `expectations.json` cite légitimement
+   * des règles des phases suivantes, et les rejeter reviendrait à interdire au corpus de décrire
+   * ce que le moteur devra faire. Ce qui doit être impossible, c'est de citer un identifiant qui
+   * n'existe nulle part — une faute de frappe dans une règle interdite rend le test vert par
+   * accident, et la garantie anti-faux-positifs devient invérifiable.
+   */
+  it('ne cite que des identifiants présents au catalogue', () => {
+    const unknown = [...cited].filter((rule) => !CATALOG_IDS.has(rule)).sort();
     expect(unknown).toEqual([]);
   });
 });

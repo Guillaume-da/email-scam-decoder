@@ -200,14 +200,13 @@
       "primaryRule": "C3",
       "expectedRules": [
         "C3",
-        "A1",
-        "C5"
+        "A1"
       ],
       "forbiddenRules": [],
       "expectedLevel": {
         "min": "danger"
       },
-      "notes": "Le domaine enregistrable reel est espace-remboursement.top. Impose l'usage d'une liste de suffixes publics et non d'un simple split sur les points."
+      "notes": "Le domaine du lien et celui de l'expediteur sont le meme (espace-remboursement.top) : C5 ne peut pas se declencher. Faire passer C5 ici imposerait de comparer les hotes complets, ce qui declencherait la regle sur transporteur-livraison (www. contre le domaine nu), dont le plafond est aucun. Voir docs/adr/005. Le domaine enregistrable reel est espace-remboursement.top. Impose l'usage d'une liste de suffixes publics et non d'un simple split sur les points."
     },
     {
       "file": "malicious/c-links/c4-anchor-href-mismatch.eml",
