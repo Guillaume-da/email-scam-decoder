@@ -1,7 +1,10 @@
+import { browser } from 'wxt/browser';
 import { defineContentScript } from 'wxt/sandbox';
 import { detectInterface, findOpenMessage } from '../../adapters/gmail/dom-probe';
 import { warmUp } from '../../adapters/gmail/raw-cache';
-import { previewHeaders } from '../../core/parsing/bytes';
+import { bytesToBinaryString, previewHeaders } from '../../core/parsing/bytes';
+import type { AnalyzeRequest, AnalyzeResponse } from '../../types/messages';
+import type { RawMessage } from '../../types/message-source';
 import { createViewOmSource } from '../../adapters/gmail/view-om-source';
 import { MessageAccessError } from '../../types/message-source';
 
@@ -59,6 +62,41 @@ function reportMiss(): void {
   );
 }
 
+/**
+ * Envoie le brut au service worker et journalise ce qu'il en a tiré.
+ *
+ * Le content script ne parse rien : il n'embarque ni `postal-mime` ni le moteur, pour rester léger
+ * (§Stack). Le brut voyage en chaîne binaire, `runtime.sendMessage` sérialisant en JSON.
+ */
+async function analyze(message: RawMessage): Promise<void> {
+  const startedAt = performance.now();
+  const response = (await browser.runtime.sendMessage({
+    type: 'analyze',
+    rawBinary: bytesToBinaryString(message.raw),
+    messageKey: message.messageKey,
+  } satisfies AnalyzeRequest)) as AnalyzeResponse | undefined;
+
+  const roundTrip = Math.round(performance.now() - startedAt);
+
+  if (response === undefined) {
+    console.warn(`${LOG} le service worker n'a pas répondu`);
+    return;
+  }
+  if (response.type === 'parse-error') {
+    console.warn(`${LOG} message illisible : ${response.message}`);
+    return;
+  }
+
+  const { summary } = response;
+  console.info(
+    `${LOG} analysé en ${roundTrip} ms (dont ${summary.parseMs} ms de parsing) · ` +
+      `spf ${summary.auth.spf} · dkim ${summary.auth.dkim} · dmarc ${summary.auth.dmarc} · ` +
+      `${summary.counts.links} lien(s) dont ${summary.counts.hiddenLinks} masqué(s) · ` +
+      `${summary.counts.attachments} PJ · ${summary.counts.received} saut(s)`,
+  );
+  console.debug(`${LOG} résumé`, summary);
+}
+
 async function probe(): Promise<void> {
   const target = findOpenMessage();
   if (!target) {
@@ -82,7 +120,8 @@ async function probe(): Promise<void> {
       `${LOG} « ${peekSubject(headers)} » · ${message.raw.byteLength} octets · ${elapsed} ms` +
         `${breakdown ? ` [${breakdown}]` : ''} · source ${message.sourceId}`,
     );
-    console.info(`${LOG} en-têtes :\n${headers}`);
+
+    await analyze(message);
   } catch (error) {
     // Échec explicite, jamais muet : sans en-têtes, on ne dit rien du message (§2.2).
     if (error instanceof MessageAccessError) {
