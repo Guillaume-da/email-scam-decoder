@@ -22,6 +22,23 @@ export function readAccountIndex(pathname: string = location.pathname): string {
 }
 
 /**
+ * Gmail sert plusieurs interfaces sous le même domaine : la version bureau sous `/mail/u/N/`, la
+ * version mobile sous `/mail/mu/`, et le HTML simplifié sous `/mail/h/`. Les sélecteurs de cet
+ * adaptateur ne valent que pour la première.
+ *
+ * Sans ce test, une interface non prise en charge se signale par « 0 élément trouvé », ce qui se
+ * lit comme un sélecteur périmé et envoie le débogage dans la mauvaise direction.
+ */
+export type GmailInterface = 'desktop' | 'mobile' | 'basic-html' | 'unknown';
+
+export function detectInterface(pathname: string = location.pathname): GmailInterface {
+  if (/\/mail\/u\/\d+\b/.test(pathname)) return 'desktop';
+  if (/\/mail\/mu\b/.test(pathname)) return 'mobile';
+  if (/\/mail\/h\b/.test(pathname)) return 'basic-html';
+  return 'unknown';
+}
+
+/**
  * Trouve le message actuellement déplié.
  *
  * Un fil peut contenir plusieurs messages : c'est le cas que la matrice de validation surveille.

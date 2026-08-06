@@ -1,5 +1,5 @@
 import { defineContentScript } from 'wxt/sandbox';
-import { findOpenMessage } from '../../adapters/gmail/dom-probe';
+import { detectInterface, findOpenMessage } from '../../adapters/gmail/dom-probe';
 import { createViewOmSource } from '../../adapters/gmail/view-om-source';
 import { MessageAccessError } from '../../types/message-source';
 
@@ -14,10 +14,44 @@ const LOG = '[décodeur]';
 const source = createViewOmSource();
 
 let lastKey: string | null = null;
+let lastMissLoggedAt = 0;
+
+/**
+ * Diagnostic de l'absence de message.
+ *
+ * Sortir en silence quand rien n'est trouvé rend le spike indébogable : on ne distingue pas « pas
+ * de message ouvert » de « content script non injecté ». Le compte d'éléments candidats tranche —
+ * zéro candidat signale un sélecteur DOM périmé, plusieurs candidats sans message déplié signale
+ * une vue liste.
+ */
+function reportMiss(): void {
+  if (Date.now() - lastMissLoggedAt < 3000) return;
+  lastMissLoggedAt = Date.now();
+
+  const ui = detectInterface();
+  if (ui !== 'desktop') {
+    console.warn(
+      `${LOG} interface Gmail « ${ui} » non prise en charge (${location.pathname}). ` +
+        'Les sélecteurs de cet adaptateur ne valent que pour la version bureau, sous /mail/u/N/.',
+    );
+    return;
+  }
+
+  const candidates = document.querySelectorAll('[data-message-id]');
+  const expanded = document.querySelectorAll('.a3s');
+  console.info(
+    `${LOG} aucun message ouvert · ${candidates.length} élément(s) [data-message-id] · ` +
+      `${expanded.length} corps (.a3s) · ${location.hash || '(pas de hash)'}`,
+  );
+}
 
 async function probe(): Promise<void> {
   const target = findOpenMessage();
-  if (!target || target.permMsgId === lastKey) return;
+  if (!target) {
+    reportMiss();
+    return;
+  }
+  if (target.permMsgId === lastKey) return;
   lastKey = target.permMsgId;
 
   const startedAt = performance.now();
@@ -47,6 +81,8 @@ export default defineContentScript({
   runAt: 'document_idle',
 
   main() {
+    // Preuve d'injection : sans elle, un silence total est ambigu.
+    console.info(`${LOG} content script actif · ${location.pathname}`);
     void probe();
 
     // Gmail est une application monopage : l'ouverture d'un message ne recharge rien.

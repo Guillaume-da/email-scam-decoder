@@ -72,6 +72,39 @@ MIME d'un message à pièces jointes lourdes.
 **Décision :** budget scindé — parsing et catégories A/B/C synchrones sous 150 ms pour la bannière,
 catégorie H calculée à l'ouverture du panneau de détail. Mesure instrumentée dès la phase 2.
 
+## Constats du premier message réel (2026-08-06)
+
+Une notification transactionnelle banale, relayée par SendGrid, a révélé trois points que le corpus
+synthétique ne pouvait pas montrer.
+
+### Jeux de caractères hérités — trou de couverture
+
+Le message porte `Content-Type: text/html; charset="iso-8859-1"` en quoted-printable, avec `=A0` et
+`=A9` dans le corps. **Les 66 fixtures sont en UTF-8** : aucune ne couvre un charset hérité.
+
+Un décodage naïf en UTF-8 corrompt le corps, et les catégories E et H analysent alors du texte faux
+— `H3` en particulier, qui cherche des caractères invisibles dans un flux d'octets mal interprété.
+Le décodage de charset doit précéder toute analyse, au même titre que le décodage punycode et
+RFC 2047 du §H.3.
+
+**À faire en phase 1** : décodage par charset déclaré, et deux fixtures — `iso-8859-1` et
+`windows-1252`, les deux jeux réellement rencontrés en Europe.
+
+### `B5` — plusieurs signatures DKIM par message
+
+Le message porte **deux** `DKIM-Signature`, `d=whimsical.com` et `d=sendgrid.info`. C'est la norme
+chez les ESP : l'expéditeur signe, le routeur signe aussi.
+
+`B5` doit chercher **une** signature alignée sur le domaine du `From`, pas valider *la* signature.
+Une implémentation qui prend la première venue déclarerait ce message non aligné. La fixture
+`b5-dkim-alignment-broken` n'en porte qu'une : une fixture à double signature est à ajouter.
+
+### La liste d'ESP est confirmée indispensable
+
+Sur ce message légitime : `Return-Path` sur `email.whimsical.com`, `Message-ID` sur
+`geopod-ismtpd-106`, `From` sur `whimsical.com`. `A4` **et** `A7` se déclenchent tous les deux.
+C'est exactement ce que `newsletter-sendgrid.eml` modélise — le corpus visait juste.
+
 ## Couverture de test manquante
 
 Dix règles du catalogue n'ont aucune fixture : `C10`, `C14`, `E4`, `E7`, `E9`, `E10`, `F5`, `G3`,

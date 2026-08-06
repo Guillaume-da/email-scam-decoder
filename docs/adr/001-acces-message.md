@@ -68,15 +68,33 @@ pas documentée.
 
 | Cas | Vérifie | Résultat |
 |---|---|---|
-| message seul | chemin nominal | à faire |
+| message seul | chemin nominal | ✅ 2026-08-06 — RFC 822 complet, `Received`, `Authentication-Results`, `ARC-*` et double `DKIM-Signature` présents |
 | fil de 5+ messages | on récupère le message *ouvert*, pas le premier du fil | à faire |
 | pièce jointe lourde | taille du brut, latence, mémoire | à faire |
 | 2e compte (`/u/1/`) | `ik` et index corrects | à faire |
 | message en fenêtre popup | point d'injection différent | à faire |
 | e-mail punycode / non latin | l'encodage survit au transport | à faire |
+| interface non bureau (`/mail/mu/`, `/mail/h/`) | l'adaptateur le dit au lieu de se taire | ✅ 2026-08-06 — cas ajouté après découverte, voir ci-dessous |
+
+Le premier cas valide d'un coup les trois maillons de l'option A : extraction de `permmsgid` depuis
+le DOM, récupération de `ik` par le monde page, et requête `view=om`. C'est le risque principal de
+la phase 0, et il est levé.
 
 **Critère d'arrêt : échec sur 2 cas ou plus → bascule anticipée vers l'option B.** Dans ce cas la
 phase 1 démarre quand même sur la source `.eml` pendant que B est mise en place.
+
+## Gmail sert plusieurs interfaces sous le même domaine
+
+Découvert pendant le spike : `mail.google.com` répond sur `/mail/u/N/` (bureau), `/mail/mu/`
+(mobile) et `/mail/h/` (HTML simplifié). Les sélecteurs de `dom-probe.ts` ne valent que pour la
+première. Le mode appareil de DevTools suffit à basculer sur la version mobile, et un utilisateur
+peut le faire délibérément.
+
+`detectInterface()` identifie le cas et l'adaptateur le signale explicitement. Sans ce test, une
+interface non prise en charge se manifestait par « 0 élément trouvé », ce qui se lit comme un
+sélecteur périmé et envoie le débogage dans la mauvaise direction.
+
+Un adaptateur mobile n'est pas prévu en v1. La bannière devra dire pourquoi elle ne s'affiche pas.
 
 ## Signaux de rupture en production
 

@@ -31,6 +31,10 @@ export default defineContentScript({
   runAt: 'document_start',
 
   main() {
+    // Témoin d'injection. Ce script emprunte un chemin différent du script isolé : s'il parle et
+    // que l'autre se tait, l'injection fonctionne et c'est le script isolé qui échoue.
+    console.info('[décodeur:page] pont monde page actif');
+
     window.addEventListener('message', (event) => {
       if (event.source !== window) return;
       if ((event.data as { type?: string } | null)?.type !== IK_REQUEST) return;
