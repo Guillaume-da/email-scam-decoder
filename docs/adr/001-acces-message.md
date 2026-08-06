@@ -1,0 +1,91 @@
+# ADR 001 — Accès au message brut
+
+**Statut :** accepté · **Date :** 2026-08-06 · **Phase :** 0
+
+## Contexte
+
+Toute la valeur du produit dépend de l'accès aux en-têtes bruts. Le DOM de Gmail ne les expose pas,
+et il fait pire que les omettre : il réécrit les liens (`data-saferedirecturl`), proxifie les images
+et normalise l'affichage. Les catégories B, G et H raisonnent sur les octets exacts avant toute
+normalisation — le DOM en fournit une version déjà transformée.
+
+Cible retenue avec l'utilisateur : **publication publique sur le Chrome Web Store**, avec **analyse
+automatique** à l'ouverture de chaque message.
+
+## Options évaluées
+
+| Option | Principe | Coût de conformité | Fragilité |
+|---|---|---|---|
+| **A** `view=om` | requête same-origin vers « Afficher l'original », cookies de session | aucun scope OAuth, donc ni vérification Google ni CASA | endpoint non documenté |
+| **B** Gmail API | `chrome.identity` + `gmail.readonly`, `format=raw` | scope **restreint** : vérification OAuth + évaluation CASA annuelle payante | nulle, API documentée |
+| **C** DOM seul | scraping du rendu Gmail | aucun | fausse les preuves |
+| **D** fichier `.eml` | brut fourni directement | aucun | hors ligne, pas de source runtime |
+
+`gmail.metadata` a été écarté : il donne les en-têtes et les labels, **pas le corps ni les pièces
+jointes**. Il ferait tomber les catégories C, D, E, F et six des huit surfaces de la catégorie H.
+
+Une lecture répandue veut qu'une publication publique impose l'option B. C'est l'inverse sur l'axe
+du coût : A n'utilise aucun scope OAuth et n'entre donc pas dans le périmètre CASA. L'argument en
+faveur de B n'est pas financier, il est opérationnel — voir ci-dessous.
+
+## Décision
+
+**D d'abord, A en source runtime v1, B implémentée avant la publication publique**, les trois
+derrière une interface `MessageSource` (`src/types/message-source.ts`).
+
+- **D** (`src/core/message-source/eml-source.ts`) rend les phases 1 et 2 développables et testables
+  sans Gmail, alimente le corpus, et sert de recours utilisateur si A cesse de fonctionner.
+- **A** (`src/adapters/gmail/view-om-source.ts`) est la source runtime de la v1.
+- **B** est ajoutée en phase 6, avant la mise en ligne. Le budget CASA est reporté, pas évité.
+
+Le moteur ne connaît que `MessageSource` : la bascule d'une source à l'autre ne le touche pas.
+
+## Conséquences
+
+**Analyse automatique = garde-fous obligatoires.** Un `fetch` par ouverture de message, multiplié
+par une base publique, n'est pas tenable. `src/adapters/gmail/raw-cache.ts` implémente un cache par
+`permmsgid` dans `storage.local` (50 entrées, éviction du plus ancien) et un intervalle minimal de
+400 ms entre requêtes.
+
+**Échec explicite, jamais muet.** `MessageAccessError` porte une raison typée et remonte toujours
+jusqu'à l'interface, qui affichera « en-têtes indisponibles ». Une dégradation silencieuse vers une
+analyse DOM partielle produirait « aucun signal détecté » sur un message dont on n'a pas lu les
+en-têtes — ce que le §2.2 interdit.
+
+**Point de rupture identifié.** `ik` vit dans `window.GLOBALS`, monde page, invisible depuis le
+monde isolé. Deux voies dans `src/adapters/gmail/ik.ts` : un content script `world: 'MAIN'`
+(`src/entrypoints/main-world.content/`) qui répond par `postMessage`, et un repli par lecture du
+source de la page. Ce script est le seul du projet à s'exécuter dans le monde de la page ; il ne lit
+que `GLOBALS` et ne touche à aucun contenu de message.
+
+**Hypothèse non vérifiée à confirmer par la matrice.** `data-legacy-message-id` est supposé
+hexadécimal et converti en décimal pour former `msg-f:<id>`. La forme attendue par `view=om` n'est
+pas documentée.
+
+## Matrice de validation
+
+À dérouler sur un compte Gmail réel. Le résultat est consigné ici.
+
+| Cas | Vérifie | Résultat |
+|---|---|---|
+| message seul | chemin nominal | à faire |
+| fil de 5+ messages | on récupère le message *ouvert*, pas le premier du fil | à faire |
+| pièce jointe lourde | taille du brut, latence, mémoire | à faire |
+| 2e compte (`/u/1/`) | `ik` et index corrects | à faire |
+| message en fenêtre popup | point d'injection différent | à faire |
+| e-mail punycode / non latin | l'encodage survit au transport | à faire |
+
+**Critère d'arrêt : échec sur 2 cas ou plus → bascule anticipée vers l'option B.** Dans ce cas la
+phase 1 démarre quand même sur la source `.eml` pendant que B est mise en place.
+
+## Signaux de rupture en production
+
+À surveiller une fois publié : taux de `MessageAccessError` par raison. `identifiers-unavailable`
+signale une évolution de `GLOBALS` ou du DOM, `unexpected-response` une évolution du format de
+réponse. L'un ou l'autre déclenche la bascule vers B.
+
+## À traiter avant publication
+
+Politique de confidentialité obligatoire sur le Chrome Web Store, déclaration d'usage des données,
+justification de `host_permissions` sur `mail.google.com`. Si B est retenue, s'y ajoutent la
+vérification OAuth et l'évaluation CASA annuelle.
