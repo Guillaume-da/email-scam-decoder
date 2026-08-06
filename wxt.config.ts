@@ -1,8 +1,36 @@
+import react from '@vitejs/plugin-react';
 import { defineConfig } from 'wxt';
 
-// Phase 0 : aucune UI, aucun framework. React et Tailwind arrivent en phase 3.
+/**
+ * `@wxt-dev/module-react` n'est pas utilisé : il embarque un `@vitejs/plugin-react` qui exige
+ * Vite 6, alors que WXT 0.19 fournit Vite 5. Le plugin est donc déclaré directement, dans une
+ * version compatible — plutôt que d'imposer une montée de version de l'outillage au milieu d'une
+ * phase.
+ */
 export default defineConfig({
   srcDir: 'src',
+  vite: () => ({
+    plugins: [react()],
+    /**
+     * `preact/compat` en lieu et place de React au moment du bundle.
+     *
+     * Le §3 impose React 18 ; le §Stack de `CLAUDE.md` interdit une dépendance lourde côté
+     * injection. Mesuré sur le bundle : React + ReactDOM portent `content.js` de 22 à 191 ko,
+     * injectés sur chaque page Gmail. `preact/compat` ramène le total à 68 ko sans toucher une
+     * ligne des composants — l'API React 18 utilisée ici (`useState`, `useEffect`, `useId`) est
+     * couverte, et l'interface n'utilise ni `Suspense`, ni portails, ni rendu concurrent.
+     *
+     * Voir docs/adr/006-runtime-de-l-interface.md.
+     */
+    resolve: {
+      alias: {
+        react: 'preact/compat',
+        'react-dom': 'preact/compat',
+        'react-dom/client': 'preact/compat/client',
+        'react/jsx-runtime': 'preact/jsx-runtime',
+      },
+    },
+  }),
   manifest: {
     name: "Décodeur d'arnaques par e-mail",
     description:

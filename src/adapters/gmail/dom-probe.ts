@@ -45,10 +45,14 @@ export function detectInterface(pathname: string = location.pathname): GmailInte
  * Gmail replie les messages lus et laisse le message ouvert monté avec son corps visible
  * (`.a3s`). On retient le dernier message déplié du fil, qui est celui affiché à l'écran.
  */
-export function findOpenMessage(root: ParentNode = document): GmailTarget | null {
+export function findOpenMessageElement(root: ParentNode = document): HTMLElement | null {
   const candidates = Array.from(root.querySelectorAll<HTMLElement>('[data-message-id]'));
   const expanded = candidates.filter((el) => el.querySelector('.a3s'));
-  const target = expanded.at(-1) ?? candidates.at(-1);
+  return expanded.at(-1) ?? candidates.at(-1) ?? null;
+}
+
+export function findOpenMessage(root: ParentNode = document): GmailTarget | null {
+  const target = findOpenMessageElement(root);
   if (!target) return null;
 
   const permMsgId = readPermMsgId(target);

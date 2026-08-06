@@ -1,0 +1,156 @@
+import { useEffect, useState } from 'react';
+import ReactDOM from 'react-dom/client';
+import { browser } from 'wxt/browser';
+import { createShadowRootUi } from 'wxt/client';
+import type { ContentScriptContext } from 'wxt/client';
+import {
+  detectInterface,
+  findOpenMessage,
+  findOpenMessageElement,
+} from '../../adapters/gmail/dom-probe';
+import { warmUp } from '../../adapters/gmail/raw-cache';
+import { createViewOmSource } from '../../adapters/gmail/view-om-source';
+import { bytesToBinaryString } from '../../core/parsing/bytes';
+import { MessageAccessError } from '../../types/message-source';
+import type { AnalyzeRequest, AnalyzeResponse } from '../../types/messages';
+import { Banner } from '../../ui/Banner';
+import type { BannerState } from '../../ui/Banner';
+import './style.css';
+
+/**
+ * Montage de l'interface injectée.
+ *
+ * Le content script ne parse rien et n'applique aucune règle : il récupère le brut, l'envoie au
+ * service worker, et affiche ce qui revient (ADR 004).
+ *
+ * L'interface vit dans un Shadow DOM. C'est ce qui garantit l'exigence du §8 — « aucun style qui
+ * casse le rendu Gmail » — par isolation et non par prudence : ni Gmail ni la bannière ne peuvent
+ * s'atteindre.
+ */
+
+const LOG = '[décodeur]';
+const source = createViewOmSource();
+
+/**
+ * Micro-store.
+ *
+ * La bannière est montée **avant** que l'analyse n'existe : la récupération du brut coûte ~250 ms
+ * de réseau, mesurés en phase 0, et le §8 décrit une bannière présente dès l'ouverture. Elle doit
+ * donc pouvoir changer d'état après son montage. Voir ADR 001.
+ */
+const listeners = new Set<(state: BannerState) => void>();
+let currentState: BannerState = { status: 'loading' };
+
+function setState(next: BannerState): void {
+  currentState = next;
+  for (const listener of listeners) listener(next);
+}
+
+function App() {
+  const [state, setLocal] = useState<BannerState>(currentState);
+  useEffect(() => {
+    listeners.add(setLocal);
+    return () => {
+      listeners.delete(setLocal);
+    };
+  }, []);
+  return <Banner state={state} />;
+}
+
+async function analyze(rawBinary: string, messageKey: string): Promise<void> {
+  const response = (await browser.runtime.sendMessage({
+    type: 'analyze',
+    rawBinary,
+    messageKey,
+  } satisfies AnalyzeRequest)) as AnalyzeResponse | undefined;
+
+  if (response === undefined) {
+    setState({ status: 'unavailable', reason: 'Le service d’analyse n’a pas répondu.' });
+    return;
+  }
+  if (response.type === 'parse-error') {
+    setState({ status: 'unavailable', reason: 'Le message n’a pas pu être lu.' });
+    console.warn(`${LOG} message illisible : ${response.message}`);
+    return;
+  }
+
+  setState({ status: 'ready', summary: response.summary, assessment: response.assessment });
+  console.info(
+    `${LOG} ${response.assessment.level} · score ${response.assessment.score} · ` +
+      `${response.assessment.findings.map((finding) => finding.ruleId).join(',') || 'aucun signal'}`,
+  );
+}
+
+export async function startUi(ctx: ContentScriptContext): Promise<void> {
+  warmUp();
+
+  let mountedKey: string | null = null;
+  let ui: Awaited<ReturnType<typeof createShadowRootUi>> | null = null;
+
+  async function render(): Promise<void> {
+    if (detectInterface() !== 'desktop') return;
+
+    const target = findOpenMessage();
+    const anchor = findOpenMessageElement();
+    if (target === null || anchor === null || target.permMsgId === mountedKey) return;
+    mountedKey = target.permMsgId;
+
+    ui?.remove();
+    setState({ status: 'loading' });
+
+    ui = await createShadowRootUi(ctx, {
+      name: 'decodeur-arnaques',
+      position: 'inline',
+      anchor,
+      append: 'first',
+      onMount(container) {
+        const root = ReactDOM.createRoot(container);
+        root.render(<App />);
+        return root;
+      },
+      onRemove(root) {
+        root?.unmount();
+      },
+    });
+    ui.mount();
+
+    try {
+      const message = await source.getRaw();
+      await analyze(bytesToBinaryString(message.raw), message.messageKey);
+    } catch (error) {
+      if (error instanceof MessageAccessError) {
+        // Échec explicite, jamais muet : sans en-têtes, on ne dit rien du message (§2.2).
+        setState({ status: 'unavailable', reason: reasonToSentence(error) });
+        mountedKey = null; // on réessaiera au prochain changement de vue
+      } else {
+        throw error;
+      }
+    }
+  }
+
+  void render();
+
+  window.addEventListener('hashchange', () => {
+    mountedKey = null;
+    void render();
+  });
+
+  let pending: ReturnType<typeof setTimeout> | undefined;
+  new MutationObserver(() => {
+    clearTimeout(pending);
+    pending = setTimeout(() => void render(), 250);
+  }).observe(document.body, { childList: true, subtree: true });
+}
+
+function reasonToSentence(error: MessageAccessError): string {
+  switch (error.reason) {
+    case 'identifiers-unavailable':
+      return 'Le message brut n’a pas pu être identifié dans cette vue.';
+    case 'request-failed':
+      return 'La récupération du message brut a échoué.';
+    case 'unexpected-response':
+      return 'La réponse reçue n’avait pas le format attendu.';
+    default:
+      return 'Le message brut n’est pas accessible.';
+  }
+}
