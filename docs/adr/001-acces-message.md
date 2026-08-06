@@ -71,7 +71,7 @@ pas documentée.
 | message seul | chemin nominal | ✅ 2026-08-06 — RFC 822 complet, `Received`, `Authentication-Results`, `ARC-*` et double `DKIM-Signature` présents |
 | fil de 5+ messages | on récupère le message *ouvert*, pas le premier du fil | à faire |
 | pièce jointe lourde | taille du brut, latence, mémoire | à faire |
-| 2e compte (`/u/1/`) | `ik` et index corrects | à faire |
+| 2e compte (`/u/1/`) | `ik` et index corrects | ⏭ écarté 2026-08-06 — voir ci-dessous |
 | message en fenêtre popup | point d'injection différent | à faire |
 | e-mail punycode / non latin | l'encodage survit au transport | à faire |
 | interface non bureau (`/mail/mu/`, `/mail/h/`) | l'adaptateur le dit au lieu de se taire | ✅ 2026-08-06 — cas ajouté après découverte, voir ci-dessous |
@@ -82,6 +82,21 @@ la phase 0, et il est levé.
 
 **Critère d'arrêt : échec sur 2 cas ou plus → bascule anticipée vers l'option B.** Dans ce cas la
 phase 1 démarre quand même sur la source `.eml` pendant que B est mise en place.
+
+## Risque assumé : le multi-compte n'est pas testé
+
+Le cas `/mail/u/1/` a été écarté de la matrice faute de second compte disponible. `readAccountIndex()`
+et la mémoïsation de `ik` restent donc non vérifiées hors du compte principal.
+
+Deux points concrets à reprendre avant la publication publique, où le multi-compte est courant :
+
+- `ik` est mémorisé pour la durée de la session. S'il diffère d'un compte à l'autre et que Gmail
+  bascule sans recharger la page, le jeton mémorisé devient celui du mauvais compte. `forgetIk()`
+  existe mais n'est appelé que sur rejet de la requête.
+- Le cache est indexé par `permmsgid` seul, sans l'index de compte. Une collision est improbable
+  mais rien ne l'empêche par construction.
+
+Aucun des deux n'est bloquant pour les phases 1 à 5, qui n'utilisent qu'un compte.
 
 ## Latence mesurée, et sa conséquence sur l'interface
 
