@@ -38,9 +38,9 @@ export const CATEGORY_CAPS: Readonly<Record<RuleCategory, number>> = {
   'b-auth': 40,
   'c-links': 75,
   'd-attachments': 60,
-  'e-social': 30,
-  'f-evasion': 25,
-  'g-context': 20,
+  'e-social': 60,
+  'f-evasion': 40,
+  'g-context': 45,
   'h-charset': 60,
 };
 

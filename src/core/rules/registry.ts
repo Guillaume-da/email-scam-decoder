@@ -24,14 +24,47 @@ import { c12DangerousScheme } from './c-links/c12-dangerous-scheme';
 import { c13FreeHosting } from './c-links/c13-free-hosting';
 import { c15MailtoHijack } from './c-links/c15-mailto-hijack';
 
+import { d1DoubleExtension } from './d-attachments/d1-double-extension';
+import { d3Executable } from './d-attachments/d3-executable';
+import { d4MacroOffice } from './d-attachments/d4-macro-office';
+import { d5HtmlAttachment } from './d-attachments/d5-html-attachment';
+import { d6DiskImage } from './d-attachments/d6-disk-image';
+import { d7PasswordArchive } from './d-attachments/d7-password-archive';
+import { e1Urgency } from './e-social/e1-urgency';
+import { e2Credentials } from './e-social/e2-credentials';
+import { e3BankDetails } from './e-social/e3-bank-details';
+import { e4GiftCards } from './e-social/e4-gift-cards';
+import { e5OtpRequest } from './e-social/e5-otp-request';
+import { e6TooGood } from './e-social/e6-too-good';
+import { e7GenericGreeting } from './e-social/e7-generic-greeting';
+import { e8Secrecy } from './e-social/e8-secrecy';
+import { e9Threat } from './e-social/e9-threat';
+import { f1InvisibleText } from './f-evasion/f1-invisible-text';
+import { f4ImageOnly } from './f-evasion/f4-image-only';
+import { f5ObfuscatedHtml } from './f-evasion/f5-obfuscated-html';
+import { f6TrackingPixel } from './f-evasion/f6-tracking-pixel';
+import { g1FirstContact } from './g-context/g1-first-contact';
+import { g2ThreadHijack } from './g-context/g2-thread-hijack';
+import { g3BrandNewDomain } from './g-context/g3-brand-new-domain';
+import { g4UnusualInfrastructure } from './g-context/g4-unusual-infrastructure';
+import { g5UnsubscribeMismatch } from './g-context/g5-unsubscribe-mismatch';
+import { h1MixedScript } from './h-charset/h1-mixed-script';
+import { h2ConfusableTarget } from './h-charset/h2-confusable-target';
+import { h3InvisibleCharacters } from './h-charset/h3-invisible-characters';
+import { h4BidiOverride } from './h-charset/h4-bidi-override';
+import { h5TagCharacters } from './h-charset/h5-tag-characters';
+import { h6DecorativeUnicode } from './h-charset/h6-decorative-unicode';
+import { h7PunycodeDomain } from './h-charset/h7-punycode-domain';
+import { h8CombiningMarks } from './h-charset/h8-combining-marks';
+
 export { CATALOG, CATALOG_IDS, RETIRED_RULE_IDS, catalogEntry } from './catalog';
 
 /**
  * Registre des règles implémentées.
  *
- * Phase 2 : catégories A, B et C. Les catégories D, E, F, G et H arrivent en phase 4 — elles
- * figurent déjà au catalogue avec le statut `planned`, ce qui permet à `expectations.json` de les
- * citer sans que le test d'intégrité ne les prenne pour des fautes de frappe.
+ * Catégories A à H. Seules `C10` (TLD à risque) et `C14` (QR code) restent au catalogue avec le
+ * statut `planned` — la seconde parce que décoder un QR code exigerait une requête réseau que le
+ * §2.1 interdit, voir ADR 003. `E10` est écartée de la v1.
  *
  * Les identifiants `C2`, `F2`, `F3` et `D2` n'entreront jamais ici : l'addendum catégorie H les
  * absorbe. Voir docs/adr/002-identifiants-categorie-h.md.
@@ -63,6 +96,43 @@ export const RULES: readonly Rule[] = [
   c12DangerousScheme,
   c13FreeHosting,
   c15MailtoHijack,
+
+  d1DoubleExtension,
+  d3Executable,
+  d4MacroOffice,
+  d5HtmlAttachment,
+  d6DiskImage,
+  d7PasswordArchive,
+
+  e1Urgency,
+  e2Credentials,
+  e3BankDetails,
+  e4GiftCards,
+  e5OtpRequest,
+  e6TooGood,
+  e7GenericGreeting,
+  e8Secrecy,
+  e9Threat,
+
+  f1InvisibleText,
+  f4ImageOnly,
+  f5ObfuscatedHtml,
+  f6TrackingPixel,
+
+  g1FirstContact,
+  g2ThreadHijack,
+  g3BrandNewDomain,
+  g4UnusualInfrastructure,
+  g5UnsubscribeMismatch,
+
+  h1MixedScript,
+  h2ConfusableTarget,
+  h3InvisibleCharacters,
+  h4BidiOverride,
+  h5TagCharacters,
+  h6DecorativeUnicode,
+  h7PunycodeDomain,
+  h8CombiningMarks,
 ];
 
 export const RULE_IDS: ReadonlySet<string> = new Set(RULES.map((rule) => rule.id));

@@ -329,6 +329,389 @@ export const EXPLANATIONS: Readonly<Record<string, Explanation>> = {
       'N’écrivez pas à cette adresse. Utilisez un contact que vous connaissez déjà, ou celui du site ' +
       'officiel.',
   },
+
+  // ── D — pièces jointes ────────────────────────────────────────────────────────────────────
+  D1: {
+    title: 'Le fichier joint porte deux extensions',
+    technique:
+      'Windows masque par défaut les extensions connues : `facture.pdf.exe` s’affiche donc ' +
+      '`facture.pdf`. Vous croyez ouvrir un document, vous lancez un programme. Le réglage qui rend ' +
+      'la combine possible est actif sur la plupart des machines depuis des décennies.',
+    goal:
+      'Faire exécuter un programme — rançongiciel, voleur de mots de passe — en le déguisant en ' +
+      'pièce jointe ordinaire.',
+    advice:
+      'N’ouvrez pas ce fichier et supprimez-le. Si vous attendiez un document de cet expéditeur, ' +
+      'demandez-le lui par un autre canal.',
+  },
+  D3: {
+    title: 'La pièce jointe est un programme, pas un document',
+    technique:
+      'Un fichier `.exe`, `.js`, `.vbs` ou `.lnk` ne s’ouvre pas : il s’exécute, avec vos droits et ' +
+      'sans autre confirmation qu’un double-clic. Aucune facture, aucun devis, aucun relevé n’a ' +
+      'jamais eu besoin de cette forme.',
+    goal: 'Prendre pied sur votre machine à partir d’un simple double-clic.',
+    advice:
+      'N’ouvrez pas ce fichier. Un document légitime arrive en PDF ou en format bureautique, jamais ' +
+      'en programme.',
+  },
+  D4: {
+    title: 'Le document joint peut contenir des macros',
+    technique:
+      'Une macro est un programme logé à l’intérieur du document, exécuté à l’ouverture si vous ' +
+      'l’autorisez. Les formats en « m » — `.docm`, `.xlsm` — le déclarent ; les formats anciens — ' +
+      '`.doc`, `.xls` — le permettent sans le dire.',
+    goal:
+      'Obtenir un clic sur « Activer le contenu », qui suffit à lancer le programme contenu dans le ' +
+      'document.',
+    advice:
+      'N’activez pas les macros. Si le document vient d’un correspondant habituel, vérifiez auprès ' +
+      'de lui avant, par téléphone ou en personne.',
+  },
+  D5: {
+    title: 'La pièce jointe est une page web',
+    technique:
+      'La fausse page de connexion est **dans le fichier**. Aucun lien n’apparaît dans le message, ' +
+      'donc rien à vérifier : la page s’ouvre depuis votre disque, avec une adresse locale qui ne ' +
+      'ressemble à aucun domaine suspect.',
+    goal:
+      'Afficher un formulaire de collecte d’identifiants en échappant à tous les contrôles fondés ' +
+      'sur les liens et les noms de domaine.',
+    advice:
+      'N’ouvrez pas cette pièce jointe. Aucun service légitime ne vous envoie sa page de connexion ' +
+      'en fichier joint.',
+  },
+  D6: {
+    title: 'La pièce jointe est une image disque',
+    technique:
+      'Windows marque tout fichier venu d’internet, et c’est cette marque qui déclenche ' +
+      'l’avertissement à l’ouverture. Les fichiers extraits d’un `.iso` monté ne la portent pas : ' +
+      'le système les traite comme s’ils venaient de votre disque.',
+    goal: 'Supprimer l’avertissement de sécurité qui vous aurait alerté.',
+    advice:
+      'Ne montez pas cette image et supprimez-la. Un envoi légitime à un particulier n’utilise pas ' +
+      'ce format.',
+  },
+  D7: {
+    title: 'L’archive est chiffrée et son mot de passe est dans le message',
+    technique:
+      'Une archive protégée par mot de passe ne peut pas être inspectée par un antivirus. Donner ' +
+      'le mot de passe juste à côté annule tout bénéfice pour la confidentialité : la protection ne ' +
+      'vise pas un tiers qui intercepterait le message, elle vise l’analyse automatique.',
+    goal: 'Faire passer un fichier malveillant à travers les filtres de votre messagerie.',
+    advice:
+      'N’ouvrez pas cette archive. C’est la contradiction — chiffré, mais avec la clé jointe — qui ' +
+      'signale l’intention.',
+  },
+
+  // ── E — ingénierie sociale ────────────────────────────────────────────────────────────────
+  E1: {
+    title: 'Le message crée un sentiment d’urgence',
+    technique:
+      'Délai court, menace de suspension, « dernier avertissement ». L’objectif n’est pas de vous ' +
+      'informer mais de supprimer le temps de la réflexion : une personne pressée ne vérifie pas ' +
+      'l’adresse de l’expéditeur.',
+    goal: 'Obtenir une action immédiate, avant toute vérification.',
+    advice:
+      'Prenez le temps. Une échéance réelle survit à vingt-quatre heures de vérification ; une ' +
+      'échéance inventée, non.',
+  },
+  E2: {
+    title: 'Le message demande vos identifiants',
+    technique:
+      'Aucun organisme sérieux ne demande un mot de passe par courrier — la plupart le rappellent ' +
+      'eux-mêmes dans leurs communications. La demande est donc, à elle seule, l’anomalie.',
+    goal: 'Récupérer vos identifiants pour accéder à votre compte.',
+    advice:
+      'Ne saisissez rien. Connectez-vous à votre espace en tapant l’adresse habituelle dans le ' +
+      'navigateur, et voyez si le message s’y trouve.',
+  },
+  E3: {
+    title: 'Le message annonce un changement de coordonnées bancaires',
+    technique:
+      'Le cœur de la fraude au virement. Une facture attendue, un message qui annonce un nouveau ' +
+      'RIB, et le paiement part chez l’attaquant. Le montant est souvent exact, le nom du ' +
+      'fournisseur aussi — seul le compte change.',
+    goal: 'Détourner un paiement que vous alliez faire de toute façon.',
+    advice:
+      'Ne payez pas sur la foi de ce message. Appelez votre correspondant au numéro que vous avez ' +
+      'déjà, jamais celui indiqué ici.',
+  },
+  E4: {
+    title: 'Le message demande des cartes cadeaux',
+    technique:
+      'Aucune entreprise ne règle quoi que ce soit en cartes cadeaux, et aucun dirigeant n’en ' +
+      'demande à un collaborateur. Le procédé est prisé parce que les codes sont irréversibles et ' +
+      'intraçables dès qu’ils sont transmis.',
+    goal: 'Obtenir des fonds immédiatement disponibles et impossibles à récupérer.',
+    advice:
+      'N’achetez rien et ne transmettez aucun code. Vérifiez auprès de la personne concernée par ' +
+      'un moyen que vous connaissez.',
+  },
+  E5: {
+    title: 'Le message demande votre code de vérification',
+    technique:
+      'Le code reçu par SMS est la dernière barrière quand votre mot de passe est déjà compromis. ' +
+      'Il est conçu pour n’être saisi que sur la page officielle, jamais communiqué. Aucun service ' +
+      'ne le demande — jamais, par aucun canal.',
+    goal:
+      'Franchir la double authentification, souvent en temps réel pendant qu’une connexion est en ' +
+      'cours sur votre compte.',
+    advice:
+      'Ne transmettez ce code à personne. Si vous en recevez un que vous n’avez pas demandé, ' +
+      'changez votre mot de passe : quelqu’un le connaît déjà.',
+  },
+  E6: {
+    title: 'Le message annonce une somme à recevoir',
+    technique:
+      'Remboursement, trop-perçu, colis en attente, gain. L’appât fonctionne parce qu’il s’appuie ' +
+      'sur quelque chose de plausible — un remboursement possible, un colis commandé la veille.',
+    goal:
+      'Vous faire saisir vos coordonnées bancaires « pour recevoir » la somme, ou payer de petits ' +
+      'frais pour la débloquer.',
+    advice:
+      'Vérifiez sur le site officiel, en tapant son adresse. Un remboursement réel vous y attend ' +
+      'aussi ; un remboursement inventé, non.',
+  },
+  E7: {
+    title: 'Le message vous appelle par une formule impersonnelle',
+    technique:
+      '« Cher client » de la part d’un organisme qui connaît votre nom, votre numéro de dossier et ' +
+      'votre historique. L’expéditeur, lui, ne dispose que de votre adresse e-mail.',
+    goal: 'Envoyer le même message à des milliers de destinataires sans rien savoir d’eux.',
+    advice:
+      'Signal faible à lui seul — beaucoup d’envois légitimes en nombre font de même. À lire avec ' +
+      'le reste.',
+  },
+  E8: {
+    title: 'Le message vous demande de ne pas en parler',
+    technique:
+      '« N’en parlez à personne », « je suis en réunion, répondez par mail ». Les deux formules ont ' +
+      'le même but : empêcher la vérification par un autre canal, qui ferait tomber la fraude en ' +
+      'trente secondes.',
+    goal:
+      'Vous isoler de vos collègues et de vos proches le temps d’obtenir le virement ou le document.',
+    advice:
+      'C’est précisément le moment d’en parler. Appelez la personne concernée sur son numéro ' +
+      'habituel.',
+  },
+  E9: {
+    title: 'Le message contient une menace',
+    technique:
+      'Prétendu enregistrement par la webcam, fausses poursuites, chantage. Ces messages sont ' +
+      'envoyés en masse et ne reposent sur aucun contenu réel : c’est la honte et la peur qui font ' +
+      'le travail, jamais la preuve — il n’y en a jamais.',
+    goal: 'Obtenir un paiement rapide, généralement en cryptomonnaie.',
+    advice:
+      'Ne payez pas et ne répondez pas. Si un mot de passe réel est cité, il provient d’une fuite ' +
+      'publique : changez-le partout où vous l’utilisez.',
+  },
+
+  // ── F — évasion des filtres ───────────────────────────────────────────────────────────────
+  F1: {
+    title: 'Du texte est masqué dans le message',
+    technique:
+      'Du contenu est présent dans le code du message mais invisible à l’écran : taille nulle, ' +
+      'couleur du fond, ou masquage explicite. Il sert soit à diluer le score des filtres ' +
+      'anti-spam, soit à cacher du texte qu’un autre système lira.',
+    goal: 'Passer les filtres automatiques en leur montrant autre chose qu’à vous.',
+    advice:
+      'Traitez le message avec méfiance : un envoi légitime n’a aucune raison de cacher du texte.',
+  },
+  F4: {
+    title: 'Le message est entièrement composé d’images',
+    technique:
+      'Aucun texte à lire, donc rien à analyser — ni pour les filtres, ni pour vous si les images ' +
+      'ne se chargent pas. Tout le contenu est dans une image cliquable qui occupe la largeur du ' +
+      'message.',
+    goal: 'Échapper à toute analyse du texte, y compris celle de cette extension.',
+    advice:
+      'Ne cliquez pas sur l’image. Vérifiez l’adresse de destination avant tout, ou passez par le ' +
+      'site officiel.',
+  },
+  F5: {
+    title: 'Une partie du message est encodée',
+    technique:
+      'Du contenu est transmis sous forme encodée puis reconstruit par le navigateur à ' +
+      'l’affichage. La page finale est normale ; ce qui transite ne l’est pas, et aucun analyseur ' +
+      'ne peut lire ce qu’il ne sait pas décoder.',
+    goal: 'Empêcher l’inspection du message par les filtres de votre messagerie.',
+    advice:
+      'Un gabarit légitime n’a rien à cacher à un filtre. Considérez ce message avec méfiance.',
+  },
+  F6: {
+    title: 'Le message contient un pixel de suivi',
+    technique:
+      'Une image d’un pixel, invisible, dont le seul rôle est d’avertir l’expéditeur que vous avez ' +
+      'ouvert le message — avec l’heure, votre adresse IP et souvent votre logiciel de messagerie.',
+    goal:
+      'Savoir que votre adresse est active et lue. Ce n’est pas une fraude : la quasi-totalité des ' +
+      'newsletters commerciales font de même.',
+    advice:
+      'Aucune action nécessaire. Pour l’éviter à l’avenir, désactivez le chargement automatique des ' +
+      'images distantes dans les réglages de votre messagerie.',
+  },
+
+  // ── G — contexte relationnel ──────────────────────────────────────────────────────────────
+  G1: {
+    title: 'Premier message reçu de ce domaine',
+    technique:
+      'Vous n’avez encore jamais reçu de courrier de ce domaine. Ce n’est pas suspect en soi — tout ' +
+      'correspondant a un premier message — mais cela change la portée des autres signaux.',
+    goal:
+      'Rien à lui seul. Ce repère sert à distinguer une demande venant d’un habitué d’une demande ' +
+      'venant d’un inconnu.',
+    advice:
+      'Aucune action particulière. Gardez ce contexte en tête en lisant les autres signaux.',
+  },
+  G2: {
+    title: 'Le sujet annonce une réponse à une conversation qui n’existe pas',
+    technique:
+      'Un message réellement inséré dans un échange porte des références techniques au message ' +
+      'précédent — c’est ainsi que votre messagerie les regroupe. Ici, il n’y en a aucune : seul le ' +
+      '« Re: » du sujet a été écrit à la main.',
+    goal:
+      'Donner l’apparence d’un échange déjà engagé, qui n’est pas lu avec la méfiance réservée à un ' +
+      'premier contact.',
+    advice:
+      'Cherchez le message d’origine dans votre boîte. S’il n’existe pas, la conversation n’a jamais ' +
+      'eu lieu.',
+  },
+  G3: {
+    title: 'Vous recevez habituellement cette marque depuis un autre domaine',
+    technique:
+      'Ce n’est pas le domaine qui est suspect, c’est l’écart avec votre propre historique. Si cet ' +
+      'organisme vous écrit depuis le même domaine depuis des mois, un message venu d’ailleurs mérite ' +
+      'un regard.',
+    goal: 'Profiter de ce que vous reconnaissez le nom sans vérifier le domaine.',
+    advice:
+      'Comparez avec un ancien message du même organisme dans votre boîte : le domaine y sera visible.',
+  },
+  G4: {
+    title: 'Ce correspondant écrit habituellement depuis une autre infrastructure',
+    technique:
+      'L’adresse est celle d’une personne que vous connaissez, mais le service qui a authentifié le ' +
+      'message a changé. Cela arrive légitimement — un changement de prestataire — et cela arrive ' +
+      'aussi quand un compte est compromis.',
+    goal:
+      'Utiliser un compte réel, dont l’adresse est déjà connue de vous, depuis un accès que ' +
+      'l’attaquant contrôle.',
+    advice:
+      'Si le message demande une action inhabituelle, vérifiez par téléphone avant d’y donner suite.',
+  },
+  G5: {
+    title: 'Le lien de désinscription mène chez un tiers sans rapport',
+    technique:
+      'L’en-tête de désinscription est technique et peu regardé, ce qui en fait un bon révélateur : ' +
+      'un envoi légitime le fait pointer vers l’expéditeur ou son prestataire, tous deux ' +
+      'identifiables.',
+    goal:
+      'Rien directement. Ce détail trahit une infrastructure d’envoi sans rapport avec l’identité ' +
+      'annoncée.',
+    advice:
+      'N’utilisez pas ce lien de désinscription : sur un message frauduleux, il confirme surtout que ' +
+      'votre adresse est lue.',
+  },
+
+  // ── H — caractères trompeurs ──────────────────────────────────────────────────────────────
+  H1: {
+    title: 'Un mot mélange plusieurs alphabets',
+    technique:
+      'Certaines lettres cyrilliques, grecques ou arméniennes sont visuellement identiques à des ' +
+      'lettres latines. Un mot qui les mélange se lit normalement mais n’est pas composé des ' +
+      'lettres qu’il paraît contenir. Aucune langue ne s’écrit ainsi.',
+    goal:
+      'Fabriquer un mot ou un domaine indiscernable à l’œil d’un nom légitime, tout en étant une ' +
+      'chaîne totalement différente pour les machines.',
+    advice:
+      'Ne vous fiez pas à l’apparence du texte. Le caractère exact est indiqué ci-dessus : c’est lui ' +
+      'qui compte, pas ce que vous lisez.',
+  },
+  H2: {
+    title: 'Ce texte imite une adresse ou un nom que vous connaissez',
+    technique:
+      'Une fois chaque caractère ramené au caractère latin qu’il imite, cette chaîne devient ' +
+      'exactement celle d’une marque, d’un contact ou de votre propre domaine. Elle en est pourtant ' +
+      'différente : c’est la définition même d’une usurpation.',
+    goal:
+      'Vous faire lire un nom familier — le vôtre en particulier, cas le plus dangereux, car vous le ' +
+      'reconnaissez sans le vérifier.',
+    advice:
+      'N’ouvrez pas ce lien et ne répondez pas. Comparez avec l’adresse réelle indiquée ci-dessus, ' +
+      'caractère par caractère.',
+  },
+  H3: {
+    title: 'Des caractères invisibles sont insérés dans le texte',
+    technique:
+      'Ces caractères ne s’affichent pas mais coupent les mots pour les machines : « mot de passe » ' +
+      'avec un caractère invisible au milieu n’est plus « passe » pour un filtre, alors que vous le ' +
+      'lisez normalement.',
+    goal:
+      'Contourner les filtres qui cherchent des mots-clés, tout en vous présentant un texte ' +
+      'parfaitement lisible.',
+    advice:
+      'La version démasquée est affichée ci-dessus. Un message légitime n’a aucune raison de couper ' +
+      'ses propres mots.',
+  },
+  H4: {
+    title: 'Le sens de lecture est inversé',
+    technique:
+      'Un caractère de contrôle force l’affichage de droite à gauche à partir d’un point donné. Un ' +
+      'fichier réellement nommé `facture.exe` peut ainsi s’afficher `factureexe.pdf`. Ce qui est ' +
+      'écrit et ce qui est lu diffèrent, et rien ne le laisse voir.',
+    goal:
+      'Faire ouvrir un programme en le faisant passer pour un document, ou afficher une adresse ' +
+      'différente de la vraie.',
+    advice:
+      'Fiez-vous à la version reconstituée ci-dessus, jamais à l’affichage. N’ouvrez pas ce fichier.',
+  },
+  H5: {
+    title: 'Du texte est transporté en caractères invisibles',
+    technique:
+      'Un bloc de caractères Unicode reproduit tout l’alphabet sous une forme qui ne s’affiche ' +
+      'nulle part. Un message peut ainsi transporter un texte complet que ni vous ni un filtre ne ' +
+      'verrez, et qu’un autre système interprétera pourtant.',
+    goal:
+      'Faire passer des instructions ou du contenu à travers tout ce qui ne lit que ce qui ' +
+      's’affiche.',
+    advice:
+      'Le texte caché est reconstitué ci-dessus. Aucun message légitime n’utilise ce procédé.',
+  },
+  H6: {
+    title: 'Le texte emploie des caractères décoratifs',
+    technique:
+      'Lettres en gras Unicode, en pleine chasse ou en petites capitales : elles se lisent comme des ' +
+      'lettres ordinaires mais n’en sont pas. Un filtre cherchant un nom de marque ne le trouvera ' +
+      'pas ; votre œil, si.',
+    goal:
+      'Attirer l’attention dans une boîte encombrée, ou échapper aux filtres cherchant certains mots.',
+    advice:
+      'Signal faible : beaucoup d’envois commerciaux légitimes en usent. À lire avec le reste du ' +
+      'message.',
+  },
+  H7: {
+    title: 'Le domaine est écrit dans un alphabet non latin',
+    technique:
+      'Les domaines contenant des caractères non latins sont transmis sous une forme encodée ' +
+      'commençant par « xn-- », que le navigateur réaffiche en lettres. Le procédé est légitime : il ' +
+      'existe pour que chacun puisse enregistrer un domaine dans son écriture.',
+    goal:
+      'Rien à lui seul. C’est ce codage qui permet aux lettres trompeuses d’exister dans un nom de ' +
+      'domaine.',
+    advice:
+      'Comparez la forme transmise et la forme affichée, toutes deux indiquées ci-dessus.',
+  },
+  H8: {
+    title: 'Des accents sont empilés sur les mêmes lettres',
+    technique:
+      'Une lettre peut porter plusieurs accents superposés. Le français en emploie un, certaines ' +
+      'langues jusqu’à deux. Au-delà, le rendu déborde et sert à faire diverger deux chaînes que ' +
+      'l’œil lit comme identiques.',
+    goal: 'Saturer l’affichage, ou contourner un filtre cherchant le mot sans ses accents.',
+    advice:
+      'La version sans accents est affichée ci-dessus. Un texte légitime n’empile pas les ' +
+      'diacritiques.',
+  },
 };
 
 export function explanationFor(ruleId: string): Explanation | null {

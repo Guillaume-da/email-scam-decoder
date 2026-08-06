@@ -1,3 +1,5 @@
+import { CONFUSABLES } from './generated/confusables';
+
 /**
  * Catalogue des marques.
  *
@@ -65,9 +67,20 @@ export const BRANDS: readonly Brand[] = [
   { name: 'Banque Méridien', domains: ['banque-meridien.fr'], aliases: ['banque meridien'] },
 ];
 
-/** Minuscules, sans accents, ponctuation réduite à des espaces. */
+/**
+ * Minuscules, sans accents, ponctuation réduite à des espaces — **et homoglyphes ramenés à leur
+ * prototype**.
+ *
+ * Sans ce dernier point, « PаyPаl » écrit avec des `а` cyrilliques se réduit à « p yp l » et aucune
+ * marque n'y est reconnue : `A1` ne voit la marque que lorsque l'attaquant l'écrit honnêtement.
+ * C'est le passage par la table UTS #39 qui rend la règle utile contre les substitutions, et il ne
+ * coûte rien aux noms écrits en ASCII.
+ */
 export function normalizeLabel(text: string): string {
-  return text
+  let mapped = '';
+  for (const character of text) mapped += CONFUSABLES.get(character) ?? character;
+
+  return mapped
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
     .toLowerCase()

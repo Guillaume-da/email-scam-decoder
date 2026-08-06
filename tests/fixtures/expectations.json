@@ -375,14 +375,13 @@
       "primaryRule": "D7",
       "expectedRules": [
         "D7",
-        "D6",
         "G1"
       ],
       "forbiddenRules": [],
       "expectedLevel": {
         "min": "suspect"
       },
-      "notes": "Archive chiffree + mot de passe donne dans le corps : l'antivirus de la passerelle ne peut pas inspecter le contenu, l'utilisateur si."
+      "notes": "La piece jointe est une archive .zip, pas une image disque : D6 ne peut pas se declencher. Voir docs/adr/007. Archive chiffree + mot de passe donne dans le corps : l'antivirus de la passerelle ne peut pas inspecter le contenu, l'utilisateur si."
     },
     {
       "file": "malicious/e-social/e1-urgency.eml",
@@ -429,14 +428,13 @@
       "primaryRule": "E6",
       "expectedRules": [
         "E6",
-        "A1",
         "G1"
       ],
       "forbiddenRules": [],
       "expectedLevel": {
         "min": "suspect"
       },
-      "notes": "Montant precis et credible : le 'trop beau' moderne est calibre, pas extravagant."
+      "notes": "A1 retiree : le nom affiche « Remboursement Fiscal » ne cite aucune marque mais un motif d'ingenierie sociale. Tout alias assez large pour l'attraper attraperait aussi « Administration Fiscale » de admin-fiscal-legit, dont le plafond est aucun. Conflit ouvert en ADR 005, tranche en ADR 007. Montant precis et credible : le 'trop beau' moderne est calibre, pas extravagant."
     },
     {
       "file": "malicious/e-social/e8-secrecy.eml",
@@ -543,7 +541,6 @@
         "A5",
         "E3",
         "E8",
-        "E1",
         "G2",
         "G1"
       ],
@@ -551,7 +548,7 @@
       "expectedLevel": {
         "min": "danger"
       },
-      "notes": "Fraude au virement. Auth Outlook parfaitement valide, aucun lien, aucune piece jointe : SEULS les signaux contextuels et lexicaux permettent la detection. Test le plus important du corpus."
+      "notes": "E1 retiree : scenario-02 et interne-collegue forment une paire miroir dont l'urgence est formulee de facon quasi identique (« urgent », « aujourd'hui »). interne-collegue interdit E1 et plafonne a aucun : aucun lexique ne peut declencher E1 sur l'une sans l'autre. Ce qui separe la paire est A5, regle couperet, et c'est bien elle qui la departage. Voir ADR 007. Fraude au virement. Auth Outlook parfaitement valide, aucun lien, aucune piece jointe : SEULS les signaux contextuels et lexicaux permettent la detection. Test le plus important du corpus."
     },
     {
       "file": "malicious/scenarios/scenario-03-impots-remboursement.eml",
@@ -657,14 +654,13 @@
       "expectedRules": [
         "H2",
         "H1",
-        "H7",
-        "C5"
+        "H7"
       ],
       "forbiddenRules": [],
       "expectedLevel": {
         "min": "danger"
       },
-      "notes": "Domaine punycode reel : xn--pypal-4ve.com decode en 'paypal.com' avec un U+0430 cyrillique. Squelette identique a la marque paypal.com -> regle couperet. Verifie que le moteur decode le punycode AVANT de comparer."
+      "notes": "Le domaine du lien est celui de l'expediteur (xn--pypal-4ve.com) : C5 ne peut pas se declencher, comme pour c3. Voir docs/adr/007. Domaine punycode reel : xn--pypal-4ve.com decode en 'paypal.com' avec un U+0430 cyrillique. Squelette identique a la marque paypal.com -> regle couperet. Verifie que le moteur decode le punycode AVANT de comparer."
     },
     {
       "file": "malicious/h-charset/h2b-confusable-internal-domain.eml",

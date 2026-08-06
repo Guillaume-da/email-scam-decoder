@@ -53,49 +53,49 @@ export const CATALOG: readonly CatalogEntry[] = [
   { id: 'C14', category: 'c-links', status: 'planned', label: 'QR code dans une image' },
   { id: 'C15', category: 'c-links', status: 'implemented', label: 'Lien mailto: vers un tiers' },
 
-  // D — pièces jointes (phase 4)
-  { id: 'D1', category: 'd-attachments', status: 'planned', label: 'Double extension' },
-  { id: 'D3', category: 'd-attachments', status: 'planned', label: 'Exécutable ou script' },
-  { id: 'D4', category: 'd-attachments', status: 'planned', label: 'Document avec macros' },
-  { id: 'D5', category: 'd-attachments', status: 'planned', label: 'Pièce jointe HTML' },
-  { id: 'D6', category: 'd-attachments', status: 'planned', label: 'Image disque' },
-  { id: 'D7', category: 'd-attachments', status: 'planned', label: 'Archive protégée par mot de passe' },
+  // D — pièces jointes
+  { id: 'D1', category: 'd-attachments', status: 'implemented', label: 'Double extension' },
+  { id: 'D3', category: 'd-attachments', status: 'implemented', label: 'Exécutable ou script' },
+  { id: 'D4', category: 'd-attachments', status: 'implemented', label: 'Document avec macros' },
+  { id: 'D5', category: 'd-attachments', status: 'implemented', label: 'Pièce jointe HTML' },
+  { id: 'D6', category: 'd-attachments', status: 'implemented', label: 'Image disque' },
+  { id: 'D7', category: 'd-attachments', status: 'implemented', label: 'Archive protégée par mot de passe' },
 
-  // E — ingénierie sociale (phase 4)
-  { id: 'E1', category: 'e-social', status: 'planned', label: 'Urgence artificielle' },
-  { id: 'E2', category: 'e-social', status: 'planned', label: 'Demande d’identifiants' },
-  { id: 'E3', category: 'e-social', status: 'planned', label: 'Changement de coordonnées bancaires' },
-  { id: 'E4', category: 'e-social', status: 'planned', label: 'Demande de cartes cadeaux' },
-  { id: 'E5', category: 'e-social', status: 'planned', label: 'Demande de code à usage unique' },
-  { id: 'E6', category: 'e-social', status: 'planned', label: 'Trop beau pour être vrai' },
-  { id: 'E7', category: 'e-social', status: 'planned', label: 'Formule générique' },
-  { id: 'E8', category: 'e-social', status: 'planned', label: 'Demande de confidentialité' },
-  { id: 'E9', category: 'e-social', status: 'planned', label: 'Menace ou chantage' },
+  // E — ingénierie sociale
+  { id: 'E1', category: 'e-social', status: 'implemented', label: 'Urgence artificielle' },
+  { id: 'E2', category: 'e-social', status: 'implemented', label: 'Demande d’identifiants' },
+  { id: 'E3', category: 'e-social', status: 'implemented', label: 'Changement de coordonnées bancaires' },
+  { id: 'E4', category: 'e-social', status: 'implemented', label: 'Demande de cartes cadeaux' },
+  { id: 'E5', category: 'e-social', status: 'implemented', label: 'Demande de code à usage unique' },
+  { id: 'E6', category: 'e-social', status: 'implemented', label: 'Trop beau pour être vrai' },
+  { id: 'E7', category: 'e-social', status: 'implemented', label: 'Formule générique' },
+  { id: 'E8', category: 'e-social', status: 'implemented', label: 'Demande de confidentialité' },
+  { id: 'E9', category: 'e-social', status: 'implemented', label: 'Menace ou chantage' },
   // E10 « qualité de langue » : écartée de la v1, voir ADR 003. Reste au glossaire.
   { id: 'E10', category: 'e-social', status: 'dropped', label: 'Qualité de langue anormale' },
 
-  // F — évasion des filtres (phase 4)
-  { id: 'F1', category: 'f-evasion', status: 'planned', label: 'Texte invisible' },
-  { id: 'F4', category: 'f-evasion', status: 'planned', label: 'Message tout en image' },
-  { id: 'F5', category: 'f-evasion', status: 'planned', label: 'HTML obfusqué' },
-  { id: 'F6', category: 'f-evasion', status: 'planned', label: 'Pixel espion' },
+  // F — évasion des filtres
+  { id: 'F1', category: 'f-evasion', status: 'implemented', label: 'Texte invisible' },
+  { id: 'F4', category: 'f-evasion', status: 'implemented', label: 'Message tout en image' },
+  { id: 'F5', category: 'f-evasion', status: 'implemented', label: 'HTML obfusqué' },
+  { id: 'F6', category: 'f-evasion', status: 'implemented', label: 'Pixel espion' },
 
-  // G — contexte relationnel (phase 4)
-  { id: 'G1', category: 'g-context', status: 'planned', label: 'Premier contact' },
-  { id: 'G2', category: 'g-context', status: 'planned', label: 'Détournement de fil' },
-  { id: 'G3', category: 'g-context', status: 'planned', label: 'Marque jamais reçue de ce domaine' },
-  { id: 'G4', category: 'g-context', status: 'planned', label: 'Infrastructure inhabituelle' },
-  { id: 'G5', category: 'g-context', status: 'planned', label: 'Désinscription incohérente' },
+  // G — contexte relationnel
+  { id: 'G1', category: 'g-context', status: 'implemented', label: 'Premier contact' },
+  { id: 'G2', category: 'g-context', status: 'implemented', label: 'Détournement de fil' },
+  { id: 'G3', category: 'g-context', status: 'implemented', label: 'Marque jamais reçue de ce domaine' },
+  { id: 'G4', category: 'g-context', status: 'implemented', label: 'Infrastructure inhabituelle' },
+  { id: 'G5', category: 'g-context', status: 'implemented', label: 'Désinscription incohérente' },
 
-  // H — caractères trompeurs (phase 4)
-  { id: 'H1', category: 'h-charset', status: 'planned', label: 'Mélange d’alphabets dans un mot' },
-  { id: 'H2', category: 'h-charset', status: 'planned', label: 'Sosie de marque par homoglyphes' },
-  { id: 'H3', category: 'h-charset', status: 'planned', label: 'Caractères invisibles' },
-  { id: 'H4', category: 'h-charset', status: 'planned', label: 'Inversion du sens de lecture' },
-  { id: 'H5', category: 'h-charset', status: 'planned', label: 'Caractères de tag' },
-  { id: 'H6', category: 'h-charset', status: 'planned', label: 'Unicode décoratif' },
-  { id: 'H7', category: 'h-charset', status: 'planned', label: 'Domaine punycode' },
-  { id: 'H8', category: 'h-charset', status: 'planned', label: 'Empilement de diacritiques' },
+  // H — caractères trompeurs
+  { id: 'H1', category: 'h-charset', status: 'implemented', label: 'Mélange d’alphabets dans un mot' },
+  { id: 'H2', category: 'h-charset', status: 'implemented', label: 'Sosie de marque par homoglyphes' },
+  { id: 'H3', category: 'h-charset', status: 'implemented', label: 'Caractères invisibles' },
+  { id: 'H4', category: 'h-charset', status: 'implemented', label: 'Inversion du sens de lecture' },
+  { id: 'H5', category: 'h-charset', status: 'implemented', label: 'Caractères de tag' },
+  { id: 'H6', category: 'h-charset', status: 'implemented', label: 'Unicode décoratif' },
+  { id: 'H7', category: 'h-charset', status: 'implemented', label: 'Domaine punycode' },
+  { id: 'H8', category: 'h-charset', status: 'implemented', label: 'Empilement de diacritiques' },
 ];
 
 export const CATALOG_IDS: ReadonlySet<string> = new Set(CATALOG.map((entry) => entry.id));

@@ -1,5 +1,6 @@
 import { browser } from 'wxt/browser';
 import { defineBackground } from 'wxt/sandbox';
+import { buildContext, learnFrom, loadContactBook } from '../../adapters/storage/contact-book';
 import { analyzeEmail } from '../../core/engine';
 import { binaryStringToBytes } from '../../core/parsing/bytes';
 import { parseEmail } from '../../core/parsing/parse-email';
@@ -11,7 +12,6 @@ import type {
   ParseSummary,
 } from '../../types/messages';
 import type { ParsedEmail } from '../../types/parsed-email';
-import type { AnalysisContext } from '../../types/rule';
 
 /**
  * Service worker — parsing, et à partir de la phase 2, moteur de règles.
@@ -49,25 +49,6 @@ function summarize(email: ParsedEmail, parseMs: number): ParseSummary {
   };
 }
 
-/**
- * Contexte d'analyse de la phase 2.
- *
- * Le carnet de contacts appris arrive en phase 4 : `A5`, `G1`, `G3` et `G4` restent donc muettes.
- * Ce qui est déjà disponible, c'est l'identité du destinataire, lue dans `Delivered-To` — elle
- * suffit à `A6`, l'usurpation du domaine de l'utilisateur.
- */
-function buildContext(email: ParsedEmail): AnalysisContext {
-  const address = email.deliveredTo?.trim() ?? null;
-  return {
-    userAddress: address,
-    userDomain: address === null ? null : (address.split('@')[1]?.toLowerCase() ?? null),
-    knownContacts: [],
-    knownSenderDomains: [],
-    excludedAddresses: [],
-    excludedDomains: [],
-  };
-}
-
 function summarizeAssessment(outcome: ReturnType<typeof analyzeEmail>): AssessmentSummary {
   return {
     level: outcome.level,
@@ -94,11 +75,19 @@ async function handleAnalyze(request: AnalyzeRequest): Promise<AnalyzeResponse> 
     const email = await parseEmail(binaryStringToBytes(request.rawBinary));
     const parseMs = Math.round(performance.now() - startedAt);
 
+    // On analyse **avant** d'apprendre : enregistrer l'expéditeur puis le juger rendrait `G1`
+    // définitivement muette, tout message étant connu au moment où on l'évalue.
+    const book = await loadContactBook();
+    const outcome = analyzeEmail(email, await buildContext(email, book));
+    void learnFrom(email, outcome.level, book).catch(() => {
+      /* l'apprentissage est un confort, jamais un préalable à l'analyse */
+    });
+
     return {
       type: 'parsed',
       messageKey: request.messageKey,
       summary: summarize(email, parseMs),
-      assessment: summarizeAssessment(analyzeEmail(email, buildContext(email))),
+      assessment: summarizeAssessment(outcome),
     };
   } catch (cause) {
     // Un message malformé ne doit pas faire taire l'extension : l'échec est nommé et remonté,
