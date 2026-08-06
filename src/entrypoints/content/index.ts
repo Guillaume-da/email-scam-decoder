@@ -12,6 +12,19 @@ import { MessageAccessError } from '../../types/message-source';
  */
 
 const LOG = '[décodeur]';
+
+/**
+ * Lecture brutale du sujet, pour le diagnostic uniquement.
+ *
+ * Le vrai décodage — RFC 2047, dépliage des en-têtes, jeu de caractères — est l'affaire de la
+ * phase 1. Ici il s'agit seulement de vérifier qu'on a récupéré le message affiché à l'écran et
+ * pas un autre du même fil : un sujet encodé reste reconnaissable pour cet usage.
+ */
+function peekSubject(raw: string): string {
+  const headers = raw.split(/\r?\n\r?\n/, 1)[0] ?? '';
+  const unfolded = headers.replace(/\r?\n[ \t]+/g, ' ');
+  return /^subject:[ \t]*(.*)$/im.exec(unfolded)?.[1]?.trim() ?? '(sans sujet)';
+}
 const source = createViewOmSource();
 
 let lastKey: string | null = null;
@@ -65,7 +78,7 @@ async function probe(): Promise<void> {
       .map(([step, ms]) => `${step} ${ms}`)
       .join(' · ');
     console.info(
-      `${LOG} brut récupéré · ${message.raw.length} octets · ${elapsed} ms` +
+      `${LOG} « ${peekSubject(message.raw)} » · ${message.raw.length} octets · ${elapsed} ms` +
         `${breakdown ? ` [${breakdown}]` : ''} · source ${message.sourceId}`,
     );
     console.info(`${LOG} en-têtes :\n${message.raw.split(/\r?\n\r?\n/, 1)[0]}`);

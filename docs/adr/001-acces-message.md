@@ -95,7 +95,12 @@ Mesures sur Gmail réel, 2026-08-06, ventilation par étape.
 | déballage | 0–1 ms | 0–1 ms |
 | écriture du cache | 2–237 ms | hors chemin critique |
 | **total à froid** | **471–622 ms** | **261–296 ms** |
-| **total en cache** | **87 ms** | **0 ms** |
+| **total en cache mémoire** | — | **0 ms** |
+| **total en cache persistant** | 87 ms | **87 ms** |
+
+Le cache mémoire est propre à la page : après un rechargement de Gmail, la première relecture d'un
+message connu repasse par `storage.local` et coûte ses ~87 ms. Trois régimes, donc : 0 ms dans la
+session courante, ~87 ms après rechargement, ~260 ms pour un message jamais vu.
 
 Trois causes, toutes évitables, et aucune n'était le réseau :
 
