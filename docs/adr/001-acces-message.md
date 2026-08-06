@@ -69,11 +69,11 @@ pas documentée.
 | Cas | Vérifie | Résultat |
 |---|---|---|
 | message seul | chemin nominal | ✅ 2026-08-06 — RFC 822 complet, `Received`, `Authentication-Results`, `ARC-*` et double `DKIM-Signature` présents |
-| fil de 5+ messages | on récupère le message *ouvert*, pas le premier du fil | à faire |
-| pièce jointe lourde | taille du brut, latence, mémoire | à faire |
-| 2e compte (`/u/1/`) | `ik` et index corrects | ⏭ écarté 2026-08-06 — voir ci-dessous |
-| message en fenêtre popup | point d'injection différent | à faire |
-| e-mail punycode / non latin | l'encodage survit au transport | à faire |
+| fil de 5+ messages | on récupère le message *ouvert*, pas le premier du fil | ⏭ écarté 2026-08-06 — **risque ouvert**, voir ci-dessous |
+| pièce jointe lourde | taille du brut, latence, mémoire | ✅ indirectement — la latence ne dépend pas de la taille |
+| 2e compte (`/u/1/`) | `ik` et index corrects | ⏭ écarté 2026-08-06 |
+| message en fenêtre popup | point d'injection différent | ⏭ écarté 2026-08-06 |
+| e-mail punycode / non latin | l'encodage survit au transport | ⏭ écarté 2026-08-06 — couvert autrement par la phase 1 |
 | interface non bureau (`/mail/mu/`, `/mail/h/`) | l'adaptateur le dit au lieu de se taire | ✅ 2026-08-06 — cas ajouté après découverte, voir ci-dessous |
 
 Le premier cas valide d'un coup les trois maillons de l'option A : extraction de `permmsgid` depuis
@@ -82,6 +82,29 @@ la phase 0, et il est levé.
 
 **Critère d'arrêt : échec sur 2 cas ou plus → bascule anticipée vers l'option B.** Dans ce cas la
 phase 1 démarre quand même sur la source `.eml` pendant que B est mise en place.
+
+## Clôture de la phase 0
+
+Le chemin nominal est validé de bout en bout : extraction de `permmsgid` depuis le DOM,
+récupération de `ik` par le monde page, requête `view=om`, déballage, RFC 822 complet avec
+`Received`, `Authentication-Results`, `ARC-*` et signatures DKIM multiples. **L'option A tient.**
+
+Quatre cas de la matrice ont été écartés sur décision de l'utilisateur pour ne pas retarder la
+phase 1. Trois sont des vérifications de forme. Le quatrième ne l'est pas.
+
+### Risque ouvert : le fil de plusieurs messages
+
+`findOpenMessage()` retient le **dernier** élément du fil dont le corps (`.a3s`) est monté. Si Gmail
+laisse plusieurs messages montés, ou si l'ordre du DOM ne suit pas l'ordre d'affichage, on récupère
+le brut d'un autre message que celui affiché.
+
+Ce n'est pas une dégradation partielle : l'extension attribuerait à un message les preuves d'un
+autre — nom affiché, liens, en-têtes d'authentification. Le §8 impose d'afficher les valeurs
+réelles ; les afficher sous le mauvais message est pire qu'une absence d'analyse.
+
+Le défaut est silencieux par nature : aucune erreur n'est levée, le brut récupéré est valide, il
+n'est simplement pas le bon. **À vérifier avant la phase 3**, où les preuves deviennent visibles.
+Le sujet est désormais loggé pour rendre ce test réalisable en un coup d'œil.
 
 ## Risque assumé : le multi-compte n'est pas testé
 
