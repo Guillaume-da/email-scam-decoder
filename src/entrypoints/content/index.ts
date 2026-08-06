@@ -1,6 +1,7 @@
 import { defineContentScript } from 'wxt/sandbox';
 import { detectInterface, findOpenMessage } from '../../adapters/gmail/dom-probe';
 import { warmUp } from '../../adapters/gmail/raw-cache';
+import { previewHeaders } from '../../core/parsing/bytes';
 import { createViewOmSource } from '../../adapters/gmail/view-om-source';
 import { MessageAccessError } from '../../types/message-source';
 
@@ -20,8 +21,7 @@ const LOG = '[décodeur]';
  * phase 1. Ici il s'agit seulement de vérifier qu'on a récupéré le message affiché à l'écran et
  * pas un autre du même fil : un sujet encodé reste reconnaissable pour cet usage.
  */
-function peekSubject(raw: string): string {
-  const headers = raw.split(/\r?\n\r?\n/, 1)[0] ?? '';
+function peekSubject(headers: string): string {
   const unfolded = headers.replace(/\r?\n[ \t]+/g, ' ');
   return /^subject:[ \t]*(.*)$/im.exec(unfolded)?.[1]?.trim() ?? '(sans sujet)';
 }
@@ -77,12 +77,12 @@ async function probe(): Promise<void> {
     const breakdown = Object.entries(message.timings ?? {})
       .map(([step, ms]) => `${step} ${ms}`)
       .join(' · ');
+    const headers = previewHeaders(message.raw);
     console.info(
-      `${LOG} « ${peekSubject(message.raw)} » · ${message.raw.length} octets · ${elapsed} ms` +
+      `${LOG} « ${peekSubject(headers)} » · ${message.raw.byteLength} octets · ${elapsed} ms` +
         `${breakdown ? ` [${breakdown}]` : ''} · source ${message.sourceId}`,
     );
-    console.info(`${LOG} en-têtes :\n${message.raw.split(/\r?\n\r?\n/, 1)[0]}`);
-    console.debug(`${LOG} message complet :\n${message.raw}`);
+    console.info(`${LOG} en-têtes :\n${headers}`);
   } catch (error) {
     // Échec explicite, jamais muet : sans en-têtes, on ne dit rien du message (§2.2).
     if (error instanceof MessageAccessError) {

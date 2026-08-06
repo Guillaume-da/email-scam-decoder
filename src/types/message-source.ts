@@ -10,8 +10,14 @@
  */
 
 export type RawMessage = {
-  /** Le message RFC 822 complet, en-têtes inclus. */
-  raw: string;
+  /**
+   * Le message RFC 822 complet, en-têtes inclus, **en octets**.
+   *
+   * Pas une chaîne : chaque partie MIME déclare son propre jeu de caractères, et décoder l'ensemble
+   * en UTF-8 à la réception détruirait les corps `8bit` en ISO-8859-1 ou windows-1252. Voir
+   * `src/core/parsing/bytes.ts`.
+   */
+  raw: Uint8Array;
   /** Identifiant de la source ayant produit ce brut. Tracé dans l'onglet « détails techniques ». */
   sourceId: string;
   /** Clé stable du message, utilisée pour le cache. */

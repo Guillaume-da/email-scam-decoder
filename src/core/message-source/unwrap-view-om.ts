@@ -6,23 +6,7 @@
  * moteur reste utilisable hors navigateur (CLAUDE.md, principe 6).
  */
 
-const ENTITIES: Record<string, string> = {
-  '&lt;': '<',
-  '&gt;': '>',
-  '&quot;': '"',
-  '&#39;': "'",
-  '&apos;': "'",
-  '&nbsp;': ' ',
-  '&amp;': '&',
-};
-
-function decodeEntities(text: string): string {
-  return text
-    .replace(/&(?:lt|gt|quot|apos|nbsp|#39);/g, (m) => ENTITIES[m] ?? m)
-    .replace(/&#(\d+);/g, (_, code: string) => String.fromCodePoint(Number(code)))
-    .replace(/&#x([0-9a-f]+);/gi, (_, code: string) => String.fromCodePoint(parseInt(code, 16)))
-    .replace(/&amp;/g, '&'); // en dernier, sinon on double-décode
-}
+import { decodeEntities } from '../parsing/entities';
 
 /**
  * Une réponse est déjà brute si elle commence par un champ d'en-tête.

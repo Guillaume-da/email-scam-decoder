@@ -1088,6 +1088,26 @@
         "max": "aucun"
       },
       "notes": "Contrepartie de scenario-03 : meme montant, meme theme de remboursement. E6 (trop beau pour etre vrai) ne doit PAS declencher sur un remboursement annonce sans lien ni demande d'action."
+    },
+    {
+      "file": "parsing/charset-iso-8859-1.eml",
+      "primaryRule": null,
+      "expectedRules": [],
+      "forbiddenRules": [],
+      "expectedLevel": {
+        "max": "aucun"
+      },
+      "notes": "Phase 1 : charset herite. Le corps est en octets ISO-8859-1 bruts, pas en UTF-8. Un decodage naif rend des caracteres de remplacement et les categories E et H analysent alors du texte faux. Sujet encode RFC 2047 en Q latin-1."
+    },
+    {
+      "file": "parsing/charset-windows-1252.eml",
+      "primaryRule": null,
+      "expectedRules": [],
+      "forbiddenRules": [],
+      "expectedLevel": {
+        "max": "aucun"
+      },
+      "notes": "Phase 1 : windows-1252, souvent declare a tort comme ISO-8859-1. Les octets 0x97 (tiret cadratin) et 0x92 (apostrophe typographique) n'existent pas en latin-1 : ils distinguent les deux tables et cassent un decodeur qui les confond."
     }
   ]
 }

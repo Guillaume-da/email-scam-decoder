@@ -1,0 +1,20 @@
+Delivered-To: guillaume.dubois@nova-industrie.fr
+Received: by 2002:a05:6402:1d4c:b0:5a1:9f2c:8e11 with SMTP id
+        dz12csp1284917edb; Thu, 06 Aug 2026 09:41:12 -0700 (PDT)
+Return-Path: <facturation@cadence-app.com>
+Authentication-Results: mx.google.com;
+       dkim=pass header.i=@cadence-app.com header.s=selector1 header.b=Kq7Rv2Nx;
+       spf=pass (google.com: domain of facturation@cadence-app.com designates 203.0.113.10 as permitted sender) smtp.mailfrom=facturation@cadence-app.com;
+       dmarc=pass (p=NONE sp=NONE dis=NONE) header.from=cadence-app.com
+X-Fixture: synthetic-test-data-do-not-use
+From: Cadence <facturation@cadence-app.com>
+To: Guillaume Dubois <guillaume.dubois@nova-industrie.fr>
+Date: Thu, 06 Aug 2026 09:41:12 -0700
+Subject: =?Windows-1252?Q?Facture_=97_r=E9gl=E9e?=
+Message-ID: <charset.cp1252.4408@cadence-app.com>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="windows-1252"
+Content-Transfer-Encoding: quoted-printable
+
+Votre facture =97 r=E9gl=E9e le 4 ao=FBt.
+L=92equipe Cadence vous remercie.

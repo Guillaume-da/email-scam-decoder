@@ -1,0 +1,25 @@
+Delivered-To: guillaume.dubois@nova-industrie.fr
+Received: by 2002:a05:6402:1d4c:b0:5a1:9f2c:8e11 with SMTP id
+        dz12csp1284917edb; Thu, 06 Aug 2026 09:41:12 -0700 (PDT)
+Return-Path: <marie.lefevre@atelier-cassiopee.fr>
+Authentication-Results: mx.google.com;
+       dkim=pass header.i=@atelier-cassiopee.fr header.s=selector1 header.b=Kq7Rv2Nx;
+       spf=pass (google.com: domain of marie.lefevre@atelier-cassiopee.fr designates 203.0.113.10 as permitted sender) smtp.mailfrom=marie.lefevre@atelier-cassiopee.fr;
+       dmarc=pass (p=NONE sp=NONE dis=NONE) header.from=atelier-cassiopee.fr
+X-Fixture: synthetic-test-data-do-not-use
+From: Marie Lefevre <marie.lefevre@atelier-cassiopee.fr>
+To: Guillaume Dubois <guillaume.dubois@nova-industrie.fr>
+Date: Thu, 06 Aug 2026 09:41:12 -0700
+Subject: =?ISO-8859-1?Q?R=E9union_pr=E9vue_=E0_14h?=
+Message-ID: <charset.latin1.7712@atelier-cassiopee.fr>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="iso-8859-1"
+Content-Transfer-Encoding: 8bit
+
+Bonjour Guillaume,
+
+La réunion est déplacée à 14h.
+Cordialement,
+Marie
+
+© 2026 Atelier Cassiopée

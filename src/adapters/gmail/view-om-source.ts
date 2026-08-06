@@ -1,4 +1,5 @@
 import { unwrapViewOm } from '../../core/message-source/unwrap-view-om';
+import { binaryStringToBytes, bytesToBinaryString } from '../../core/parsing/bytes';
 import { MessageAccessError } from '../../types/message-source';
 import type { MessageSource, RawMessage } from '../../types/message-source';
 import { findOpenMessage } from './dom-probe';
@@ -44,9 +45,9 @@ export function createViewOmSource(): MessageSource {
       let stop = clock();
       const cached = await readCached(target.permMsgId);
       stop('cache');
-      if (cached) {
+      if (cached !== null) {
         return {
-          raw: cached,
+          raw: binaryStringToBytes(cached),
           sourceId: VIEW_OM_SOURCE_ID,
           messageKey: target.permMsgId,
           fetchedAt: Date.now(),
@@ -89,13 +90,15 @@ export function createViewOmSource(): MessageSource {
         );
       }
 
-      const body = await response.text();
+      // Lu en octets, jamais en texte : `response.text()` décoderait en UTF-8 et détruirait
+      // définitivement un corps `8bit` en ISO-8859-1 ou windows-1252. Voir core/parsing/bytes.ts.
+      const body = bytesToBinaryString(await response.arrayBuffer());
       stop('fetch');
 
       stop = clock();
       const raw = unwrapViewOm(body);
       stop('unwrap');
-      if (!raw) {
+      if (raw === null) {
         throw new MessageAccessError(
           'unexpected-response',
           "La réponse « view=om » ne contient pas de message RFC 822 reconnaissable.",
@@ -108,7 +111,7 @@ export function createViewOmSource(): MessageSource {
       });
 
       return {
-        raw,
+        raw: binaryStringToBytes(raw),
         sourceId: VIEW_OM_SOURCE_ID,
         messageKey: target.permMsgId,
         fetchedAt: Date.now(),

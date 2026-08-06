@@ -1,6 +1,6 @@
 # Corpus de fixtures — extension anti-phishing
 
-66 messages `.eml` synthétiques servant de base de test au moteur de règles.
+68 messages `.eml` synthétiques servant de base de test au moteur de règles.
 À déposer dans `tests/fixtures/`.
 
 ## Structure
@@ -16,7 +16,7 @@ malicious/
   g-context/      1 fixture    détournement de fil
   h-charset/     12 fixtures   caractères trompeurs (voir addendum catégorie H)
   scenarios/      5 fixtures   attaques complètes réalistes (multi-signaux)
-parsing/          3 fixtures   quoted-printable, base64, MIME imbriqué
+parsing/          5 fixtures   quoted-printable, base64, MIME imbriqué, charsets hérités
 legitimate/      12 fixtures   suite anti-faux-positifs
 context/
   contacts.json                carnet de contacts et domaines connus
@@ -54,6 +54,10 @@ Quatre fixtures ont changé de nom et de dossier, le dossier suivant la règle p
 ## Conventions
 
 - **Encodage** : CRLF, UTF-8, structure MIME valide — vérifié avec le parseur `email` de Python.
+  **Deux exceptions volontaires** : `parsing/charset-iso-8859-1.eml` porte un corps en octets
+  latin-1 bruts, non décodable en UTF-8, et `parsing/charset-windows-1252.eml` encode en
+  quoted-printable des octets absents de latin-1 (`0x97`, `0x92`). Elles verrouillent le décodage
+  par jeu de caractères déclaré. **Les lire en octets, jamais avec un décodage UTF-8.**
 - **En-tête marqueur** : chaque fixture porte `X-Fixture: synthetic-test-data-do-not-use`.
   Aucune règle ne doit le lire ; il sert à identifier ces messages s'ils sortent du dépôt.
 - **Adresses IP** : uniquement des plages de documentation (RFC 5737 — `192.0.2.0/24`,
