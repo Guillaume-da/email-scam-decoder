@@ -57,6 +57,19 @@ export function scrapeIkFromPage(html: string = document.documentElement.innerHT
   return null;
 }
 
+/**
+ * `ik` est constant pour un compte et une session : le redemander à chaque message coûte 120 à
+ * 190 ms d'attente derrière le rendu de Gmail, pour une valeur inchangée. On le résout une fois.
+ */
+let cachedIk: string | null = null;
+
 export async function resolveIk(): Promise<string | null> {
-  return (await requestIkFromMainWorld()) ?? scrapeIkFromPage();
+  if (cachedIk !== null) return cachedIk;
+  cachedIk = (await requestIkFromMainWorld()) ?? scrapeIkFromPage();
+  return cachedIk;
+}
+
+/** À appeler si une requête `view=om` est rejetée : le jeton a pu être renouvelé. */
+export function forgetIk(): void {
+  cachedIk = null;
 }

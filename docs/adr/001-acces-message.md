@@ -83,6 +83,41 @@ la phase 0, et il est levé.
 **Critère d'arrêt : échec sur 2 cas ou plus → bascule anticipée vers l'option B.** Dans ce cas la
 phase 1 démarre quand même sur la source `.eml` pendant que B est mise en place.
 
+## Latence mesurée, et sa conséquence sur l'interface
+
+Mesures sur Gmail réel, 2026-08-06, ventilation par étape.
+
+| Étape | Première version | Après optimisation |
+|---|---|---|
+| lecture du cache | 63–176 ms | 0 |
+| résolution de `ik` | 123–193 ms | 6 ms une fois, puis 0 |
+| `fetch view=om` | 222–506 ms | 222–289 ms |
+| déballage | 0–1 ms | 0–1 ms |
+| écriture du cache | 2–237 ms | hors chemin critique |
+| **total à froid** | **471–622 ms** | **261–296 ms** |
+| **total en cache** | **87 ms** | **0 ms** |
+
+Trois causes, toutes évitables, et aucune n'était le réseau :
+
+- `storage.local` et `postMessage` repassent par la boucle d'événements, où ils attendent derrière
+  le rendu de Gmail. D'où un cache mémoire devant le cache persistant, et un `ik` résolu une seule
+  fois par session.
+- Chaque message jamais vu payait une lecture `storage.local` pour apprendre qu'il n'y avait rien.
+  Un index `{clé: horodatage}` chargé au démarrage répond seul.
+- `evictOldest()` appelait `storage.local.get(null)`, rechargeant jusqu'à 50 bruts de plusieurs
+  dizaines de kilo-octets pour ne lire que des horodatages. Remplacé par le même index.
+- L'écriture du cache était attendue alors que le brut était déjà en mémoire et déjà retourné.
+
+**La latence ne dépend pas de la taille** : 21 793 octets en 275 ms, 67 019 octets en 266 ms.
+`view=om` est borné par la latence, pas par le débit. Le cas « pièce jointe lourde » de la matrice
+en est allégé d'autant.
+
+**Conséquence sur la phase 3, non prévue par la spécification.** Les ~250 ms restants sont un
+aller-retour réseau incompressible. Le §8 décrit une bannière qui affiche un niveau de risque ; elle
+ne peut pas attendre le brut pour apparaître. Elle doit se monter immédiatement dans un état neutre
+— ni « aucun signal », ni un niveau quelconque, ce qui violerait le §2.2 — puis se remplir. Le cache
+rend la relecture instantanée, donc ce coût n'est payé qu'à la première ouverture d'un message.
+
 ## Gmail sert plusieurs interfaces sous le même domaine
 
 Découvert pendant le spike : `mail.google.com` répond sur `/mail/u/N/` (bureau), `/mail/mu/`

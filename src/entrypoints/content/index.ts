@@ -1,5 +1,6 @@
 import { defineContentScript } from 'wxt/sandbox';
 import { detectInterface, findOpenMessage } from '../../adapters/gmail/dom-probe';
+import { warmUp } from '../../adapters/gmail/raw-cache';
 import { createViewOmSource } from '../../adapters/gmail/view-om-source';
 import { MessageAccessError } from '../../types/message-source';
 
@@ -60,8 +61,12 @@ async function probe(): Promise<void> {
     const elapsed = Math.round(performance.now() - startedAt);
 
     // Le budget d'analyse est de 150 ms (§9). La récupération du brut s'impute dessus.
+    const breakdown = Object.entries(message.timings ?? {})
+      .map(([step, ms]) => `${step} ${ms}`)
+      .join(' · ');
     console.info(
-      `${LOG} brut récupéré · ${message.raw.length} octets · ${elapsed} ms · source ${message.sourceId}`,
+      `${LOG} brut récupéré · ${message.raw.length} octets · ${elapsed} ms` +
+        `${breakdown ? ` [${breakdown}]` : ''} · source ${message.sourceId}`,
     );
     console.info(`${LOG} en-têtes :\n${message.raw.split(/\r?\n\r?\n/, 1)[0]}`);
     console.debug(`${LOG} message complet :\n${message.raw}`);
@@ -83,6 +88,7 @@ export default defineContentScript({
   main() {
     // Preuve d'injection : sans elle, un silence total est ambigu.
     console.info(`${LOG} content script actif · ${location.pathname}`);
+    warmUp(); // charge l'index du cache hors du chemin critique
     void probe();
 
     // Gmail est une application monopage : l'ouverture d'un message ne recharge rien.

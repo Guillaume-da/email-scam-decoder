@@ -2,7 +2,7 @@ import { unwrapViewOm } from '../../core/message-source/unwrap-view-om';
 import { MessageAccessError } from '../../types/message-source';
 import type { MessageSource, RawMessage } from '../../types/message-source';
 import { findOpenMessage } from './dom-probe';
-import { resolveIk } from './ik';
+import { forgetIk, resolveIk } from './ik';
 import { readCached, throttle, writeCached } from './raw-cache';
 
 /**
@@ -33,17 +33,30 @@ export function createViewOmSource(): MessageSource {
         throw new MessageAccessError('no-message-open', 'Aucun message ouvert dans la vue Gmail.');
       }
 
+      const timings: Record<string, number> = {};
+      const clock = () => {
+        const start = performance.now();
+        return (step: string) => {
+          timings[step] = Math.round(performance.now() - start);
+        };
+      };
+
+      let stop = clock();
       const cached = await readCached(target.permMsgId);
+      stop('cache');
       if (cached) {
         return {
           raw: cached,
           sourceId: VIEW_OM_SOURCE_ID,
           messageKey: target.permMsgId,
           fetchedAt: Date.now(),
+          timings,
         };
       }
 
+      stop = clock();
       const ik = await resolveIk();
+      stop('ik');
       if (!ik) {
         throw new MessageAccessError(
           'identifiers-unavailable',
@@ -51,8 +64,11 @@ export function createViewOmSource(): MessageSource {
         );
       }
 
+      stop = clock();
       await throttle();
+      stop('throttle');
 
+      stop = clock();
       let response: Response;
       try {
         response = await fetch(buildUrl(target.accountIndex, ik, target.permMsgId), {
@@ -64,13 +80,21 @@ export function createViewOmSource(): MessageSource {
       }
 
       if (!response.ok) {
+        // Un rejet peut venir d'un `ik` renouvelé : on l'oublie pour que le prochain essai
+        // le redemande au lieu de rejouer indéfiniment un jeton périmé.
+        forgetIk();
         throw new MessageAccessError(
           'request-failed',
           `La requête « view=om » a répondu ${response.status}.`,
         );
       }
 
-      const raw = unwrapViewOm(await response.text());
+      const body = await response.text();
+      stop('fetch');
+
+      stop = clock();
+      const raw = unwrapViewOm(body);
+      stop('unwrap');
       if (!raw) {
         throw new MessageAccessError(
           'unexpected-response',
@@ -78,12 +102,17 @@ export function createViewOmSource(): MessageSource {
         );
       }
 
-      await writeCached(target.permMsgId, raw);
+      // Écriture non attendue : le brut est déjà en mémoire et déjà prêt à être retourné.
+      void writeCached(target.permMsgId, raw).catch((cause: unknown) => {
+        console.warn('[décodeur] échec de mise en cache du brut', cause);
+      });
+
       return {
         raw,
         sourceId: VIEW_OM_SOURCE_ID,
         messageKey: target.permMsgId,
         fetchedAt: Date.now(),
+        timings,
       };
     },
   };

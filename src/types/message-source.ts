@@ -18,6 +18,14 @@ export type RawMessage = {
   messageKey: string;
   /** Horodatage de récupération, en millisecondes. */
   fetchedAt: number;
+  /**
+   * Durées par étape, en millisecondes. Diagnostic uniquement.
+   *
+   * La récupération du brut s'ajoute au budget d'analyse de 150 ms (§9) sans en faire partie :
+   * savoir laquelle des étapes domine décide de ce qu'on peut optimiser et de ce qui est
+   * incompressible parce que réseau.
+   */
+  timings?: Record<string, number>;
 };
 
 export type MessageAccessReason =
