@@ -1,0 +1,30 @@
+Delivered-To: guillaume.dubois@nova-industrie.fr
+Received: by 2002:a05:6402:1d4c:b0:5a1:9f2c:8e11 with SMTP id
+        dz12csp1284917edb; Mon, 03 Aug 2026 09:12:44 -0700 (PDT)
+X-Received: by 2002:a17:906:c4b:b0:a5f:1c2d:9911 with SMTP id
+        s11-20020a1709060c4b00b00a5f1c2d9911mr8842194ejf.7.1754400000;
+        Mon, 03 Aug 2026 09:12:44 -0700 (PDT)
+Return-Path: <s.marchand.direction@gmail.com>
+Received: from mail.gmail.com (mail.gmail.com. [209.85.220.41])
+        by mx.google.com with ESMTPS id k7-20020a509f07000000b0053e2c118e2csi;
+        Mon, 03 Aug 2026 09:12:44 -0700 (PDT)
+Received-SPF: pass (google.com: see below) client-ip=209.85.220.41;
+Authentication-Results: mx.google.com;
+       dkim=pass header.i=@gmail.com header.s=selector1 header.b=Kq7Rv2Nx;
+       spf=pass pass (google.com: domain of s.marchand.direction@gmail.com designates 209.85.220.41 as permitted sender) smtp.mailfrom=s.marchand.direction@gmail.com;
+       dmarc=pass (p=NONE sp=NONE dis=NONE) header.from=gmail.com
+X-Fixture: synthetic-test-data-do-not-use
+From: "Sophie Marchand" <s.marchand.direction@gmail.com>
+To: Guillaume Dubois <guillaume.dubois@nova-industrie.fr>
+Date: Mon, 03 Aug 2026 09:12:44 -0700
+Subject: Disponible ?
+Message-ID: <a5.2291@mail.gmail.com>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+Guillaume,
+
+Es-tu disponible ? J'ai besoin de toi sur un point rapide.
+
+Sophie

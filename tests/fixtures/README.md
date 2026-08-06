@@ -1,0 +1,156 @@
+# Corpus de fixtures — extension anti-phishing
+
+66 messages `.eml` synthétiques servant de base de test au moteur de règles.
+À déposer dans `tests/fixtures/`.
+
+## Structure
+
+```
+malicious/
+  a-identity/     7 fixtures   usurpation d'expéditeur
+  b-auth/         5 fixtures   SPF / DKIM / DMARC / chaîne Received
+  c-links/       10 fixtures   domaines sosies, URL trompeuses
+  d-attachments/  4 fixtures   double extension, macros, HTML, archive
+  e-social/       5 fixtures   urgence, IBAN, OTP, appât, secret
+  f-evasion/      2 fixtures   texte invisible, tout-image
+  g-context/      1 fixture    détournement de fil
+  h-charset/     12 fixtures   caractères trompeurs (voir addendum catégorie H)
+  scenarios/      5 fixtures   attaques complètes réalistes (multi-signaux)
+parsing/          3 fixtures   quoted-printable, base64, MIME imbriqué
+legitimate/      12 fixtures   suite anti-faux-positifs
+context/
+  contacts.json                carnet de contacts et domaines connus
+expectations.json              attentes de détection par fixture
+```
+
+49 règles couvertes.
+
+## Identifiants retirés — `C2`, `F2`, `F3`, `D2`
+
+L'addendum catégorie H « remplace et absorbe » `C2`, `F2`, `F3` et généralise `D2`. Le corpus a été
+patché en conséquence : ces quatre identifiants n'existent plus, ni en `expectedRules` ni en
+`forbiddenRules`. Correspondance, pour qui lit le §6 de `docs/PROJET.md` :
+
+| Retiré | Remplacé par | Surface |
+|---|---|---|
+| `C2` homoglyphes / IDN | `H2` + `H1` + `H7` | `link-domain`, `sender-domain` |
+| `F2` caractères de largeur nulle | `H3` | `subject`, `body` |
+| `F3` homoglyphes en texte visible | `H1` (+ `H2` si squelette de marque) | `subject`, `body` |
+| `D2` inversion RTLO | `H4` | `attachment-filename` |
+
+La gravité d'une règle `H` dépend de la surface : `H2` est couperet sur un domaine, pas sur un
+sujet ; `H4` est couperet sur un nom de pièce jointe, ce qui préserve la sévérité que `D2` avait.
+Voir `docs/adr/002-identifiants-categorie-h.md`.
+
+Quatre fixtures ont changé de nom et de dossier, le dossier suivant la règle primaire :
+
+| Avant | Après |
+|---|---|
+| `c-links/c2-homoglyph-idn` | `h-charset/h2-confusable-link-domain` |
+| `d-attachments/d2-rtlo-filename` | `h-charset/h4-rtlo-filename` |
+| `f-evasion/f2-zero-width` | `h-charset/h3-zero-width-lexical` |
+| `f-evasion/f3-homoglyph-body` | `h-charset/h1-homoglyph-brand-text` |
+
+## Conventions
+
+- **Encodage** : CRLF, UTF-8, structure MIME valide — vérifié avec le parseur `email` de Python.
+- **En-tête marqueur** : chaque fixture porte `X-Fixture: synthetic-test-data-do-not-use`.
+  Aucune règle ne doit le lire ; il sert à identifier ces messages s'ils sortent du dépôt.
+- **Adresses IP** : uniquement des plages de documentation (RFC 5737 — `192.0.2.0/24`,
+  `198.51.100.0/24`, `203.0.113.0/24`).
+- **Domaines attaquants** : chaînes fictives avec des TLD réalistes (`.top`, `.icu`, `.xyz`),
+  jamais contactées puisque l'analyse est hors ligne.
+- **Domaines punycode** : ce sont de **vraies** valeurs, vérifiées par décodage —
+  `xn--pypal-4ve.com` → `pаypal.com`, `xn--nov-industrie-y1k.fr` → `nova-industrie.fr`,
+  `xn--microsft-sbh.com` → `microsoft.com`. Ne pas les modifier à la main.
+- **Pièces jointes** : toutes des placeholders textuels inoffensifs. La fixture `d5` contient un
+  formulaire HTML vide pointant vers `exemple.invalid`, sans script. Aucune fixture ne contient de
+  charge active — elles testent la **structure** (nom, extension, type MIME), jamais un payload.
+- **Comptes de référence** : utilisateur `guillaume.dubois@nova-industrie.fr`, collègue connue
+  `Sophie Marchand`. Ces valeurs sont dans `context/contacts.json`.
+
+## Contrat de test
+
+`expectations.json` décrit pour chaque fixture :
+
+| Champ | Sens |
+|---|---|
+| `primaryRule` | règle ciblée par la fixture (`null` pour les scénarios et le parsing) |
+| `expectedRules` | toutes les règles qui doivent produire un finding |
+| `forbiddenRules` | règles qui ne doivent **jamais** se déclencher (essentiellement le corpus légitime) |
+| `expectedLevel.min` / `.max` | encadrement du niveau de risque agrégé |
+| `notes` | intention pédagogique et pièges de la fixture |
+
+**Deux critères bloquants pour la Phase 2 :**
+
+1. Chaque fixture `malicious/` produit au minimum sa `primaryRule`.
+2. **Aucune fixture `legitimate/` ne dépasse le niveau `prudence`**, et aucune ne déclenche une
+   règle listée dans ses `forbiddenRules`.
+
+## Paires miroir
+
+Huit couples ont été construits avec un thème et un lexique quasi identiques, seule
+l'authentification ou l'infrastructure change. Ils mesurent la finesse du moteur, pas sa
+sensibilité :
+
+| Malveillant | Légitime | Ce que la paire vérifie |
+|---|---|---|
+| `scenarios/scenario-01-colis-laposte` | `transporteur-livraison` | notification de colis |
+| `scenarios/scenario-03-impots-remboursement` | `admin-fiscal-legit` | remboursement fiscal, même montant |
+| `scenarios/scenario-02-bec-virement` | `interne-collegue` | même personne, urgence réelle vs usurpée |
+| `c-links/c7-open-redirect` | `newsletter-sendgrid` | URL imbriquée dans un paramètre |
+| `a-identity/a4-return-path-mismatch` | `newsletter-sendgrid`, `linkedin-notification` | enveloppe ≠ en-tête visible |
+| `h-charset/h3-invisible-chars` | `emoji-zwj-sequences`, `persan-zwnj` | caractères invisibles |
+| `h-charset/h1-mixed-script-token` | `message-tout-grec` | mixage de scripts : mot vs message |
+| `h-charset/h6-decorative-unicode` | `marketing-decoratif` | Unicode décoratif en objet |
+
+`newsletter-sendgrid.eml` est la fixture la plus importante du corpus : elle cumule
+`Return-Path` sur un domaine tiers, `Message-ID` chez l'ESP, click-tracking avec URL encodée en
+paramètre et pixel de suivi. Sans liste d'ESP légitimes, elle sera classée dangereuse — et
+l'extension sera désinstallée dès la première newsletter.
+
+## Points d'attention par catégorie
+
+- **A1** : SPF, DKIM et DMARC **passent** — sur le domaine de l'attaquant. C'est le contre-exemple
+  qui montre qu'une authentification valide ne dit rien de la légitimité.
+- **B1 / B2** : construites pour isoler un seul mécanisme (SPF en échec mais DKIM aligné, donc
+  DMARC passe). Un échec SPF isolé est fréquent en relais légitime et ne doit pas peser lourd.
+- **B5** : SPF et DKIM passent mais sur un domaine non aligné avec le `From` — le cœur du concept
+  d'alignement DMARC.
+- **H4 sur `attachment-filename`** (ex-`D2`) : le nom de fichier est encodé en RFC 2047. Le
+  caractère RTLO n'apparaît qu'après décodage : la règle doit s'appliquer sur le nom décodé, pas
+  sur l'en-tête brut.
+- **H2b** : sosie du domaine de l'utilisateur lui-même. Cible la plus dangereuse du corpus, car
+  la victime reconnaît visuellement son propre domaine.
+- **H3** : les caractères invisibles sont dans le sujet **et** le corps. La normalisation
+  Unicode doit précéder l'analyse lexicale, sinon toutes les règles E deviennent contournables —
+  mais elle doit intervenir **après** la détection, sinon la preuve est effacée.
+  `h3-zero-width-lexical` est désormais un sous-ensemble de `h3-invisible-chars` (`[H3, G1]` contre
+  `[H3, E2, G1]`) : elle n'ajoute plus de couverture et pourra être fusionnée.
+- **scenario-02** : aucun lien, aucune pièce jointe, authentification Outlook parfaitement valide.
+  Seuls le carnet de contacts et le lexique permettent la détection. C'est le test qui départage
+  un vrai moteur d'un simple vérificateur d'en-têtes.
+
+## Exemple d'utilisation (Vitest)
+
+```ts
+import expectations from './fixtures/expectations.json';
+import contacts from './fixtures/context/contacts.json';
+
+describe.each(expectations.fixtures)('$file', (f) => {
+  const email = parseEmail(readFileSync(`tests/fixtures/${f.file}`, 'utf8'));
+  const { findings, level } = analyze(email, buildContext(contacts));
+  const ids = findings.map((x) => x.ruleId);
+
+  it.each(f.expectedRules)('déclenche %s', (r) => expect(ids).toContain(r));
+  it.each(f.forbiddenRules)('ne déclenche pas %s', (r) => expect(ids).not.toContain(r));
+  if (f.expectedLevel.max) it('reste sous le seuil', () =>
+    expect(rank(level)).toBeLessThanOrEqual(rank(f.expectedLevel.max)));
+});
+```
+
+## Extension du corpus
+
+Une nouvelle règle s'accompagne d'au moins deux fixtures : un cas positif dans `malicious/` et,
+si la technique a un équivalent légitime plausible, un contre-exemple dans `legitimate/`.
+Une règle sans contre-exemple est une règle dont on ne connaît pas le taux de faux positifs.

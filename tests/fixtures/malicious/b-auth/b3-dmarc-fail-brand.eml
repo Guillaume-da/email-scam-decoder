@@ -1,0 +1,37 @@
+Delivered-To: guillaume.dubois@nova-industrie.fr
+Received: by 2002:a05:6402:1d4c:b0:5a1:9f2c:8e11 with SMTP id
+        dz12csp1284917edb; Mon, 03 Aug 2026 09:12:44 -0700 (PDT)
+X-Received: by 2002:a17:906:c4b:b0:a5f:1c2d:9911 with SMTP id
+        s11-20020a1709060c4b00b00a5f1c2d9911mr8842194ejf.7.1754400000;
+        Mon, 03 Aug 2026 09:12:44 -0700 (PDT)
+Return-Path: <bounce@bulk-sender.example>
+Received: from smtp-out-44.bulk-sender.example (smtp-out-44.bulk-sender.example. [198.51.100.12])
+        by mx.google.com with ESMTPS id k7-20020a509f07000000b0053e2c118e2csi;
+        Mon, 03 Aug 2026 09:12:44 -0700 (PDT)
+Received-SPF: fail (google.com: see below) client-ip=198.51.100.12;
+Authentication-Results: mx.google.com;
+       dkim=none;
+       spf=fail fail (google.com: domain of bounce@bulk-sender.example does not designate 198.51.100.12 as permitted sender) smtp.mailfrom=bounce@bulk-sender.example;
+       dmarc=fail (p=REJECT sp=REJECT dis=NONE) header.from=paypal.com
+X-Fixture: synthetic-test-data-do-not-use
+From: "PayPal" <service@paypal.com>
+To: Guillaume Dubois <guillaume.dubois@nova-industrie.fr>
+Date: Mon, 03 Aug 2026 09:12:44 -0700
+Subject: Activite inhabituelle detectee
+Message-ID: <b3.9901@paypal.com>
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="----=_Part_ALT_4417"
+
+------=_Part_ALT_4417
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+Activite inhabituelle detectee. https://paypal-secure-verify.icu/login
+
+------=_Part_ALT_4417
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+<html><body><p>Activite inhabituelle detectee sur votre compte.</p><p><a href="https://paypal-secure-verify.icu/login">Verifier mon compte</a></p></body></html>
+
+------=_Part_ALT_4417--

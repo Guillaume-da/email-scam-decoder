@@ -1,0 +1,26 @@
+Delivered-To: guillaume.dubois@nova-industrie.fr
+Received: by 2002:a05:6402:1d4c:b0:5a1:9f2c:8e11 with SMTP id
+        dz12csp1284917edb; Wed, 05 Aug 2026 10:04:11 -0700 (PDT)
+X-Received: by 2002:a17:906:c4b:b0:a5f:1c2d:9911 with SMTP id
+        s11-20020a1709060c4b00b00a5f1c2d9911mr8842194ejf.7.1754400000;
+        Wed, 05 Aug 2026 10:04:11 -0700 (PDT)
+Return-Path: <alerte@securite-compte-6612.top>
+Received: from mail.securite-compte-6612.top (mail.securite-compte-6612.top. [203.0.113.10])
+        by mx.google.com with ESMTPS id k7-20020a509f07000000b0053e2c118e2csi;
+        Wed, 05 Aug 2026 10:04:11 -0700 (PDT)
+Received-SPF: pass (google.com: see below) client-ip=203.0.113.10;
+Authentication-Results: mx.google.com;
+       dkim=pass header.i=@securite-compte-6612.top header.s=selector1 header.b=Kq7Rv2Nx;
+       spf=pass pass (google.com: domain of alerte@securite-compte-6612.top designates 203.0.113.10 as permitted sender) smtp.mailfrom=alerte@securite-compte-6612.top;
+       dmarc=pass (p=NONE sp=NONE dis=NONE) header.from=securite-compte-6612.top
+X-Fixture: synthetic-test-data-do-not-use
+From: "Securite des comptes" <alerte@securite-compte-6612.top>
+To: Guillaume Dubois <guillaume.dubois@nova-industrie.fr>
+Date: Wed, 05 Aug 2026 10:04:11 -0700
+Subject: DERNIER AVERTISSEMENT - suspension sous 24h
+Message-ID: <e1.6612@securite-compte-6612.top>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+Votre compte sera suspendu definitivement sous 24 heures si aucune action n'est effectuee immediatement. Agissez maintenant, dernier avertissement.

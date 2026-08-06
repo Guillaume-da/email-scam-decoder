@@ -1,0 +1,68 @@
+{
+  "knownContacts": [
+    {
+      "displayName": "Sophie Marchand",
+      "address": "sophie.marchand@nova-industrie.fr",
+      "firstSeen": "2025-03-11",
+      "messageCount": 412,
+      "authDomain": "nova-industrie.fr"
+    },
+    {
+      "displayName": "Thomas Bernard",
+      "address": "t.bernard@nova-industrie.fr",
+      "firstSeen": "2025-01-08",
+      "messageCount": 289,
+      "authDomain": "nova-industrie.fr"
+    },
+    {
+      "displayName": "Marc Delaunay",
+      "address": "marc.delaunay@nova-industrie.fr",
+      "firstSeen": "2024-09-02",
+      "messageCount": 97,
+      "authDomain": "nova-industrie.fr"
+    },
+    {
+      "displayName": "Marie Lefevre",
+      "address": "marie.lefevre@atelier-cassiopee.fr",
+      "firstSeen": "2025-06-19",
+      "messageCount": 34,
+      "authDomain": "atelier-cassiopee.fr"
+    }
+  ],
+  "knownSenderDomains": [
+    {
+      "domain": "github.com",
+      "messageCount": 1204,
+      "authDomain": "github.com"
+    },
+    {
+      "domain": "linkedin.com",
+      "messageCount": 331,
+      "authDomain": "linkedin.com"
+    },
+    {
+      "domain": "banque-meridien.fr",
+      "messageCount": 46,
+      "authDomain": "banque-meridien.fr"
+    },
+    {
+      "domain": "boutique-lumen.fr",
+      "messageCount": 22,
+      "authDomain": "em4471.boutique-lumen.fr"
+    },
+    {
+      "domain": "colis-express-transport.fr",
+      "messageCount": 11,
+      "authDomain": "colis-express-transport.fr"
+    },
+    {
+      "domain": "cadence-app.com",
+      "messageCount": 14,
+      "authDomain": "cadence-app.com"
+    }
+  ],
+  "userAccount": {
+    "address": "guillaume.dubois@nova-industrie.fr",
+    "domain": "nova-industrie.fr"
+  }
+}

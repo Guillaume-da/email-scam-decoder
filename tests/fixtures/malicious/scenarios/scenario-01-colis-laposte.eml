@@ -1,0 +1,38 @@
+Delivered-To: guillaume.dubois@nova-industrie.fr
+Received: by 2002:a05:6402:1d4c:b0:5a1:9f2c:8e11 with SMTP id
+        dz12csp1284917edb; Thu, 06 Aug 2026 07:22:39 -0700 (PDT)
+X-Received: by 2002:a17:906:c4b:b0:a5f:1c2d:9911 with SMTP id
+        s11-20020a1709060c4b00b00a5f1c2d9911mr8842194ejf.7.1754400000;
+        Thu, 06 Aug 2026 07:22:39 -0700 (PDT)
+Return-Path: <bounce@bulk-relay-22.example>
+Received: from smtp.bulk-relay-22.example (smtp.bulk-relay-22.example. [198.51.100.144])
+        by mx.google.com with ESMTPS id k7-20020a509f07000000b0053e2c118e2csi;
+        Thu, 06 Aug 2026 07:22:39 -0700 (PDT)
+Received-SPF: fail (google.com: see below) client-ip=198.51.100.144;
+Authentication-Results: mx.google.com;
+       dkim=none;
+       spf=fail fail (google.com: domain of bounce@bulk-relay-22.example does not designate 198.51.100.144 as permitted sender) smtp.mailfrom=bounce@bulk-relay-22.example;
+       dmarc=fail (p=REJECT sp=REJECT dis=NONE) header.from=laposte.fr
+X-Fixture: synthetic-test-data-do-not-use
+From: "La Poste - Service Colis" <notification@laposte.fr>
+Reply-To: <support-colis@suivi-reexpedition-4471.top>
+To: Guillaume Dubois <guillaume.dubois@nova-industrie.fr>
+Date: Thu, 06 Aug 2026 07:22:39 -0700
+Subject: Votre colis n'a pas pu etre livre
+Message-ID: <sc01.4471@laposte.fr>
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="----=_Part_ALT_4417"
+
+------=_Part_ALT_4417
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+Votre colis n'a pas pu etre livre. Reprogrammation sous 48h.
+
+------=_Part_ALT_4417
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+<html><body><p>Votre colis n'a pas pu etre livre. Une reprogrammation est necessaire sous 48h, faute de quoi il sera retourne a l'expediteur.</p><p><a href="https://laposte.fr.suivi-reexpedition-4471.top/reprog">https://www.laposte.fr/reprogrammer</a></p><p>Frais de reexpedition : 2,19 EUR</p></body></html>
+
+------=_Part_ALT_4417--

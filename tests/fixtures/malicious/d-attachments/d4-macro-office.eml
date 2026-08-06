@@ -1,0 +1,39 @@
+Delivered-To: guillaume.dubois@nova-industrie.fr
+Received: by 2002:a05:6402:1d4c:b0:5a1:9f2c:8e11 with SMTP id
+        dz12csp1284917edb; Wed, 05 Aug 2026 10:04:11 -0700 (PDT)
+X-Received: by 2002:a17:906:c4b:b0:a5f:1c2d:9911 with SMTP id
+        s11-20020a1709060c4b00b00a5f1c2d9911mr8842194ejf.7.1754400000;
+        Wed, 05 Aug 2026 10:04:11 -0700 (PDT)
+Return-Path: <achats@fournisseur-orval-21.top>
+Received: from mail.fournisseur-orval-21.top (mail.fournisseur-orval-21.top. [203.0.113.10])
+        by mx.google.com with ESMTPS id k7-20020a509f07000000b0053e2c118e2csi;
+        Wed, 05 Aug 2026 10:04:11 -0700 (PDT)
+Received-SPF: pass (google.com: see below) client-ip=203.0.113.10;
+Authentication-Results: mx.google.com;
+       dkim=pass header.i=@fournisseur-orval-21.top header.s=selector1 header.b=Kq7Rv2Nx;
+       spf=pass pass (google.com: domain of achats@fournisseur-orval-21.top designates 203.0.113.10 as permitted sender) smtp.mailfrom=achats@fournisseur-orval-21.top;
+       dmarc=pass (p=NONE sp=NONE dis=NONE) header.from=fournisseur-orval-21.top
+X-Fixture: synthetic-test-data-do-not-use
+From: "Achats" <achats@fournisseur-orval-21.top>
+To: Guillaume Dubois <guillaume.dubois@nova-industrie.fr>
+Date: Wed, 05 Aug 2026 10:04:11 -0700
+Subject: Bon de commande a valider
+Message-ID: <d4.3312@fournisseur-orval-21.top>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="----=_Part_MIX_8821"
+
+------=_Part_MIX_8821
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+Merci d'activer le contenu pour afficher le bon de commande.
+
+------=_Part_MIX_8821
+Content-Type: application/vnd.ms-excel.sheet.macroEnabled.12; name="Bon_de_commande_2026.xlsm"
+Content-Disposition: attachment; filename="Bon_de_commande_2026.xlsm"
+Content-Transfer-Encoding: base64
+
+RklYVFVSRSBQTEFDRUhPTERFUiAtIGNvbnRlbnUgaW5vZmZlbnNpZiwgYXVjdW4gcGF5bG9hZCBy
+ZWVsLg==
+
+------=_Part_MIX_8821--

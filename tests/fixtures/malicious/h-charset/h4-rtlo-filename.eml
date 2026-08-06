@@ -1,0 +1,39 @@
+Delivered-To: guillaume.dubois@nova-industrie.fr
+Received: by 2002:a05:6402:1d4c:b0:5a1:9f2c:8e11 with SMTP id
+        dz12csp1284917edb; Wed, 05 Aug 2026 10:04:11 -0700 (PDT)
+X-Received: by 2002:a17:906:c4b:b0:a5f:1c2d:9911 with SMTP id
+        s11-20020a1709060c4b00b00a5f1c2d9911mr8842194ejf.7.1754400000;
+        Wed, 05 Aug 2026 10:04:11 -0700 (PDT)
+Return-Path: <direction@groupe-navelis-77.top>
+Received: from mail.groupe-navelis-77.top (mail.groupe-navelis-77.top. [203.0.113.10])
+        by mx.google.com with ESMTPS id k7-20020a509f07000000b0053e2c118e2csi;
+        Wed, 05 Aug 2026 10:04:11 -0700 (PDT)
+Received-SPF: pass (google.com: see below) client-ip=203.0.113.10;
+Authentication-Results: mx.google.com;
+       dkim=pass header.i=@groupe-navelis-77.top header.s=selector1 header.b=Kq7Rv2Nx;
+       spf=pass pass (google.com: domain of direction@groupe-navelis-77.top designates 203.0.113.10 as permitted sender) smtp.mailfrom=direction@groupe-navelis-77.top;
+       dmarc=pass (p=NONE sp=NONE dis=NONE) header.from=groupe-navelis-77.top
+X-Fixture: synthetic-test-data-do-not-use
+From: "Direction" <direction@groupe-navelis-77.top>
+To: Guillaume Dubois <guillaume.dubois@nova-industrie.fr>
+Date: Wed, 05 Aug 2026 10:04:11 -0700
+Subject: Rapport annuel
+Message-ID: <d2.9921@groupe-navelis-77.top>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="----=_Part_MIX_8821"
+
+------=_Part_MIX_8821
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+Ci-joint le rapport annuel.
+
+------=_Part_MIX_8821
+Content-Type: application/octet-stream; name="=?UTF-8?B?UmFwcG9ydF9hbm51ZWxf4oCuZmRwLmV4ZQ==?="
+Content-Disposition: attachment; filename="=?UTF-8?B?UmFwcG9ydF9hbm51ZWxf4oCuZmRwLmV4ZQ==?="
+Content-Transfer-Encoding: base64
+
+RklYVFVSRSBQTEFDRUhPTERFUiAtIGNvbnRlbnUgaW5vZmZlbnNpZiwgYXVjdW4gcGF5bG9hZCBy
+ZWVsLg==
+
+------=_Part_MIX_8821--

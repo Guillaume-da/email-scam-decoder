@@ -1,0 +1,41 @@
+Delivered-To: guillaume.dubois@nova-industrie.fr
+Received: by 2002:a05:6402:1d4c:b0:5a1:9f2c:8e11 with SMTP id
+        dz12csp1284917edb; Wed, 05 Aug 2026 10:04:11 -0700 (PDT)
+X-Received: by 2002:a17:906:c4b:b0:a5f:1c2d:9911 with SMTP id
+        s11-20020a1709060c4b00b00a5f1c2d9911mr8842194ejf.7.1754400000;
+        Wed, 05 Aug 2026 10:04:11 -0700 (PDT)
+Return-Path: <no-reply@portail-doc-5540.top>
+Received: from mail.portail-doc-5540.top (mail.portail-doc-5540.top. [203.0.113.10])
+        by mx.google.com with ESMTPS id k7-20020a509f07000000b0053e2c118e2csi;
+        Wed, 05 Aug 2026 10:04:11 -0700 (PDT)
+Received-SPF: pass (google.com: see below) client-ip=203.0.113.10;
+Authentication-Results: mx.google.com;
+       dkim=pass header.i=@portail-doc-5540.top header.s=selector1 header.b=Kq7Rv2Nx;
+       spf=pass pass (google.com: domain of no-reply@portail-doc-5540.top designates 203.0.113.10 as permitted sender) smtp.mailfrom=no-reply@portail-doc-5540.top;
+       dmarc=pass (p=NONE sp=NONE dis=NONE) header.from=portail-doc-5540.top
+X-Fixture: synthetic-test-data-do-not-use
+From: "Portail Documentaire" <no-reply@portail-doc-5540.top>
+To: Guillaume Dubois <guillaume.dubois@nova-industrie.fr>
+Date: Wed, 05 Aug 2026 10:04:11 -0700
+Subject: Document securise recu
+Message-ID: <d5.5540@portail-doc-5540.top>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="----=_Part_MIX_8821"
+
+------=_Part_MIX_8821
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+Ouvrez la piece jointe pour consulter le document securise.
+
+------=_Part_MIX_8821
+Content-Type: text/html; name="Document_securise.html"
+Content-Disposition: attachment; filename="Document_securise.html"
+Content-Transfer-Encoding: base64
+
+PCEtLSBGaXh0dXJlIGRlIHRlc3QuIEF1Y3VuIGNvZGUgYWN0aWYuIC0tPgo8aHRtbD48Ym9keT48
+aDE+UGFnZSBkZSB0ZXN0PC9oMT4KPGZvcm0gYWN0aW9uPSJodHRwczovL2V4ZW1wbGUuaW52YWxp
+ZC9jb2xsZWN0ZSIgbWV0aG9kPSJwb3N0Ij4KPGlucHV0IG5hbWU9ImVtYWlsIj48aW5wdXQgbmFt
+ZT0icGFzc3dvcmQiIHR5cGU9InBhc3N3b3JkIj4KPC9mb3JtPjwvYm9keT48L2h0bWw+Cg==
+
+------=_Part_MIX_8821--

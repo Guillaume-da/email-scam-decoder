@@ -1,0 +1,29 @@
+Delivered-To: guillaume.dubois@nova-industrie.fr
+Received: by 2002:a05:6402:1d4c:b0:5a1:9f2c:8e11 with SMTP id
+        dz12csp1284917edb; Mon, 03 Aug 2026 09:12:44 -0700 (PDT)
+X-Received: by 2002:a17:906:c4b:b0:a5f:1c2d:9911 with SMTP id
+        s11-20020a1709060c4b00b00a5f1c2d9911mr8842194ejf.7.1754400000;
+        Mon, 03 Aug 2026 09:12:44 -0700 (PDT)
+Return-Path: <contrats@relay-04.smtp-cheap.example>
+Received: from DESKTOP-K7R2VN (host-88-201-14-77.dyn.isp.example. [198.51.100.201])
+        by relay-04.smtp-cheap.example with SMTP id 4471aa;
+        Mon, 03 Aug 2026 09:12:44 -0700 (PDT)
+Received: from relay-04.smtp-cheap.example ([192.0.2.44])
+        by mx.google.com with ESMTPS id j2-20020a17090722c200b00992e14b91si;
+        Mon, 03 Aug 2026 09:12:44 -0700 (PDT)
+Received-SPF: pass (google.com: see below) client-ip=203.0.113.10;
+Authentication-Results: mx.google.com;
+       dkim=pass header.i=@relay-04.smtp-cheap.example header.s=selector1 header.b=Kq7Rv2Nx;
+       spf=pass pass (google.com: domain of contrats@relay-04.smtp-cheap.example designates 203.0.113.10 as permitted sender) smtp.mailfrom=contrats@relay-04.smtp-cheap.example;
+       dmarc=fail (p=NONE sp=NONE dis=NONE) header.from=assurance-vermeil.fr
+X-Fixture: synthetic-test-data-do-not-use
+From: "Assurance Vermeil" <contrats@assurance-vermeil.fr>
+To: Guillaume Dubois <guillaume.dubois@nova-industrie.fr>
+Date: Mon, 03 Aug 2026 09:12:44 -0700
+Subject: Mise a jour de votre contrat
+Message-ID: <b4.1029@assurance-vermeil.fr>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+Votre contrat necessite une mise a jour.

@@ -1,0 +1,37 @@
+Delivered-To: guillaume.dubois@nova-industrie.fr
+Received: by 2002:a05:6402:1d4c:b0:5a1:9f2c:8e11 with SMTP id
+        dz12csp1284917edb; Mon, 03 Aug 2026 06:41:19 -0700 (PDT)
+X-Received: by 2002:a17:906:c4b:b0:a5f:1c2d:9911 with SMTP id
+        s11-20020a1709060c4b00b00a5f1c2d9911mr8842194ejf.7.1754400000;
+        Mon, 03 Aug 2026 06:41:19 -0700 (PDT)
+Return-Path: <ne-pas-repondre@banque-meridien.fr>
+Received: from mail.banque-meridien.fr (mail.banque-meridien.fr. [203.0.113.88])
+        by mx.google.com with ESMTPS id k7-20020a509f07000000b0053e2c118e2csi;
+        Mon, 03 Aug 2026 06:41:19 -0700 (PDT)
+Received-SPF: pass (google.com: see below) client-ip=203.0.113.88;
+Authentication-Results: mx.google.com;
+       dkim=pass header.i=@banque-meridien.fr header.s=selector1 header.b=Kq7Rv2Nx;
+       spf=pass pass (google.com: domain of ne-pas-repondre@banque-meridien.fr designates 203.0.113.88 as permitted sender) smtp.mailfrom=ne-pas-repondre@banque-meridien.fr;
+       dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=banque-meridien.fr
+X-Fixture: synthetic-test-data-do-not-use
+From: "Banque Meridien" <ne-pas-repondre@banque-meridien.fr>
+To: Guillaume Dubois <guillaume.dubois@nova-industrie.fr>
+Date: Mon, 03 Aug 2026 06:41:19 -0700
+Subject: Votre releve de compte est disponible
+Message-ID: <8821.releve.202608@banque-meridien.fr>
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="----=_Part_ALT_4417"
+
+------=_Part_ALT_4417
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+Votre releve mensuel est disponible dans votre espace client.
+
+------=_Part_ALT_4417
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+<html><body><p>Bonjour,</p><p>Votre releve mensuel est disponible dans votre espace client. Pour votre securite, connectez-vous en saisissant vous-meme l'adresse de votre banque dans le navigateur.</p><p>Nous ne vous demanderons jamais votre mot de passe par e-mail.</p></body></html>
+
+------=_Part_ALT_4417--

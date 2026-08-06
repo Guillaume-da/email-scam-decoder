@@ -1,0 +1,37 @@
+Delivered-To: guillaume.dubois@nova-industrie.fr
+Received: by 2002:a05:6402:1d4c:b0:5a1:9f2c:8e11 with SMTP id
+        dz12csp1284917edb; Tue, 04 Aug 2026 14:31:02 -0700 (PDT)
+X-Received: by 2002:a17:906:c4b:b0:a5f:1c2d:9911 with SMTP id
+        s11-20020a1709060c4b00b00a5f1c2d9911mr8842194ejf.7.1754400000;
+        Tue, 04 Aug 2026 14:31:02 -0700 (PDT)
+Return-Path: <support@notif-secure-4471.top>
+Received: from mail.notif-secure-4471.top (mail.notif-secure-4471.top. [203.0.113.10])
+        by mx.google.com with ESMTPS id k7-20020a509f07000000b0053e2c118e2csi;
+        Tue, 04 Aug 2026 14:31:02 -0700 (PDT)
+Received-SPF: pass (google.com: see below) client-ip=203.0.113.10;
+Authentication-Results: mx.google.com;
+       dkim=pass header.i=@notif-secure-4471.top header.s=selector1 header.b=Kq7Rv2Nx;
+       spf=pass pass (google.com: domain of support@notif-secure-4471.top designates 203.0.113.10 as permitted sender) smtp.mailfrom=support@notif-secure-4471.top;
+       dmarc=pass (p=NONE sp=NONE dis=NONE) header.from=notif-secure-4471.top
+X-Fixture: synthetic-test-data-do-not-use
+From: "Support" <support@notif-secure-4471.top>
+To: Guillaume Dubois <guillaume.dubois@nova-industrie.fr>
+Date: Tue, 04 Aug 2026 14:31:02 -0700
+Subject: Verification de securite
+Message-ID: <c2.8830@notif-secure-4471.top>
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="----=_Part_ALT_4417"
+
+------=_Part_ALT_4417
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+Verification requise : https://xn--pypal-4ve.com/signin
+
+------=_Part_ALT_4417
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+<html><body><p>Verification requise.</p><p><a href="https://xn--pypal-4ve.com/signin">https://раypal.com/signin</a></p></body></html>
+
+------=_Part_ALT_4417--

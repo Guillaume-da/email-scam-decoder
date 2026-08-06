@@ -1,0 +1,37 @@
+Delivered-To: guillaume.dubois@nova-industrie.fr
+Received: by 2002:a05:6402:1d4c:b0:5a1:9f2c:8e11 with SMTP id
+        dz12csp1284917edb; Thu, 06 Aug 2026 08:15:27 -0700 (PDT)
+X-Received: by 2002:a17:906:c4b:b0:a5f:1c2d:9911 with SMTP id
+        s11-20020a1709060c4b00b00a5f1c2d9911mr8842194ejf.7.1754400000;
+        Thu, 06 Aug 2026 08:15:27 -0700 (PDT)
+Return-Path: <bounce+8821@mail.cadence-app.com>
+Received: from mail.mail.cadence-app.com (mail.mail.cadence-app.com. [198.51.100.44])
+        by mx.google.com with ESMTPS id k7-20020a509f07000000b0053e2c118e2csi;
+        Thu, 06 Aug 2026 08:15:27 -0700 (PDT)
+Received-SPF: pass (google.com: see below) client-ip=198.51.100.44;
+Authentication-Results: mx.google.com;
+       dkim=pass header.i=@cadence-app.com header.s=selector1 header.b=Kq7Rv2Nx;
+       spf=pass pass (google.com: domain of bounce+8821@mail.cadence-app.com designates 198.51.100.44 as permitted sender) smtp.mailfrom=bounce+8821@mail.cadence-app.com;
+       dmarc=pass (p=NONE sp=NONE dis=NONE) header.from=cadence-app.com
+X-Fixture: synthetic-test-data-do-not-use
+From: "Equipe Cadence" <news@cadence-app.com>
+To: Guillaume Dubois <guillaume.dubois@nova-industrie.fr>
+Date: Thu, 06 Aug 2026 08:15:27 -0700
+Subject: Nouveautés de la version 4.2 🎉
+Message-ID: <news-42@cadence-app.com>
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="----=_Part_ALT_4417"
+
+------=_Part_ALT_4417
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+La version 4.2 est disponible.
+
+------=_Part_ALT_4417
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+<html><body><p>La version 4.2 est disponible ✅️</p><p>Merci a toute l'equipe 👨‍💻 et aux familles 👨‍👩‍👧 qui nous supportent 🏳️‍🌈</p></body></html>
+
+------=_Part_ALT_4417--

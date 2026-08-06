@@ -1,0 +1,32 @@
+Delivered-To: guillaume.dubois@nova-industrie.fr
+Received: by 2002:a05:6402:1d4c:b0:5a1:9f2c:8e11 with SMTP id
+        dz12csp1284917edb; Thu, 06 Aug 2026 07:22:39 -0700 (PDT)
+X-Received: by 2002:a17:906:c4b:b0:a5f:1c2d:9911 with SMTP id
+        s11-20020a1709060c4b00b00a5f1c2d9911mr8842194ejf.7.1754400000;
+        Thu, 06 Aug 2026 07:22:39 -0700 (PDT)
+Return-Path: <marie.lefevre@atelier-cassiopee.fr>
+Received: from mail.atelier-cassiopee.fr (mail.atelier-cassiopee.fr. [203.0.113.10])
+        by mx.google.com with ESMTPS id k7-20020a509f07000000b0053e2c118e2csi;
+        Thu, 06 Aug 2026 07:22:39 -0700 (PDT)
+Received-SPF: pass (google.com: see below) client-ip=203.0.113.10;
+Authentication-Results: mx.google.com;
+       dkim=pass header.i=@atelier-cassiopee.fr header.s=selector1 header.b=Kq7Rv2Nx;
+       spf=pass pass (google.com: domain of marie.lefevre@atelier-cassiopee.fr designates 203.0.113.10 as permitted sender) smtp.mailfrom=marie.lefevre@atelier-cassiopee.fr;
+       dmarc=pass (p=NONE sp=NONE dis=NONE) header.from=atelier-cassiopee.fr
+X-Fixture: synthetic-test-data-do-not-use
+From: "Marie Lefevre" <marie.lefevre@atelier-cassiopee.fr>
+To: Guillaume Dubois <guillaume.dubois@nova-industrie.fr>
+Date: Thu, 06 Aug 2026 07:22:39 -0700
+Subject: =?UTF-8?B?Q29tcHRlIHJlbmR1IGRlIGxhIHJldW5pb24gZHUgNCBhb3V0?=
+Message-ID: <p1.1001@atelier-cassiopee.fr>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+
+Bonjour Guillaume,
+
+Voici le compte rendu de la reunion d'hier. Les elements a arbitrer sont su=
+rlignes en jaune dans le document partage.
+
+Bonne journee,
+Marie

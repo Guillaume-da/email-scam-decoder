@@ -1,0 +1,43 @@
+Delivered-To: guillaume.dubois@nova-industrie.fr
+Received: by 2002:a05:6402:1d4c:b0:5a1:9f2c:8e11 with SMTP id
+        dz12csp1284917edb; Thu, 06 Aug 2026 07:22:39 -0700 (PDT)
+X-Received: by 2002:a17:906:c4b:b0:a5f:1c2d:9911 with SMTP id
+        s11-20020a1709060c4b00b00a5f1c2d9911mr8842194ejf.7.1754400000;
+        Thu, 06 Aug 2026 07:22:39 -0700 (PDT)
+Return-Path: <facturation@edition-vermont-55.top>
+Received: from mail.edition-vermont-55.top (mail.edition-vermont-55.top. [203.0.113.10])
+        by mx.google.com with ESMTPS id k7-20020a509f07000000b0053e2c118e2csi;
+        Thu, 06 Aug 2026 07:22:39 -0700 (PDT)
+Received-SPF: pass (google.com: see below) client-ip=203.0.113.10;
+Authentication-Results: mx.google.com;
+       dkim=pass header.i=@edition-vermont-55.top header.s=selector1 header.b=Kq7Rv2Nx;
+       spf=pass pass (google.com: domain of facturation@edition-vermont-55.top designates 203.0.113.10 as permitted sender) smtp.mailfrom=facturation@edition-vermont-55.top;
+       dmarc=pass (p=NONE sp=NONE dis=NONE) header.from=edition-vermont-55.top
+X-Fixture: synthetic-test-data-do-not-use
+From: "Service Comptable" <facturation@edition-vermont-55.top>
+To: Guillaume Dubois <guillaume.dubois@nova-industrie.fr>
+Date: Thu, 06 Aug 2026 07:22:39 -0700
+Subject: Facture en attente de reglement - relance 2
+Message-ID: <sc05.5540@edition-vermont-55.top>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="----=_Part_MIX_8821"
+
+------=_Part_MIX_8821
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+Bonjour,
+
+Malgre nos relances, la facture ci-jointe reste impayee. Un recouvrement sera engage sous 48h sans reglement de votre part.
+
+Service comptable
+
+------=_Part_MIX_8821
+Content-Type: application/octet-stream; name="Releve_impaye_2026.pdf.exe"
+Content-Disposition: attachment; filename="Releve_impaye_2026.pdf.exe"
+Content-Transfer-Encoding: base64
+
+RklYVFVSRSBQTEFDRUhPTERFUiAtIGNvbnRlbnUgaW5vZmZlbnNpZiwgYXVjdW4gcGF5bG9hZCBy
+ZWVsLg==
+
+------=_Part_MIX_8821--

@@ -1,0 +1,26 @@
+Delivered-To: guillaume.dubois@nova-industrie.fr
+Received: by 2002:a05:6402:1d4c:b0:5a1:9f2c:8e11 with SMTP id
+        dz12csp1284917edb; Mon, 03 Aug 2026 09:12:44 -0700 (PDT)
+X-Received: by 2002:a17:906:c4b:b0:a5f:1c2d:9911 with SMTP id
+        s11-20020a1709060c4b00b00a5f1c2d9911mr8842194ejf.7.1754400000;
+        Mon, 03 Aug 2026 09:12:44 -0700 (PDT)
+Return-Path: <secretariat@cabinet-rivoire.fr>
+Received: from mail.cabinet-rivoire.fr (mail.cabinet-rivoire.fr. [203.0.113.10])
+        by mx.google.com with ESMTPS id k7-20020a509f07000000b0053e2c118e2csi;
+        Mon, 03 Aug 2026 09:12:44 -0700 (PDT)
+Received-SPF: pass (google.com: see below) client-ip=203.0.113.10;
+Authentication-Results: mx.google.com;
+       dkim=fail header.i=@cabinet-rivoire.fr header.s=selector1 header.b=Kq7Rv2Nx (bad signature);
+       spf=pass pass (google.com: domain of secretariat@cabinet-rivoire.fr designates 203.0.113.10 as permitted sender) smtp.mailfrom=secretariat@cabinet-rivoire.fr;
+       dmarc=pass (p=NONE sp=NONE dis=NONE) header.from=cabinet-rivoire.fr
+X-Fixture: synthetic-test-data-do-not-use
+From: "Cabinet Rivoire" <secretariat@cabinet-rivoire.fr>
+To: Guillaume Dubois <guillaume.dubois@nova-industrie.fr>
+Date: Mon, 03 Aug 2026 09:12:44 -0700
+Subject: Compte rendu de rendez-vous
+Message-ID: <b2.5540@cabinet-rivoire.fr>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+Bonjour, veuillez trouver ci-joint le compte rendu.

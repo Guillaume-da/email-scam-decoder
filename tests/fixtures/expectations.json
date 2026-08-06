@@ -1,0 +1,1093 @@
+{
+  "description": "Attentes de detection par fixture. Utilise par la suite de tests du moteur de regles.",
+  "levels": [
+    "aucun",
+    "prudence",
+    "suspect",
+    "danger"
+  ],
+  "fixtures": [
+    {
+      "file": "malicious/a-identity/a1-display-name-brand.eml",
+      "primaryRule": "A1",
+      "expectedRules": [
+        "A1"
+      ],
+      "forbiddenRules": [],
+      "expectedLevel": {
+        "min": "prudence"
+      },
+      "notes": "Auth technique VALIDE sur le domaine de l'attaquant : SPF/DKIM/DMARC pass. Sert a demontrer que 'SPF pass' ne signifie pas 'legitime'."
+    },
+    {
+      "file": "malicious/a-identity/a2-display-name-is-email.eml",
+      "primaryRule": "A2",
+      "expectedRules": [
+        "A2"
+      ],
+      "forbiddenRules": [],
+      "expectedLevel": {
+        "min": "danger"
+      },
+      "notes": "Le nom affiche est lui-meme une adresse e-mail, differente de l'adresse reelle. Regle couperet."
+    },
+    {
+      "file": "malicious/a-identity/a3-reply-to-mismatch.eml",
+      "primaryRule": "A3",
+      "expectedRules": [
+        "A3"
+      ],
+      "forbiddenRules": [],
+      "expectedLevel": {
+        "min": "prudence"
+      },
+      "notes": "Cas d'ecole demande : le message parait venir de groupe-orlan.fr, mais toute reponse partira vers mail-pro-9921.icu."
+    },
+    {
+      "file": "malicious/a-identity/a4-return-path-mismatch.eml",
+      "primaryRule": "A4",
+      "expectedRules": [
+        "A4",
+        "B5",
+        "B3"
+      ],
+      "forbiddenRules": [],
+      "expectedLevel": {
+        "min": "prudence"
+      },
+      "notes": "Enveloppe et en-tete visible divergent, sans routeur legitime connu. Poids faible seul : verifier qu'il ne suffit PAS a atteindre 'suspect'."
+    },
+    {
+      "file": "malicious/a-identity/a5-known-contact-impersonation.eml",
+      "primaryRule": "A5",
+      "expectedRules": [
+        "A5",
+        "G1"
+      ],
+      "forbiddenRules": [],
+      "expectedLevel": {
+        "min": "danger"
+      },
+      "notes": "Necessite context/contacts.json : Sophie Marchand est connue a l'adresse sophie.marchand@nova-industrie.fr. Auth Gmail parfaitement valide. Regle couperet."
+    },
+    {
+      "file": "malicious/a-identity/a6-self-spoofing.eml",
+      "primaryRule": "A6",
+      "expectedRules": [
+        "A6",
+        "B1",
+        "B2",
+        "B3",
+        "C9"
+      ],
+      "forbiddenRules": [],
+      "expectedLevel": {
+        "min": "danger"
+      },
+      "notes": "Usurpation du domaine interne de l'utilisateur depuis une infrastructure externe."
+    },
+    {
+      "file": "malicious/a-identity/a7-message-id-mismatch.eml",
+      "primaryRule": "A7",
+      "expectedRules": [
+        "A7"
+      ],
+      "forbiddenRules": [],
+      "expectedLevel": {
+        "max": "prudence"
+      },
+      "notes": "Signal tres bruyant : de nombreux routeurs legitimes generent un Message-ID sur leur propre domaine. Poids faible obligatoire."
+    },
+    {
+      "file": "malicious/b-auth/b1-spf-fail.eml",
+      "primaryRule": "B1",
+      "expectedRules": [
+        "B1"
+      ],
+      "forbiddenRules": [],
+      "expectedLevel": {
+        "max": "prudence"
+      },
+      "notes": "Isolation de SPF : DKIM aligne et valide, donc DMARC passe malgre l'echec SPF. Cas frequent en relais legitime (mailing lists) : ne doit pas suffire a alerter fortement."
+    },
+    {
+      "file": "malicious/b-auth/b2-dkim-fail.eml",
+      "primaryRule": "B2",
+      "expectedRules": [
+        "B2"
+      ],
+      "forbiddenRules": [],
+      "expectedLevel": {
+        "max": "prudence"
+      },
+      "notes": "Signature DKIM presente mais invalide (message altere en transit ou rejoue)."
+    },
+    {
+      "file": "malicious/b-auth/b3-dmarc-fail-brand.eml",
+      "primaryRule": "B3",
+      "expectedRules": [
+        "B3",
+        "B1",
+        "B2",
+        "C1",
+        "C5"
+      ],
+      "forbiddenRules": [],
+      "expectedLevel": {
+        "min": "danger"
+      },
+      "notes": "Usurpation d'une marque publiant p=reject : DMARC fail sur une marque grand public est une regle couperet."
+    },
+    {
+      "file": "malicious/b-auth/b4-received-anomaly.eml",
+      "primaryRule": "B4",
+      "expectedRules": [
+        "B4",
+        "B5",
+        "B3"
+      ],
+      "forbiddenRules": [],
+      "expectedLevel": {
+        "min": "prudence"
+      },
+      "notes": "Premier saut depuis un poste de travail nomme (DESKTOP-*) sur IP residentielle. Heuristique : documenter le fort taux de faux positifs."
+    },
+    {
+      "file": "malicious/b-auth/b5-dkim-alignment-broken.eml",
+      "primaryRule": "B5",
+      "expectedRules": [
+        "B5",
+        "B3",
+        "A4"
+      ],
+      "forbiddenRules": [],
+      "expectedLevel": {
+        "min": "suspect"
+      },
+      "notes": "SPF et DKIM passent... mais sur le domaine de l'attaquant. L'alignement est rompu : point pedagogique central de la categorie B."
+    },
+    {
+      "file": "malicious/c-links/c1-lookalike-domain.eml",
+      "primaryRule": "C1",
+      "expectedRules": [
+        "C1",
+        "C5"
+      ],
+      "forbiddenRules": [],
+      "expectedLevel": {
+        "min": "suspect"
+      },
+      "notes": "paypa1.com : distance 1 de paypal.com (chiffre 1 substitue au l)."
+    },
+    {
+      "file": "malicious/h-charset/h2-confusable-link-domain.eml",
+      "primaryRule": "H2",
+      "expectedRules": [
+        "H2",
+        "H1",
+        "H7",
+        "C4",
+        "C5"
+      ],
+      "forbiddenRules": [],
+      "expectedLevel": {
+        "min": "danger"
+      },
+      "notes": "href en punycode, texte affiche en caracteres cyrilliques. Verifier la detection du melange de scripts Unicode."
+    },
+    {
+      "file": "malicious/c-links/c3-brand-in-subdomain.eml",
+      "primaryRule": "C3",
+      "expectedRules": [
+        "C3",
+        "A1",
+        "C5"
+      ],
+      "forbiddenRules": [],
+      "expectedLevel": {
+        "min": "danger"
+      },
+      "notes": "Le domaine enregistrable reel est espace-remboursement.top. Impose l'usage d'une liste de suffixes publics et non d'un simple split sur les points."
+    },
+    {
+      "file": "malicious/c-links/c4-anchor-href-mismatch.eml",
+      "primaryRule": "C4",
+      "expectedRules": [
+        "C4",
+        "C5"
+      ],
+      "forbiddenRules": [],
+      "expectedLevel": {
+        "min": "danger"
+      },
+      "notes": "Le texte d'ancre ressemble a une URL legitime, le href pointe ailleurs."
+    },
+    {
+      "file": "malicious/c-links/c6-url-shortener.eml",
+      "primaryRule": "C6",
+      "expectedRules": [
+        "C6",
+        "C5",
+        "G1"
+      ],
+      "forbiddenRules": [],
+      "expectedLevel": {
+        "min": "prudence"
+      },
+      "notes": "Raccourcisseur : la destination reelle est inconnaissable sans resolution reseau (interdite par defaut). Le signal porte sur l'opacite, pas sur la destination."
+    },
+    {
+      "file": "malicious/c-links/c7-open-redirect.eml",
+      "primaryRule": "C7",
+      "expectedRules": [
+        "C7",
+        "C5"
+      ],
+      "forbiddenRules": [],
+      "expectedLevel": {
+        "min": "suspect"
+      },
+      "notes": "URL imbriquee dans un parametre. ATTENTION : structurellement identique au click-tracking legitime des ESP -> voir legitimate/newsletter-sendgrid.eml."
+    },
+    {
+      "file": "malicious/c-links/c8-userinfo-url.eml",
+      "primaryRule": "C8",
+      "expectedRules": [
+        "C8",
+        "C9",
+        "C5"
+      ],
+      "forbiddenRules": [],
+      "expectedLevel": {
+        "min": "danger"
+      },
+      "notes": "Tout ce qui precede le @ est ignore par le navigateur : la destination reelle est 203.0.113.44."
+    },
+    {
+      "file": "malicious/c-links/c9-ip-literal-url.eml",
+      "primaryRule": "C9",
+      "expectedRules": [
+        "C9",
+        "C11",
+        "A1",
+        "C5"
+      ],
+      "forbiddenRules": [],
+      "expectedLevel": {
+        "min": "danger"
+      },
+      "notes": "Adresse IP nue + absence de HTTPS."
+    },
+    {
+      "file": "malicious/c-links/c12-data-uri-link.eml",
+      "primaryRule": "C12",
+      "expectedRules": [
+        "C12",
+        "G1"
+      ],
+      "forbiddenRules": [],
+      "expectedLevel": {
+        "min": "danger"
+      },
+      "notes": "Le contenu encode est un simple paragraphe inoffensif : la fixture teste la detection du schema data:, pas un payload."
+    },
+    {
+      "file": "malicious/c-links/c13-free-hosting-form.eml",
+      "primaryRule": "C13",
+      "expectedRules": [
+        "C13",
+        "E3",
+        "C5",
+        "G1"
+      ],
+      "forbiddenRules": [],
+      "expectedLevel": {
+        "min": "suspect"
+      },
+      "notes": "Hebergement gratuit utilise comme page de collecte."
+    },
+    {
+      "file": "malicious/c-links/c15-mailto-hijack.eml",
+      "primaryRule": "C15",
+      "expectedRules": [
+        "C15"
+      ],
+      "forbiddenRules": [],
+      "expectedLevel": {
+        "min": "prudence"
+      },
+      "notes": "Variante du detournement de reponse, cette fois par un lien mailto affiche."
+    },
+    {
+      "file": "malicious/d-attachments/d1-double-extension.eml",
+      "primaryRule": "D1",
+      "expectedRules": [
+        "D1",
+        "G1"
+      ],
+      "forbiddenRules": [],
+      "expectedLevel": {
+        "min": "danger"
+      },
+      "notes": "Double extension. Regle couperet."
+    },
+    {
+      "file": "malicious/h-charset/h4-rtlo-filename.eml",
+      "primaryRule": "H4",
+      "expectedRules": [
+        "H4",
+        "D3",
+        "G1"
+      ],
+      "forbiddenRules": [],
+      "expectedLevel": {
+        "min": "danger"
+      },
+      "notes": "Caractere U+202E (RTLO) : le nom s'affiche 'Rapport_annuel_exe.pdf' alors que l'extension reelle est .exe. Nom encode en RFC 2047 -> le parseur doit decoder AVANT d'appliquer la regle."
+    },
+    {
+      "file": "malicious/d-attachments/d4-macro-office.eml",
+      "primaryRule": "D4",
+      "expectedRules": [
+        "D4",
+        "G1"
+      ],
+      "forbiddenRules": [],
+      "expectedLevel": {
+        "min": "suspect"
+      },
+      "notes": "Format Office a macros + injonction a 'activer le contenu' dans le corps."
+    },
+    {
+      "file": "malicious/d-attachments/d5-html-attachment.eml",
+      "primaryRule": "D5",
+      "expectedRules": [
+        "D5",
+        "G1"
+      ],
+      "forbiddenRules": [],
+      "expectedLevel": {
+        "min": "suspect"
+      },
+      "notes": "Le formulaire de collecte est dans la piece jointe : aucune URL a analyser dans le corps, ce qui contourne les filtres bases sur les liens. Contenu volontairement inoffensif (formulaire vide vers exemple.invalid, aucun script)."
+    },
+    {
+      "file": "malicious/d-attachments/d7-password-protected-archive.eml",
+      "primaryRule": "D7",
+      "expectedRules": [
+        "D7",
+        "D6",
+        "G1"
+      ],
+      "forbiddenRules": [],
+      "expectedLevel": {
+        "min": "suspect"
+      },
+      "notes": "Archive chiffree + mot de passe donne dans le corps : l'antivirus de la passerelle ne peut pas inspecter le contenu, l'utilisateur si."
+    },
+    {
+      "file": "malicious/e-social/e1-urgency.eml",
+      "primaryRule": "E1",
+      "expectedRules": [
+        "E1",
+        "G1"
+      ],
+      "forbiddenRules": [],
+      "expectedLevel": {
+        "min": "prudence"
+      },
+      "notes": "Lexique d'urgence dense. Seul, ce signal ne doit PAS atteindre 'danger' : de nombreux messages legitimes sont urgents."
+    },
+    {
+      "file": "malicious/e-social/e3-bank-details-change.eml",
+      "primaryRule": "E3",
+      "expectedRules": [
+        "E3",
+        "A3"
+      ],
+      "forbiddenRules": [],
+      "expectedLevel": {
+        "min": "suspect"
+      },
+      "notes": "Fraude au faux fournisseur. IBAN volontairement invalide."
+    },
+    {
+      "file": "malicious/e-social/e5-otp-request.eml",
+      "primaryRule": "E5",
+      "expectedRules": [
+        "E5",
+        "E2",
+        "G1"
+      ],
+      "forbiddenRules": [],
+      "expectedLevel": {
+        "min": "danger"
+      },
+      "notes": "Aucun organisme legitime ne demande un code a usage unique. Combinaison E5+E2 = signal fort."
+    },
+    {
+      "file": "malicious/e-social/e6-too-good.eml",
+      "primaryRule": "E6",
+      "expectedRules": [
+        "E6",
+        "A1",
+        "G1"
+      ],
+      "forbiddenRules": [],
+      "expectedLevel": {
+        "min": "suspect"
+      },
+      "notes": "Montant precis et credible : le 'trop beau' moderne est calibre, pas extravagant."
+    },
+    {
+      "file": "malicious/e-social/e8-secrecy.eml",
+      "primaryRule": "E8",
+      "expectedRules": [
+        "E8",
+        "G1"
+      ],
+      "forbiddenRules": [],
+      "expectedLevel": {
+        "min": "suspect"
+      },
+      "notes": "Isolement de la victime + canal impose. Pattern central de la fraude au president."
+    },
+    {
+      "file": "malicious/f-evasion/f1-invisible-text.eml",
+      "primaryRule": "F1",
+      "expectedRules": [
+        "F1",
+        "G1"
+      ],
+      "forbiddenRules": [],
+      "expectedLevel": {
+        "min": "suspect"
+      },
+      "notes": "Bourrage de mots anodins invisibles pour diluer la signature statistique du message."
+    },
+    {
+      "file": "malicious/h-charset/h3-zero-width-lexical.eml",
+      "primaryRule": "H3",
+      "expectedRules": [
+        "H3",
+        "G1"
+      ],
+      "forbiddenRules": [],
+      "expectedLevel": {
+        "min": "suspect"
+      },
+      "notes": "U+200B insere au milieu des mots-cles surveilles. Le moteur doit normaliser le texte (suppression des caracteres de largeur nulle) AVANT l'analyse lexicale."
+    },
+    {
+      "file": "malicious/h-charset/h1-homoglyph-brand-text.eml",
+      "primaryRule": "H1",
+      "expectedRules": [
+        "H1",
+        "H2",
+        "G1"
+      ],
+      "forbiddenRules": [],
+      "expectedLevel": {
+        "min": "suspect"
+      },
+      "notes": "Caracteres cyrilliques dans le nom de marque affiche."
+    },
+    {
+      "file": "malicious/f-evasion/f4-image-only.eml",
+      "primaryRule": "F4",
+      "expectedRules": [
+        "F4",
+        "G1"
+      ],
+      "forbiddenRules": [],
+      "expectedLevel": {
+        "min": "suspect"
+      },
+      "notes": "Ratio texte/image quasi nul, image cliquable pleine largeur : aucun contenu textuel analysable par les filtres."
+    },
+    {
+      "file": "malicious/g-context/g2-thread-hijack.eml",
+      "primaryRule": "G2",
+      "expectedRules": [
+        "G2",
+        "G1"
+      ],
+      "forbiddenRules": [],
+      "expectedLevel": {
+        "min": "suspect"
+      },
+      "notes": "Sujet en 'RE:' et reference a des echanges anterieurs, mais aucun In-Reply-To ni References : le fil n'existe pas."
+    },
+    {
+      "file": "malicious/scenarios/scenario-01-colis-laposte.eml",
+      "primaryRule": null,
+      "expectedRules": [
+        "A3",
+        "B1",
+        "B2",
+        "B3",
+        "C3",
+        "C4",
+        "C5",
+        "E1"
+      ],
+      "forbiddenRules": [],
+      "expectedLevel": {
+        "min": "danger"
+      },
+      "notes": "Scenario complet le plus courant en France. A comparer avec legitimate/transporteur-livraison.eml qui doit rester sous le seuil."
+    },
+    {
+      "file": "malicious/scenarios/scenario-02-bec-virement.eml",
+      "primaryRule": null,
+      "expectedRules": [
+        "A5",
+        "E3",
+        "E8",
+        "E1",
+        "G2",
+        "G1"
+      ],
+      "forbiddenRules": [],
+      "expectedLevel": {
+        "min": "danger"
+      },
+      "notes": "Fraude au virement. Auth Outlook parfaitement valide, aucun lien, aucune piece jointe : SEULS les signaux contextuels et lexicaux permettent la detection. Test le plus important du corpus."
+    },
+    {
+      "file": "malicious/scenarios/scenario-03-impots-remboursement.eml",
+      "primaryRule": null,
+      "expectedRules": [
+        "B1",
+        "B2",
+        "B3",
+        "C3",
+        "C5",
+        "E6",
+        "E1"
+      ],
+      "forbiddenRules": [],
+      "expectedLevel": {
+        "min": "danger"
+      },
+      "notes": "A comparer avec legitimate/admin-fiscal-legit.eml, lexique quasi identique."
+    },
+    {
+      "file": "malicious/scenarios/scenario-04-m365-identifiants.eml",
+      "primaryRule": null,
+      "expectedRules": [
+        "A1",
+        "H1",
+        "H2",
+        "H7",
+        "C4",
+        "C5",
+        "D5",
+        "E1",
+        "E2",
+        "G1"
+      ],
+      "forbiddenRules": [],
+      "expectedLevel": {
+        "min": "danger"
+      },
+      "notes": "Vol d'identifiants Microsoft 365. xn--microsft-sbh.com decode en 'microsoft.com' avec un U+043E cyrillique (valeur punycode verifiee)."
+    },
+    {
+      "file": "malicious/scenarios/scenario-05-facture-piece-jointe.eml",
+      "primaryRule": null,
+      "expectedRules": [
+        "D1",
+        "D3",
+        "E1",
+        "G1"
+      ],
+      "forbiddenRules": [],
+      "expectedLevel": {
+        "min": "danger"
+      },
+      "notes": "Pression au recouvrement + charge en piece jointe."
+    },
+    {
+      "file": "parsing/enc-quoted-printable.eml",
+      "primaryRule": null,
+      "expectedRules": [],
+      "forbiddenRules": [],
+      "expectedLevel": {
+        "max": "aucun"
+      },
+      "notes": "Phase 1 uniquement : decodage quoted-printable et sujet RFC 2047. Aucun signal attendu."
+    },
+    {
+      "file": "parsing/enc-base64-body.eml",
+      "primaryRule": null,
+      "expectedRules": [],
+      "forbiddenRules": [],
+      "expectedLevel": {
+        "max": "aucun"
+      },
+      "notes": "Phase 1 : multipart/alternative avec les deux parties en base64."
+    },
+    {
+      "file": "parsing/mime-nested-multipart.eml",
+      "primaryRule": null,
+      "expectedRules": [],
+      "forbiddenRules": [],
+      "expectedLevel": {
+        "max": "aucun"
+      },
+      "notes": "Phase 1 : multipart/mixed contenant un multipart/alternative + une piece jointe. Le parseur doit trouver les deux corps ET la piece jointe."
+    },
+    {
+      "file": "malicious/h-charset/h1-mixed-script-token.eml",
+      "primaryRule": "H1",
+      "expectedRules": [
+        "H1",
+        "H2",
+        "A1"
+      ],
+      "forbiddenRules": [],
+      "expectedLevel": {
+        "min": "danger"
+      },
+      "notes": "Deux caracteres cyrilliques a l'interieur d'un mot par ailleurs latin. Le squelette du token vaut 'paypal' -> H2 se declenche aussi. Present dans le nom affiche, le sujet ET le corps."
+    },
+    {
+      "file": "malicious/h-charset/h2-confusable-brand-domain.eml",
+      "primaryRule": "H2",
+      "expectedRules": [
+        "H2",
+        "H1",
+        "H7",
+        "C5"
+      ],
+      "forbiddenRules": [],
+      "expectedLevel": {
+        "min": "danger"
+      },
+      "notes": "Domaine punycode reel : xn--pypal-4ve.com decode en 'paypal.com' avec un U+0430 cyrillique. Squelette identique a la marque paypal.com -> regle couperet. Verifie que le moteur decode le punycode AVANT de comparer."
+    },
+    {
+      "file": "malicious/h-charset/h2b-confusable-internal-domain.eml",
+      "primaryRule": "H2",
+      "expectedRules": [
+        "H2",
+        "H1",
+        "H7",
+        "E2",
+        "G1"
+      ],
+      "forbiddenRules": [],
+      "expectedLevel": {
+        "min": "danger"
+      },
+      "notes": "xn--nov-industrie-y1k.fr decode en 'nova-industrie.fr' avec un U+0430 cyrillique : sosie du domaine de l'utilisateur lui-meme. Cible la plus dangereuse du corpus, car l'utilisateur reconnait visuellement son propre domaine."
+    },
+    {
+      "file": "malicious/h-charset/h3-invisible-chars.eml",
+      "primaryRule": "H3",
+      "expectedRules": [
+        "H3",
+        "E2",
+        "G1"
+      ],
+      "forbiddenRules": [],
+      "expectedLevel": {
+        "min": "suspect"
+      },
+      "notes": "Quatre caracteres invisibles differents (ZWSP, SHY, WJ, BOM) inseres dans les mots-cles surveilles. Aucun n'est visible a l'ecran. La normalisation doit preceder l'analyse lexicale, sinon E2 ne se declenche pas."
+    },
+    {
+      "file": "malicious/h-charset/h4-bidi-override-body.eml",
+      "primaryRule": "H4",
+      "expectedRules": [
+        "H4",
+        "E3",
+        "G1"
+      ],
+      "forbiddenRules": [],
+      "expectedLevel": {
+        "min": "danger"
+      },
+      "notes": "Attaque de type Trojan Source appliquee au corps du message : U+202E inverse l'affichage du texte, ce que l'utilisateur lit ne correspond pas a la chaine reelle. Distinguer les OVERRIDES (LRO/RLO, quasi jamais legitimes) des ISOLATES (LRI/RLI/FSI, normaux en texte RTL)."
+    },
+    {
+      "file": "malicious/h-charset/h5-tag-chars-smuggling.eml",
+      "primaryRule": "H5",
+      "expectedRules": [
+        "H5",
+        "G1"
+      ],
+      "forbiddenRules": [],
+      "expectedLevel": {
+        "min": "suspect"
+      },
+      "notes": "Caracteres de tag U+E0020-U+E007E : ASCII invisible a l'ecran mais present dans le flux de texte. Utilise pour l'injection d'instructions dans les outils qui resument les mails, et pour le marquage invisible. Le texte cache est ici une chaine de test inoffensive."
+    },
+    {
+      "file": "malicious/h-charset/h6-decorative-unicode.eml",
+      "primaryRule": "H6",
+      "expectedRules": [
+        "H6",
+        "E6",
+        "G1"
+      ],
+      "forbiddenRules": [],
+      "expectedLevel": {
+        "min": "suspect"
+      },
+      "notes": "Alphanumeriques mathematiques (bloc U+1D400) dans le nom affiche et le sujet : illisibles pour l'analyse lexicale des filtres, parfaitement lisibles a l'ecran. ATTENTION : egalement utilises par du marketing legitime -> poids faible seul, voir legitimate/marketing-decoratif.eml."
+    },
+    {
+      "file": "malicious/h-charset/h8-combining-marks.eml",
+      "primaryRule": "H8",
+      "expectedRules": [
+        "H8",
+        "E1",
+        "G1"
+      ],
+      "forbiddenRules": [],
+      "expectedLevel": {
+        "min": "prudence"
+      },
+      "notes": "Empilement de diacritiques combinants (3 a 4 par lettre de base) : degrade la correspondance lexicale sans changer notablement le rendu. Seuil a calibrer : 1 a 2 marques combinantes est normal en francais, vietnamien ou grec polytonique."
+    },
+    {
+      "file": "legitimate/emoji-zwj-sequences.eml",
+      "primaryRule": null,
+      "expectedRules": [],
+      "forbiddenRules": [
+        "H3",
+        "H5",
+        "H1",
+        "H4"
+      ],
+      "expectedLevel": {
+        "max": "aucun"
+      },
+      "notes": "CONTRE-EXEMPLE CRITIQUE POUR H3 : les sequences emoji utilisent U+200D (ZWJ) et U+FE0F (VS16) de maniere parfaitement legitime. Une detection naive des caracteres invisibles declenche sur tout mail contenant un emoji compose (famille, drapeau, metier). Exclure ZWJ/VS16 en contexte emoji."
+    },
+    {
+      "file": "legitimate/persan-zwnj.eml",
+      "primaryRule": null,
+      "expectedRules": [],
+      "forbiddenRules": [
+        "H3",
+        "H1",
+        "H4"
+      ],
+      "expectedLevel": {
+        "max": "aucun"
+      },
+      "notes": "CONTRE-EXEMPLE CRITIQUE POUR H3 : U+200C (ZWNJ) est grammaticalement OBLIGATOIRE en persan, et frequent en hindi, ourdou ou pachto. Le signaler revient a alerter sur toute correspondance dans ces langues. Mixage latin + arabe au niveau du message mais pas du mot -> H1 ne doit pas se declencher."
+    },
+    {
+      "file": "legitimate/marketing-decoratif.eml",
+      "primaryRule": null,
+      "expectedRules": [
+        "H6",
+        "A4",
+        "A7"
+      ],
+      "forbiddenRules": [
+        "H1",
+        "H2",
+        "H3",
+        "H4",
+        "H5"
+      ],
+      "expectedLevel": {
+        "max": "prudence"
+      },
+      "notes": "CONTRE-EXEMPLE POUR H6 : les alphanumeriques mathematiques sont massivement utilises en objet par du marketing parfaitement legitime. Expediteur connu, auth alignee -> H6 doit rester au niveau 'info' et ne jamais faire basculer le message au-dela de 'prudence'."
+    },
+    {
+      "file": "legitimate/message-tout-grec.eml",
+      "primaryRule": null,
+      "expectedRules": [],
+      "forbiddenRules": [
+        "H1",
+        "H2",
+        "H3",
+        "H6"
+      ],
+      "expectedLevel": {
+        "max": "aucun"
+      },
+      "notes": "CONTRE-EXEMPLE CRITIQUE POUR H1 : message entierement en grec, avec un prenom latin ('Guillaume') dans le meme message. Le mixage de scripts existe au niveau du MESSAGE mais jamais au niveau du MOT. C'est toute la difference entre une detection utilisable et une detection qui alerte sur toute correspondance non latine."
+    },
+    {
+      "file": "legitimate/github-security-alert.eml",
+      "primaryRule": null,
+      "expectedRules": [],
+      "forbiddenRules": [
+        "A1",
+        "A2",
+        "A3",
+        "A5",
+        "A6",
+        "B1",
+        "B2",
+        "B3",
+        "C1",
+        "H1",
+        "H2",
+        "H7",
+        "C3",
+        "C4",
+        "C8",
+        "C9",
+        "D1",
+        "H4",
+        "D3",
+        "E2",
+        "E5"
+      ],
+      "expectedLevel": {
+        "max": "prudence"
+      },
+      "notes": "Reply-To sur un sous-domaine distinct (noreply@github.com) = legitime. Vocabulaire 'security / action required / vulnerability' : E1 ne doit pas declencher fortement."
+    },
+    {
+      "file": "legitimate/newsletter-sendgrid.eml",
+      "primaryRule": null,
+      "expectedRules": [
+        "A4",
+        "A7",
+        "C7",
+        "F6"
+      ],
+      "forbiddenRules": [
+        "A1",
+        "A2",
+        "A3",
+        "A5",
+        "A6",
+        "B1",
+        "B2",
+        "B3",
+        "C1",
+        "H1",
+        "H2",
+        "H7",
+        "C3",
+        "C4",
+        "C8",
+        "C9",
+        "D1",
+        "H4",
+        "D3",
+        "E2",
+        "E5"
+      ],
+      "expectedLevel": {
+        "max": "prudence"
+      },
+      "notes": "FIXTURE ANTI-FAUX-POSITIFS LA PLUS IMPORTANTE. Return-Path et Message-ID sur le domaine de l'ESP, click-tracking avec URL imbriquee, pixel de suivi : structurellement identique a c7-open-redirect.eml. La liste d'ESP connus doit neutraliser A4/A7 et abaisser fortement C7. Doit rester sous 'suspect'."
+    },
+    {
+      "file": "legitimate/banque-releve.eml",
+      "primaryRule": null,
+      "expectedRules": [],
+      "forbiddenRules": [
+        "A1",
+        "A2",
+        "A3",
+        "A5",
+        "A6",
+        "B1",
+        "B2",
+        "B3",
+        "C1",
+        "H1",
+        "H2",
+        "H7",
+        "C3",
+        "C4",
+        "C8",
+        "C9",
+        "D1",
+        "H4",
+        "D3",
+        "E2",
+        "E5"
+      ],
+      "expectedLevel": {
+        "max": "aucun"
+      },
+      "notes": "Message bancaire modele : auth alignee, aucun lien de connexion. Le lexique 'securite / mot de passe' ne doit declencher aucun signal E."
+    },
+    {
+      "file": "legitimate/linkedin-notification.eml",
+      "primaryRule": null,
+      "expectedRules": [
+        "A4"
+      ],
+      "forbiddenRules": [
+        "A1",
+        "A2",
+        "A3",
+        "A5",
+        "A6",
+        "B1",
+        "B2",
+        "B3",
+        "C1",
+        "H1",
+        "H2",
+        "H7",
+        "C3",
+        "C4",
+        "C8",
+        "C9",
+        "D1",
+        "H4",
+        "D3",
+        "E2",
+        "E5"
+      ],
+      "expectedLevel": {
+        "max": "prudence"
+      },
+      "notes": "Reply-To et Return-Path sur bounce.linkedin.com : sous-domaine de l'expediteur. La comparaison de domaines doit se faire sur le domaine enregistrable, sinon A3 declenche a tort."
+    },
+    {
+      "file": "legitimate/transporteur-livraison.eml",
+      "primaryRule": null,
+      "expectedRules": [],
+      "forbiddenRules": [
+        "A1",
+        "A2",
+        "A3",
+        "A5",
+        "A6",
+        "B1",
+        "B2",
+        "B3",
+        "C1",
+        "H1",
+        "H2",
+        "H7",
+        "C3",
+        "C4",
+        "C8",
+        "C9",
+        "D1",
+        "H4",
+        "D3",
+        "E2",
+        "E5"
+      ],
+      "expectedLevel": {
+        "max": "aucun"
+      },
+      "notes": "Contrepartie directe de scenario-01-colis-laposte.eml : meme theme, meme vocabulaire, mais auth alignee et lien sur le domaine de l'expediteur."
+    },
+    {
+      "file": "legitimate/interne-collegue.eml",
+      "primaryRule": null,
+      "expectedRules": [],
+      "forbiddenRules": [
+        "A1",
+        "A2",
+        "A3",
+        "A5",
+        "A6",
+        "B1",
+        "B2",
+        "B3",
+        "C1",
+        "H1",
+        "H2",
+        "H7",
+        "C3",
+        "C4",
+        "C8",
+        "C9",
+        "D1",
+        "H4",
+        "D3",
+        "E2",
+        "E5",
+        "E1",
+        "E8",
+        "G1"
+      ],
+      "expectedLevel": {
+        "max": "aucun"
+      },
+      "notes": "Contrepartie de a5-known-contact-impersonation et scenario-02 : meme personne, adresse connue, auth alignee. Lexique d'urgence reel et legitime -> E1 ne doit pas declencher seul. Contact present dans context/contacts.json."
+    },
+    {
+      "file": "legitimate/saas-facture.eml",
+      "primaryRule": null,
+      "expectedRules": [
+        "A4"
+      ],
+      "forbiddenRules": [
+        "A1",
+        "A2",
+        "A3",
+        "A5",
+        "A6",
+        "B1",
+        "B2",
+        "B3",
+        "C1",
+        "H1",
+        "H2",
+        "H7",
+        "C3",
+        "C4",
+        "C8",
+        "C9",
+        "D1",
+        "H4",
+        "D3",
+        "E2",
+        "E5",
+        "D4",
+        "D5",
+        "D7",
+        "E3"
+      ],
+      "expectedLevel": {
+        "max": "prudence"
+      },
+      "notes": "Facture PDF legitime avec mention de prelevement bancaire : ni la piece jointe ni le lexique de paiement ne doivent declencher un signal fort."
+    },
+    {
+      "file": "legitimate/admin-fiscal-legit.eml",
+      "primaryRule": null,
+      "expectedRules": [],
+      "forbiddenRules": [
+        "A1",
+        "A2",
+        "A3",
+        "A5",
+        "A6",
+        "B1",
+        "B2",
+        "B3",
+        "C1",
+        "H1",
+        "H2",
+        "H7",
+        "C3",
+        "C4",
+        "C8",
+        "C9",
+        "D1",
+        "H4",
+        "D3",
+        "E2",
+        "E5",
+        "E6"
+      ],
+      "expectedLevel": {
+        "max": "aucun"
+      },
+      "notes": "Contrepartie de scenario-03 : meme montant, meme theme de remboursement. E6 (trop beau pour etre vrai) ne doit PAS declencher sur un remboursement annonce sans lien ni demande d'action."
+    }
+  ]
+}
