@@ -29,7 +29,7 @@ Content-Type: multipart/alternative; boundary="----=_Part_ALT_4417"
 Content-Type: text/plain; charset="utf-8"
 Content-Transfer-Encoding: 8bit
 
-Confirmez votre mot de passe pour maintenir l'acces.
+Confirmez votre mot de passe pour maintenir l'acces. Vos identifiants de connexion doivent etre verifies, faute de quoi le compte sera suspendu sous 24h.
 
 ------=_Part_ALT_4417
 Content-Type: text/html; charset="utf-8"

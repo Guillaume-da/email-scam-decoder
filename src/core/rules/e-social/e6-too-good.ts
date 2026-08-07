@@ -16,5 +16,5 @@ export const e6TooGood = makeLexicalRule({
   weight: 32,
   severity: 'medium',
   lexicon: TOO_GOOD,
-  threshold: 4,
+  threshold: 5,
 });

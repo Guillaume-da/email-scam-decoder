@@ -8,12 +8,13 @@ import { makeLexicalRule } from './make-lexical-rule';
  * changement de RIB, et le paiement part chez l'attaquant. Le montant est souvent le bon, le nom
  * du fournisseur aussi — seul le compte change.
  *
- * Seuil à 4 : le mot « virement » seul ne suffit pas, il faut l'annonce d'un changement.
+ * Seuil à 5 : le mot « virement » seul ne suffit pas, et l'annonce d'un changement de RIB (4 points)
+ * ne suffit pas davantage — il lui faut le contexte de paiement qui la rend opérante.
  */
 export const e3BankDetails = makeLexicalRule({
   id: 'E3',
   weight: 32,
   severity: 'high',
   lexicon: BANK_DETAILS,
-  threshold: 4,
+  threshold: 5,
 });

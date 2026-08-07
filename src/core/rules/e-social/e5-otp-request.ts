@@ -12,6 +12,13 @@ import { makeLexicalRule } from './make-lexical-rule';
  * aucune version innocente : aucun service, jamais, ne demande ce code par courrier. Diluer son
  * poids dans une somme la rendrait invisible sur un message par ailleurs banal — ce qu'elle est
  * toujours, puisque c'est là tout son intérêt pour l'attaquant.
+ *
+ * **Ce qui rend le couperet tenable, c'est le lexique, pas le seuil.** Tant que `OTP` contenait
+ * « code de vérification », la règle sortait en `Danger` sur le courrier de double authentification
+ * de n'importe quelle banque — un faux positif au plus haut niveau, sur le message le plus banal
+ * qui soit. Le lexique ne décrit plus un code : il décrit une **demande de transmission**, qui
+ * n'existe pas dans le courrier légitime. Voir ADR 008 et la fixture
+ * `legitimate/code-2fa-legitime.eml`, qui verrouille ce point.
  */
 export const e5OtpRequest = makeLexicalRule({
   id: 'E5',
@@ -19,5 +26,6 @@ export const e5OtpRequest = makeLexicalRule({
   severity: 'critical',
   isCritical: true,
   lexicon: OTP,
-  threshold: 4,
+  threshold: 5,
+  singleHitIsEnough: true,
 });

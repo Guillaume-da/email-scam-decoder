@@ -467,6 +467,7 @@
       "primaryRule": "H3",
       "expectedRules": [
         "H3",
+        "E2",
         "G1"
       ],
       "forbiddenRules": [],
@@ -797,6 +798,42 @@
       "notes": "CONTRE-EXEMPLE POUR H6 : les alphanumeriques mathematiques sont massivement utilises en objet par du marketing parfaitement legitime. Expediteur connu, auth alignee -> H6 doit rester au niveau 'info' et ne jamais faire basculer le message au-dela de 'prudence'."
     },
     {
+      "file": "legitimate/marketing-carte-cadeau.eml",
+      "primaryRule": null,
+      "expectedRules": [
+        "A4",
+        "A7"
+      ],
+      "forbiddenRules": [
+        "A1",
+        "A2",
+        "A3",
+        "A5",
+        "A6",
+        "B1",
+        "B2",
+        "B3",
+        "C1",
+        "H1",
+        "H2",
+        "H7",
+        "C3",
+        "C4",
+        "C8",
+        "C9",
+        "D1",
+        "H4",
+        "D3",
+        "E2",
+        "E5",
+        "E4"
+      ],
+      "expectedLevel": {
+        "max": "prudence"
+      },
+      "notes": "Promotion commerciale ordinaire autour d'une carte cadeau. E4 ne doit pas se declencher sur la seule mention : il lui faut la demande des codes, qui n'a pas d'equivalent legitime."
+    },
+    {
       "file": "legitimate/message-tout-grec.eml",
       "primaryRule": null,
       "expectedRules": [],
@@ -911,6 +948,39 @@
         "max": "aucun"
       },
       "notes": "Message bancaire modele : auth alignee, aucun lien de connexion. Le lexique 'securite / mot de passe' ne doit declencher aucun signal E."
+    },
+    {
+      "file": "legitimate/code-2fa-legitime.eml",
+      "primaryRule": null,
+      "expectedRules": [],
+      "forbiddenRules": [
+        "A1",
+        "A2",
+        "A3",
+        "A5",
+        "A6",
+        "B1",
+        "B2",
+        "B3",
+        "C1",
+        "H1",
+        "H2",
+        "H7",
+        "C3",
+        "C4",
+        "C8",
+        "C9",
+        "D1",
+        "H4",
+        "D3",
+        "E2",
+        "E5",
+        "E1"
+      ],
+      "expectedLevel": {
+        "max": "aucun"
+      },
+      "notes": "Le contre-exemple qui verrouille l'ADR 008. Ce message contient tout ce que l'ancien lexique de E5 cherchait — 'code de verification', 'code a usage unique', 'mot de passe' — et il est parfaitement legitime. Tant que E5 se declenchera dessus, l'extension sortira Danger sur le courrier de double authentification de n'importe quelle banque."
     },
     {
       "file": "legitimate/linkedin-notification.eml",

@@ -18,5 +18,5 @@ export const e1Urgency = makeLexicalRule({
   weight: 15,
   severity: 'medium',
   lexicon: URGENCY,
-  threshold: 3,
+  threshold: 5,
 });

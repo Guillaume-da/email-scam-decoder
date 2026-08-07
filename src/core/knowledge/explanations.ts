@@ -449,11 +449,12 @@ export const EXPLANATIONS: Readonly<Record<string, Explanation>> = {
       'un moyen que vous connaissez.',
   },
   E5: {
-    title: 'Le message demande votre code de vérification',
+    title: 'Le message vous demande de transmettre votre code de vérification',
     technique:
       'Le code reçu par SMS est la dernière barrière quand votre mot de passe est déjà compromis. ' +
-      'Il est conçu pour n’être saisi que sur la page officielle, jamais communiqué. Aucun service ' +
-      'ne le demande — jamais, par aucun canal.',
+      'Il est conçu pour n’être saisi que sur la page officielle, jamais communiqué. Recevoir un ' +
+      'code est normal ; qu’on vous demande de le renvoyer ne l’est jamais — aucun service ne le ' +
+      'fait, par aucun canal.',
     goal:
       'Franchir la double authentification, souvent en temps réel pendant qu’une connexion est en ' +
       'cours sur votre compte.',

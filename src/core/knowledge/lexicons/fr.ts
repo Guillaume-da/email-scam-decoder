@@ -67,15 +67,25 @@ export const GIFT_CARDS: readonly LexiconEntry[] = [
   { pattern: /\bpaysafecard\b|\bsteam\s+card\b/, weight: 4, label: 'carte prépayée nommée' },
 ];
 
-/** `E5` — code à usage unique, 2FA. */
+/**
+ * `E5` — demande de transmission d'un code à usage unique.
+ *
+ * **Ce lexique ne contient aucune mention de code, uniquement des demandes de transmission.** La
+ * distinction est tout le sujet : « voici votre code de vérification » est la phrase que tout
+ * service légitime envoie à chaque connexion, tandis que « communiquez-nous le code » n'a aucune
+ * version innocente. Le lexique précédent mélangeait les deux et faisait sortir en `Danger` le
+ * courrier de double authentification le plus banal (ADR 008).
+ *
+ * Chaque motif exige donc une construction complète — un verbe de transmission **et** le mot
+ * « code » — et non un mot-clé. C'est ce qui autorise `E5`, seule du catalogue, à se déclencher sur
+ * une entrée unique.
+ */
 export const OTP: readonly LexiconEntry[] = [
-  { pattern: /\bcode\s+(?:de\s+)?(?:verification|securite|confirmation)\b/, weight: 4, label: 'demande de code de vérification' },
-  { pattern: /\bcode\s+(?:a\s+usage\s+unique|temporaire)\b/, weight: 4, label: 'demande de code à usage unique' },
-  { pattern: /\bcode\s+(?:recu\s+par\s+)?sms\b/, weight: 4, label: 'demande du code SMS' },
-  { pattern: /\bcode\s+a\s+\d+\s+chiffres\b/, weight: 4, label: 'demande d’un code à n chiffres' },
-  { pattern: /\b(?:communiquez|transmettez|envoyez)[- ]?(?:nous|moi)?\b[^.]{0,40}\bcode\b/, weight: 4, label: 'demande explicite de transmettre le code' },
-  { pattern: /\b(?:double\s+authentification|authentification\s+a\s+deux\s+facteurs|2fa)\b/, weight: 3, label: 'mention de la double authentification' },
-  { pattern: /\btransmettez[- ]nous\s+le\s+code\b/, weight: 5, label: 'demande explicite du code' },
+  { pattern: /\b(?:communiquez|transmettez|envoyez|renvoyez|partagez|faites\s+parvenir)[- ](?:nous|moi)\b[^.]{0,50}\bcode\b/, weight: 5, label: 'demande explicite de transmettre le code' },
+  { pattern: /\bnous\s+(?:communiquer|transmettre|envoyer|faire\s+parvenir)\b[^.]{0,50}\bcode\b/, weight: 5, label: 'demande explicite de transmettre le code' },
+  { pattern: /\bpar\s+retour\s+(?:de\s+)?(?:mail|email|courriel)\b[^.]{0,50}\bcode\b|\bcode\b[^.]{0,50}\bpar\s+retour\s+(?:de\s+)?(?:mail|email|courriel)\b/, weight: 5, label: 'code réclamé par retour de message' },
+  { pattern: /\brepondez\b[^.]{0,50}\bcode\b/, weight: 5, label: 'code réclamé en réponse au message' },
+  { pattern: /\bnous\s+(?:aurons|avons)\s+besoin\s+(?:du|de\s+votre)\s+code\b/, weight: 5, label: 'code réclamé par le prétendu service' },
 ];
 
 /** `E6` — trop beau pour être vrai. */

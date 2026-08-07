@@ -48,20 +48,42 @@ export type LexiconMatch = {
  *
  * Rend le total **et** les passages trouvés : le §8 impose de montrer les valeurs réelles, et
  * « urgence détectée » sans citer la phrase n'apprend rien à personne.
+ *
+ * **Un passage ne compte qu'une fois.** Les lexiques contiennent volontairement des motifs
+ * emboîtés — `confirmez votre mot de passe`, `votre mot de passe`, `mot de passe` — pour graduer la
+ * gravité d'une même formulation. Les additionner reviendrait à compter trois fois une seule
+ * phrase et à franchir le seuil avec un mot-clé unique, ce que le §6 interdit. Quand deux motifs se
+ * recouvrent dans le texte, seul le plus lourd est retenu.
  */
 export function matchLexicon(normalized: string, lexicon: readonly LexiconEntry[]): LexiconMatch {
-  const hits: LexiconHit[] = [];
-  let score = 0;
+  const found: Array<{ entry: LexiconEntry; start: number; end: number }> = [];
 
   for (const entry of lexicon) {
-    const found = entry.pattern.exec(normalized);
-    if (found === null) continue;
-
-    score += entry.weight;
-    hits.push({ label: entry.label, weight: entry.weight, excerpt: excerpt(normalized, found.index) });
+    const match = entry.pattern.exec(normalized);
+    if (match === null) continue;
+    found.push({ entry, start: match.index, end: match.index + match[0].length });
   }
 
-  return { score, hits };
+  // Le plus lourd d'abord : c'est lui qui garde sa place quand deux motifs décrivent le même passage.
+  const byWeight = [...found].sort((a, b) => b.entry.weight - a.entry.weight || a.start - b.start);
+
+  const kept: typeof found = [];
+  for (const candidate of byWeight) {
+    const overlaps = kept.some((other) => candidate.start < other.end && other.start < candidate.end);
+    if (overlaps) continue;
+    kept.push(candidate);
+  }
+
+  kept.sort((a, b) => a.start - b.start);
+
+  return {
+    score: kept.reduce((total, item) => total + item.entry.weight, 0),
+    hits: kept.map((item) => ({
+      label: item.entry.label,
+      weight: item.entry.weight,
+      excerpt: excerpt(normalized, item.start),
+    })),
+  };
 }
 
 /** Un extrait lisible autour de la correspondance, borné pour ne pas remplir le panneau. */
