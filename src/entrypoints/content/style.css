@@ -10,15 +10,27 @@
  * — « aucun style qui casse le rendu Gmail » — obtenue par isolation plutôt que par prudence.
  */
 
+/*
+ * La boîte de la bannière, imposée et non héritée.
+ *
+ * Injectée dans Gmail, elle héritait de sa typographie et se laissait étirer par ses conteneurs :
+ * hauteur anormale et grands espaces blancs, signalés au premier essai réel. `contain` coupe le
+ * lien de mise en page avec la page hôte ; le reste fixe ce qui, sinon, viendrait de Gmail.
+ */
 :host {
   display: block;
+  margin: 8px 0;
+  padding: 0;
   font-family:
     system-ui,
     -apple-system,
     'Segoe UI',
     Roboto,
     sans-serif;
+  font-size: 13px;
   line-height: 1.5;
+  text-align: left;
+  contain: layout style;
 }
 
 /*

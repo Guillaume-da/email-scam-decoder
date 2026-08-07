@@ -176,7 +176,14 @@ export async function startUi(ctx: ContentScriptContext): Promise<void> {
       name: 'decodeur-arnaques',
       position: 'inline',
       anchor,
-      append: 'first',
+      /**
+       * Au-dessus du message, en frère — pas à l'intérieur, en enfant.
+       *
+       * `first` plaçait la bannière dans le conteneur du message, ce qui l'exposait à la mise en
+       * page de Gmail : hauteur étirée par un conteneur en flex, marges héritées, espaces blancs
+       * imprévisibles. En frère, la bannière ne dépend plus que de sa propre boîte.
+       */
+      append: 'before',
       onMount(container) {
         // Le thème est posé sur le conteneur, à l'intérieur du Shadow DOM : une règle CSS du
         // shadow ne peut pas viser un ancêtre situé au dehors, l'hôte ne servirait à rien.

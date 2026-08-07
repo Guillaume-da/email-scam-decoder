@@ -79,8 +79,9 @@ export function Banner({ state, locale, onMarkLegitimate }: BannerProps) {
   const sender = summary.fromAddress;
 
   return (
-    <section className={`my-2 rounded-lg border ${style.banner}`} aria-label={strings.banner.region}>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2">
+    // La marge verticale vient de l'hôte, pas d'ici : la cumuler doublerait l'espace autour.
+    <section className={`rounded-lg border ${style.banner}`} aria-label={strings.banner.region}>
+      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 px-2.5 py-1.5">
         <span
           className={`rounded px-2 py-0.5 text-[12px] font-bold uppercase tracking-wide ${style.chip}`}
         >
@@ -166,7 +167,7 @@ function Shell({
 }) {
   return (
     <section
-      className={`my-2 rounded-lg border px-3 py-2 ${styleFor('aucun').banner}`}
+      className={`rounded-lg border px-2.5 py-1.5 ${styleFor('aucun').banner}`}
       aria-label={stringsFor(locale).banner.region}
       {...(live === true ? { 'aria-live': 'polite' as const } : {})}
     >
