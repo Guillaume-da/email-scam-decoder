@@ -62,6 +62,8 @@ export type Strings = {
     linksDetail: (total: number, hidden: number) => string;
     timings: (parseMs: number, rulesMs: number) => string;
     failedRules: (count: number, ids: string) => string;
+    /** Ce que l'analyse n'a pas lu. Jamais tu, jamais présenté comme une analyse complète. */
+    partial: (analyzedLinks: number, totalLinks: number, textTruncated: boolean) => string;
     none: string;
   };
 
@@ -144,6 +146,14 @@ const FR: Strings = {
     timings: (parseMs, rulesMs) => `parsing ${parseMs} ms · règles ${rulesMs} ms`,
     failedRules: (count, ids) =>
       `${count} règle(s) n’ont pas pu s’exécuter : ${ids}. L’analyse est incomplète.`,
+    partial: (analyzedLinks, totalLinks, textTruncated) => {
+      const parts: string[] = [];
+      if (textTruncated) parts.push('le corps du message a été tronqué');
+      if (analyzedLinks < totalLinks) {
+        parts.push(`${analyzedLinks} liens analysés sur ${totalLinks}`);
+      }
+      return `Message volumineux : ${parts.join(' · ')}. L’analyse ne porte pas sur la totalité du message.`;
+    },
     none: '—',
   },
 
@@ -231,6 +241,14 @@ const EN: Strings = {
     timings: (parseMs, rulesMs) => `parsing ${parseMs} ms · rules ${rulesMs} ms`,
     failedRules: (count, ids) =>
       `${count} rule(s) failed to run: ${ids}. The analysis is incomplete.`,
+    partial: (analyzedLinks, totalLinks, textTruncated) => {
+      const parts: string[] = [];
+      if (textTruncated) parts.push('the message body was truncated');
+      if (analyzedLinks < totalLinks) {
+        parts.push(`${analyzedLinks} of ${totalLinks} links analysed`);
+      }
+      return `Large message: ${parts.join(' · ')}. The analysis does not cover the whole message.`;
+    },
     none: '—',
   },
 

@@ -65,6 +65,7 @@ function summarizeAssessment(outcome: ReturnType<typeof analyzeEmail>): Assessme
   return {
     level: outcome.level,
     excluded: outcome.excluded,
+    limits: outcome.limits,
     score: outcome.score,
     hasCritical: outcome.hasCritical,
     byCategory: outcome.byCategory,

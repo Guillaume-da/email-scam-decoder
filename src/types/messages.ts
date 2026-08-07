@@ -11,6 +11,7 @@
 
 import type { Explanation } from '../core/knowledge/explanations/types';
 import type { Locale } from '../core/knowledge/locale';
+import type { AnalysisLimits } from '../core/limits';
 import type { Localized } from '../core/rules/catalog';
 
 export type AnalyzeRequest = {
@@ -75,6 +76,8 @@ export type AssessmentSummary = {
   level: string;
   /** L'expéditeur est exclu : le message n'a pas été analysé, ce qui n'est pas un score nul. */
   excluded: boolean;
+  /** Ce que l'analyse n'a pas lu, quand le message dépasse le budget de temps du §9. */
+  limits: AnalysisLimits;
   score: number;
   hasCritical: boolean;
   byCategory: Record<string, number>;

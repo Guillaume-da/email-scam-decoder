@@ -67,6 +67,18 @@ export function TechnicalDetails({
         ))}
       </dl>
 
+      {(assessment.limits.textTruncated || assessment.limits.linksTruncated) && (
+        // Une analyse partielle le dit. « Aucun signal détecté » sur un message à moitié lu serait
+        // l'affirmation que le §2.2 interdit.
+        <p className="mt-2 text-[12.5px] text-amber-800 dark:text-amber-200">
+          {technical.partial(
+            assessment.limits.analyzedLinks,
+            summary.counts.links,
+            assessment.limits.textTruncated,
+          )}
+        </p>
+      )}
+
       {assessment.failedRules.length > 0 && (
         <p className="mt-2 text-[12.5px] text-red-700 dark:text-red-300">
           {technical.failedRules(

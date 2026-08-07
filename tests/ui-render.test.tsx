@@ -48,6 +48,7 @@ function assessment(overrides: Partial<AssessmentSummary> = {}): AssessmentSumma
   return {
     level: 'danger',
     excluded: false,
+    limits: { textTruncated: false, linksTruncated: false, analyzedLinks: 1 },
     score: 65,
     hasCritical: true,
     byCategory: { 'e-social': 55 },

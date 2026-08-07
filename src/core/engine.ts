@@ -1,6 +1,8 @@
 import type { Finding } from '../types/finding';
 import type { ParsedEmail } from '../types/parsed-email';
 import type { AnalysisContext, RiskAssessment } from '../types/rule';
+import type { AnalysisLimits } from './limits';
+import { NO_LIMITS, limitsFor, withinLimits } from './limits';
 import { RULES } from './rules/registry';
 import { scoreFindings } from './scoring/score';
 
@@ -22,6 +24,8 @@ export type AnalysisOutcome = RiskAssessment & {
    * message qu'on a refusé de lire serait exactement l'affirmation que le §2.2 interdit.
    */
   excluded: boolean;
+  /** Ce que l'analyse n'a pas lu, quand le message dépasse le budget de temps (§9). */
+  limits: AnalysisLimits;
 };
 
 export function analyzeEmail(email: ParsedEmail, context: AnalysisContext): AnalysisOutcome {
@@ -31,10 +35,15 @@ export function analyzeEmail(email: ParsedEmail, context: AnalysisContext): Anal
 
   const excluded = isExcluded(email, context);
 
+  // Les règles voient un message borné, jamais tronqué en silence : ce qui a été laissé de côté
+  // est remonté dans `limits` et affiché dans les détails techniques (§2.2, voir core/limits.ts).
+  const bounded = withinLimits(email);
+  const limits = excluded ? NO_LIMITS : limitsFor(email);
+
   for (const rule of RULES) {
     if (excluded) break;
     try {
-      findings.push(...rule.detect(email, context));
+      findings.push(...rule.detect(bounded, context));
     } catch (cause) {
       failedRules.push({
         ruleId: rule.id,
@@ -48,6 +57,7 @@ export function analyzeEmail(email: ParsedEmail, context: AnalysisContext): Anal
     failedRules,
     analysisMs: Math.round(performance.now() - startedAt),
     excluded,
+    limits,
   };
 }
 
