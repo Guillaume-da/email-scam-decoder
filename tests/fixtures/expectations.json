@@ -1450,6 +1450,39 @@
       "notes": "Contrepartie de a5-known-contact-impersonation et scenario-02 : meme personne, adresse connue, auth alignee. Lexique d'urgence reel et legitime -> E1 ne doit pas declencher seul. Contact present dans context/contacts.json."
     },
     {
+      "file": "legitimate/caisse-plateforme.eml",
+      "primaryRule": null,
+      "expectedRules": [],
+      "forbiddenRules": [
+        "A1",
+        "A2",
+        "A5",
+        "A6",
+        "B1",
+        "B2",
+        "B3",
+        "C1",
+        "H1",
+        "H2",
+        "H7",
+        "C3",
+        "C4",
+        "C8",
+        "C9",
+        "D1",
+        "H4",
+        "D3",
+        "E2",
+        "E5",
+        "A3",
+        "A4"
+      ],
+      "expectedLevel": {
+        "max": "prudence"
+      },
+      "notes": "Reproduit un faux positif remonte sur du vrai courrier : une plateforme de caisse envoie pour le compte d un commercant, From sur le domaine de la plateforme et Reply-To chez le commercant. C est la forme exacte de l attaque que A3 cherche, et l inverse du danger — la reponse arrive chez celui dont le message porte le nom. Le rapprochement se fait sur le nom, avec egalite exacte : boutique-lumen-securite.tk ne correspondrait pas."
+    },
+    {
       "file": "legitimate/saas-facture.eml",
       "primaryRule": null,
       "expectedRules": [],
