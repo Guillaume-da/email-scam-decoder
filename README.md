@@ -51,6 +51,11 @@ npm run zip          # archive prête pour le Chrome Web Store
 
 Puis `chrome://extensions` → « Charger l'extension non empaquetée » → `.output/chrome-mv3`.
 
+**Si rien ne s'affiche sur un message :** vérifier l'accès au site. Sur la carte de l'extension,
+« Détails » → « Accès au site » doit être sur **Automatiquement sur mail.google.com**. Chrome place
+parfois ce réglage sur « Lorsque vous cliquez sur l'extension », auquel cas le script n'est injecté
+qu'après un clic sur l'icône dans la barre d'outils — et la bannière semble simplement absente.
+
 L'extension ne s'active que sur `https://mail.google.com/*`, interface bureau. Les versions mobile
 (`/mail/mu/`) et HTML simplifié (`/mail/h/`) ne sont pas prises en charge : leurs sélecteurs
 diffèrent, et l'extension le dit en console plutôt que de rester muette.

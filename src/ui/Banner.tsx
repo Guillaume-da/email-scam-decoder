@@ -87,10 +87,20 @@ export function Banner({ state, locale, onMarkLegitimate }: BannerProps) {
           {text.label}
         </span>
 
+        {/*
+          Sans signal, le décompte répéterait le niveau : « AUCUN SIGNAL DÉTECTÉ · aucun signal ».
+          La pastille dit déjà ce qu'il y a à dire ; il ne reste que la précision qui compte, à
+          savoir que l'absence de signal ne vaut pas quitus (§2.2).
+        */}
         <span className="text-[13px]">
-          {strings.banner.count(assessment.findings.length, critical)}
+          {assessment.findings.length > 0 && (
+            <span>{strings.banner.count(assessment.findings.length, critical)}</span>
+          )}
           {text.caption.length > 0 && (
-            <span className="text-slate-600 dark:text-slate-300"> · {text.caption}</span>
+            <span className="text-slate-600 dark:text-slate-300">
+              {assessment.findings.length > 0 ? ' · ' : ''}
+              {text.caption}
+            </span>
           )}
         </span>
 

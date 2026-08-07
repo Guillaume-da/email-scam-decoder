@@ -9,8 +9,14 @@
  * préférence système, comme la bannière (§8).
  */
 
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  background: #0f172a;
+  color: #f1f5f9;
+}
+
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   font-family:
     system-ui,
     -apple-system,

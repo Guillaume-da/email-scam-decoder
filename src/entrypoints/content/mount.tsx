@@ -11,6 +11,7 @@ import {
   probe,
 } from '../../adapters/gmail/dom-probe';
 import { warmUp } from '../../adapters/gmail/raw-cache';
+import { detectGmailTheme } from '../../adapters/gmail/theme';
 import { createViewOmSource } from '../../adapters/gmail/view-om-source';
 import {
   excludeSender,
@@ -143,6 +144,8 @@ export async function startUi(ctx: ContentScriptContext): Promise<void> {
 
   let mountedKey: string | null = null;
   let ui: Awaited<ReturnType<typeof createShadowRootUi>> | null = null;
+  /** Le conteneur porteur du thème : Gmail peut changer de thème sans recharger la page. */
+  let themedContainer: HTMLElement | null = null;
 
   async function render(): Promise<void> {
     if (detectInterface() !== 'desktop') return;
@@ -175,6 +178,11 @@ export async function startUi(ctx: ContentScriptContext): Promise<void> {
       anchor,
       append: 'first',
       onMount(container) {
+        // Le thème est posé sur le conteneur, à l'intérieur du Shadow DOM : une règle CSS du
+        // shadow ne peut pas viser un ancêtre situé au dehors, l'hôte ne servirait à rien.
+        container.setAttribute('data-theme', detectGmailTheme());
+        themedContainer = container;
+
         const root = ReactDOM.createRoot(container);
         root.render(<App />);
         return root;
@@ -209,7 +217,11 @@ export async function startUi(ctx: ContentScriptContext): Promise<void> {
   let pending: ReturnType<typeof setTimeout> | undefined;
   new MutationObserver(() => {
     clearTimeout(pending);
-    pending = setTimeout(() => void render(), 250);
+    pending = setTimeout(() => {
+      // Gmail change de thème sans recharger la page : la bannière doit suivre.
+      themedContainer?.setAttribute('data-theme', detectGmailTheme());
+      void render();
+    }, 250);
   }).observe(document.body, { childList: true, subtree: true });
 }
 

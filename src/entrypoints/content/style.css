@@ -18,6 +18,25 @@
     'Segoe UI',
     Roboto,
     sans-serif;
-  color-scheme: light dark;
   line-height: 1.5;
+}
+
+/*
+ * Couleur de texte imposée, jamais héritée.
+ *
+ * `color` traverse la frontière du Shadow DOM : un élément sans classe de couleur héritait de
+ * Gmail. Sur un Gmail sombre, cela donnait du texte clair sur le fond clair de la bannière —
+ * illisible, et invisible en test puisque le rendu en chaîne ne calcule aucune couleur.
+ *
+ * Le thème est mesuré sur Gmail et posé en attribut par le montage, plutôt que déduit de
+ * `prefers-color-scheme` : Gmail a son propre réglage, indépendant du système.
+ */
+[data-theme] {
+  color: #0f172a;
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  color: #f1f5f9;
+  color-scheme: dark;
 }
