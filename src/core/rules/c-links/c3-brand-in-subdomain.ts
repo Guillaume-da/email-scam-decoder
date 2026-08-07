@@ -26,6 +26,16 @@ export const c3BrandInSubdomain: Rule = {
     const seen = new Set<string>();
 
     for (const link of email.links) {
+      /**
+       * L'analyse porte sur la **destination**, pas sur le lien écrit.
+       *
+       * Un routeur encode sa destination, dans un paramètre ou dans le chemin :
+       * `l.semrush.com/l1/…/http%3A%2F%2Flinkedin.com%2Fcompany%2Fsemrush`. Juger le lien écrit y
+       * faisait voir « linkedin.com » dans le chemin d'un lien vers `semrush.com`, donc un décor —
+       * alors que la destination *est* la page LinkedIn de l'expéditeur. Le décor est l'inverse
+       * exact : la marque est là où on la lit, jamais là où on arrive. Faux positif remonté sur du
+       * vrai courrier, corrigé en dépliant aussi les URL encodées dans le chemin.
+       */
       const target = effectiveTargetOf(link.href);
       if (target?.host == null || target.registrable === null) continue;
       // Le domaine appartient réellement à la marque : rien à signaler.

@@ -83,24 +83,47 @@ export function embeddedUrlsOf(href: string): string[] {
 
   for (const [key, value] of query) {
     if (!REDIRECT_PARAMS.has(key.toLowerCase())) continue;
+    const url = unwrap(value);
+    if (url !== null) found.push(url);
+  }
 
-    let candidate = value;
-    for (let pass = 0; pass < 2; pass += 1) {
-      if (/^https?:\/\//i.test(candidate)) {
-        found.push(candidate);
-        break;
-      }
-      try {
-        const decoded = decodeURIComponent(candidate);
-        if (decoded === candidate) break;
-        candidate = decoded;
-      } catch {
-        break;
-      }
-    }
+  /**
+   * La destination n'est pas toujours dans un paramètre.
+   *
+   * `l.semrush.com/l1/7850/<uuid>/http%3A%2F%2Flinkedin.com%2Fcompany%2Fsemrush` la place dans le
+   * **chemin**, et c'est une forme répandue chez les routeurs. Ne pas la lire avait un coût
+   * mesurable : `C3` voyait « linkedin.com » dans le chemin d'un lien vers `semrush.com` et
+   * concluait au décor, alors que la destination *est* la page LinkedIn de Semrush. Faux positif
+   * remonté sur du vrai courrier.
+   */
+  for (const segment of parsed.path.split('/')) {
+    if (segment.length === 0) continue;
+    const url = unwrap(segment);
+    if (url !== null) found.push(url);
   }
 
   return found;
+}
+
+/**
+ * Une chaîne encodée qui cache une URL absolue.
+ *
+ * On décode deux fois au plus : un encodage simple est la règle, un double encodage se rencontre,
+ * au-delà c'est de l'obfuscation qui mérite son propre signal plutôt qu'un décodage indéfini.
+ */
+function unwrap(value: string): string | null {
+  let candidate = value;
+  for (let pass = 0; pass < 2; pass += 1) {
+    if (/^https?:\/\//i.test(candidate)) return candidate;
+    try {
+      const decoded = decodeURIComponent(candidate);
+      if (decoded === candidate) return null;
+      candidate = decoded;
+    } catch {
+      return null;
+    }
+  }
+  return /^https?:\/\//i.test(candidate) ? candidate : null;
 }
 
 /**

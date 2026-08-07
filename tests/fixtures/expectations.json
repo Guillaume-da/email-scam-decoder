@@ -1023,6 +1023,42 @@
       "notes": "FIXTURE ANTI-FAUX-POSITIFS LA PLUS IMPORTANTE. Return-Path et Message-ID sur le domaine de l'ESP, click-tracking avec URL imbriquee, pixel de suivi : structurellement identique a c7-open-redirect.eml. La liste d'ESP connus doit neutraliser A4/A7 et abaisser fortement C7. Doit rester sous 'suspect'."
     },
     {
+      "file": "legitimate/newsletter-lien-social.eml",
+      "primaryRule": null,
+      "expectedRules": [
+        "C7"
+      ],
+      "forbiddenRules": [
+        "A1",
+        "A2",
+        "A3",
+        "A5",
+        "A6",
+        "B1",
+        "B2",
+        "B3",
+        "C1",
+        "H1",
+        "H2",
+        "H7",
+        "C3",
+        "C4",
+        "C8",
+        "C9",
+        "D1",
+        "H4",
+        "D3",
+        "E2",
+        "E5",
+        "C3",
+        "C5"
+      ],
+      "expectedLevel": {
+        "max": "prudence"
+      },
+      "notes": "Reproduit un faux positif remonte sur du vrai courrier : un lien de routeur dont la destination est encodee dans le CHEMIN, et non dans un parametre — l.exemple.com/l1/7850/<uuid>/https%3A%2F%2Flinkedin.com%2Fcompany%2Fexemple. C3 y voyait la marque linkedin.com dans le chemin d un lien vers exemple.com et concluait au decor, alors que la destination EST la page LinkedIn de l expediteur. Deux liens traces dans le meme message verifient aussi que C7 ne compte qu une fois par redirecteur."
+    },
+    {
       "file": "legitimate/newsletter-image-base64.eml",
       "primaryRule": null,
       "expectedRules": [],

@@ -1,6 +1,6 @@
 import type { Finding } from '../../../types/finding';
 import type { Rule } from '../../../types/rule';
-import { sameBrand } from '../../knowledge/brands';
+import { brandByDomain, sameBrand } from '../../knowledge/brands';
 import { registrableDomainOf } from '../../knowledge/registrable-domain';
 import { isEspDomain, isFreeHosting } from '../../knowledge/senders';
 import { effectiveTargetOf } from '../../knowledge/url';
@@ -56,6 +56,17 @@ export const c5UnrelatedLinkDomain: Rule = {
       // Deux domaines officiels du même organisme ne sont pas étrangers l'un à l'autre :
       // `dgfip.finances.gouv.fr` renvoie vers `impots.gouv.fr` à chaque avis d'imposition.
       if (sameBrand(senderDomain, domain)) continue;
+
+      /**
+       * Un domaine du catalogue n'est pas une destination inquiétante.
+       *
+       * `C5` cherche un lien qui quitte le périmètre annoncé pour un site que l'expéditeur
+       * contrôle. Le vrai `linkedin.com` n'est contrôlé par aucun attaquant : une lettre qui pointe
+       * vers sa propre page LinkedIn n'a rien de suspect, et c'est ce que fait la moitié du courrier
+       * commercial. Les imitations, elles, restent traitées — par `C1`, `C3` et `H2`, qui portent
+       * précisément sur les domaines qui *ressemblent* à ceux du catalogue sans en être.
+       */
+      if (brandByDomain(domain) !== null) continue;
 
       // Un hébergeur gratuit est déjà décrit par `C13`, avec sa propre explication. Le compter ici
       // en plus reviendrait à facturer deux fois le même fait, comme le §7 le reproche aux
