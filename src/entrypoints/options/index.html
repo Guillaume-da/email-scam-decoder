@@ -3,6 +3,12 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!--
+      Le glossaire couvre 59 combines : la fenêtre étroite des réglages de Chrome ne s'y prête pas.
+      WXT lit les options du manifeste dans les balises meta du point d'entrée ; les déclarer dans
+      `wxt.config.ts` ne suffit pas, elles y sont écrasées par l'entrypoint.
+    -->
+    <meta name="manifest.open_in_tab" content="true" />
     <title>Décodeur d'arnaques par e-mail</title>
   </head>
   <body>
