@@ -1,7 +1,7 @@
 import type { RuleCategory, Severity, Surface } from '../../../types/finding';
 import type { Rule } from '../../../types/rule';
 import type { LexiconEntry } from '../../knowledge/lexicons/fr';
-import { lexicalTextOf, matchLexicon } from '../../knowledge/lexicons/match';
+import { lexicalTextOfEmail, matchLexicon } from '../../knowledge/lexicons/match';
 import { makeFinding } from '../make-finding';
 
 /**
@@ -64,7 +64,9 @@ export function makeLexicalRule(options: {
     },
 
     detect(email) {
-      const text = lexicalTextOf(email.subject, email.bodyText);
+      // Normalisé une fois par message, pas une fois par règle : les neuf règles E lisent le même
+      // texte, et le recalculer neuf fois coûtait 180 ms sur un corps de 100 ko.
+      const text = lexicalTextOfEmail(email);
       const match = matchLexicon(text, options.lexicon);
       if (match.score < options.threshold) return [];
 

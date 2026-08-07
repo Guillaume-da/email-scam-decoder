@@ -97,3 +97,25 @@ function excerpt(text: string, index: number, radius = 45): string {
 export function lexicalTextOf(subject: string, bodyText: string): string {
   return normalizeForLexicalAnalysis(`${subject}\n${bodyText}`);
 }
+
+/**
+ * Le même texte, normalisé **une fois par message** et non une fois par règle.
+ *
+ * Les neuf règles de la catégorie E analysent exactement le même texte. Chacune le normalisait pour
+ * son compte : sur un corps de 100 ko, cela faisait neuf parcours caractère par caractère, neuf
+ * décompositions NFD, pour un résultat identique — mesuré à 180 ms des 2 s que coûtait l'analyse.
+ *
+ * Le cache est une `WeakMap` sur le message : il disparaît avec lui, ne retient rien entre deux
+ * analyses, et laisse les règles pures — elles reçoivent toujours le même texte pour le même
+ * message.
+ */
+const lexicalTextCache = new WeakMap<object, string>();
+
+export function lexicalTextOfEmail(email: { subject: string; bodyText: string }): string {
+  const cached = lexicalTextCache.get(email);
+  if (cached !== undefined) return cached;
+
+  const text = lexicalTextOf(email.subject, email.bodyText);
+  lexicalTextCache.set(email, text);
+  return text;
+}

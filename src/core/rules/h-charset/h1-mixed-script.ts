@@ -16,6 +16,9 @@ import { surfacesOf } from './surfaces';
  * C'est cette distinction qui sépare une règle utilisable d'une règle qui signale tout message non
  * francophone.
  */
+/** Un mot sans le moindre caractère hors ASCII ne peut mélanger aucune écriture. */
+const ASCII_ONLY = /^[\x20-\x7E]*$/;
+
 export const h1MixedScript: Rule = {
   id: 'H1',
   category: 'h-charset',
@@ -34,7 +37,11 @@ export const h1MixedScript: Rule = {
           : tokenize(surface.value);
 
       for (const token of tokens) {
-        if (token.length < 2 || !isMixedScript(token) || seen.has(token)) continue;
+        // Un mot entièrement ASCII est latin ou neutre : il ne peut pas mélanger deux écritures.
+        // Le raccourci évite d'appeler `isMixedScript` sur l'immense majorité des mots d'un
+        // message ordinaire, sans changer un seul verdict.
+        if (token.length < 2 || ASCII_ONLY.test(token)) continue;
+        if (!isMixedScript(token) || seen.has(token)) continue;
         seen.add(token);
 
         findings.push(
