@@ -103,7 +103,10 @@ export function findOpenMessageElement(root: ParentNode = document): HTMLElement
  * sélecteur périmé. Le second doit se voir, sans quoi l'extension paraît simplement inactive.
  */
 export function looksLikeMessageView(hash: string = location.hash): boolean {
-  return /^#[^/]+\/[A-Za-z0-9._-]{10,}$/.test(hash);
+  // Le dernier segment porte l'identifiant du fil, quelle que soit la vue qui y mène : `#inbox/…`,
+  // mais aussi `#search/facture/…` ou `#label/Perso/…`. Ne reconnaître que la première laissait
+  // les autres sans diagnostic — précisément les vues où l'on cherche pourquoi rien ne s'affiche.
+  return /\/[A-Za-z0-9._-]{10,}$/.test(hash);
 }
 
 export function findOpenMessage(root: ParentNode = document): GmailTarget | null {

@@ -126,6 +126,15 @@ async function analyze(rawBinary: string, messageKey: string): Promise<void> {
 }
 
 export async function startUi(ctx: ContentScriptContext): Promise<void> {
+  // Première ligne de la console, avant toute autre chose : elle répond à la question qui précède
+  // toutes les autres quand rien ne s'affiche — le script est-il seulement chargé ?
+  const report = probe();
+  console.info(
+    `${LOG} actif · interface ${detectInterface()} · ` +
+      `sélecteur ${report.selector ?? 'aucun'} · ${report.candidates} message(s), ` +
+      `${report.expanded} déplié(s)`,
+  );
+
   warmUp();
 
   const preferences = await loadPreferences();
@@ -145,7 +154,16 @@ export async function startUi(ctx: ContentScriptContext): Promise<void> {
       reportBlindSpot();
       return;
     }
-    if (target.permMsgId === mountedKey) return;
+
+    /**
+     * Gmail réécrit le DOM du message en permanence, et emporte la bannière avec lui.
+     *
+     * Se souvenir du message monté ne suffit donc pas : il faut vérifier que ce qui a été monté est
+     * toujours là. Sans cette vérification, la première réécriture de Gmail faisait disparaître la
+     * bannière définitivement — le message était « déjà monté », et plus rien ne la reconstruisait.
+     */
+    const stillMounted = ui !== null && ui.shadowHost.isConnected;
+    if (target.permMsgId === mountedKey && stillMounted) return;
     mountedKey = target.permMsgId;
 
     ui?.remove();
