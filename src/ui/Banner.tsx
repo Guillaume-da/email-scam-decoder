@@ -120,6 +120,28 @@ export function Banner({ state, locale, onMarkLegitimate }: BannerProps) {
 
       {expanded && (
         <div id={panelId} className="border-t border-current/20 px-3 pb-3">
+          {/*
+            « Ce message est légitime » (§7), en tête de panneau.
+            Il était placé après les explications, pour qu'on décide après avoir lu. À l'usage,
+            cela obligeait à parcourir tout le détail pour écarter un message qu'on avait déjà
+            reconnu — et c'est justement sur ceux-là qu'on ne lit pas le détail. L'exclusion reste
+            réversible depuis la page d'options.
+          */}
+          {onMarkLegitimate !== undefined && sender !== null && (
+            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 pt-2.5">
+              <button
+                type="button"
+                onClick={() => onMarkLegitimate(sender)}
+                className="rounded border border-current/30 px-2 py-1 text-[12.5px] font-medium outline-offset-2 hover:bg-black/5 dark:hover:bg-white/10"
+              >
+                {strings.banner.markLegitimate}
+              </button>
+              <span className="text-[12px] text-slate-600 dark:text-slate-300">
+                {strings.banner.markLegitimateHint}
+              </span>
+            </div>
+          )}
+
           {assessment.findings.map((finding) => (
             <FindingCard
               key={`${finding.ruleId}-${finding.evidence[0]?.value ?? ''}`}
@@ -129,26 +151,6 @@ export function Banner({ state, locale, onMarkLegitimate }: BannerProps) {
           ))}
 
           <TechnicalDetails summary={summary} assessment={assessment} locale={locale} />
-
-          {/*
-            « Ce message est légitime » (§7).
-            Placé après les explications, jamais avant : l'utilisateur décide après avoir lu, et
-            l'exclusion reste réversible depuis la page d'options.
-          */}
-          {onMarkLegitimate !== undefined && sender !== null && (
-            <div className="mt-3 border-t border-slate-200 pt-3 dark:border-slate-700">
-              <button
-                type="button"
-                onClick={() => onMarkLegitimate(sender)}
-                className="rounded border border-current/30 px-2 py-1 text-[12.5px] font-medium outline-offset-2 hover:bg-black/5 dark:hover:bg-white/10"
-              >
-                {strings.banner.markLegitimate}
-              </button>
-              <p className="mt-1 text-[12px] text-slate-600 dark:text-slate-300">
-                {strings.banner.markLegitimateHint}
-              </p>
-            </div>
-          )}
         </div>
       )}
     </section>

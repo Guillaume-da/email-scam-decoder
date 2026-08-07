@@ -5,6 +5,21 @@ import { makeFinding } from '../make-finding';
 const MIN_TEXT_LENGTH = 20;
 
 /**
+ * Au-delà, c'est un gabarit, pas une image cliquable.
+ *
+ * Faux positif remonté sur du vrai courrier : une lettre du Crédit Mutuel comptait vingt et une
+ * images pour zéro caractère analysable. Ce n'est pas la combine décrite ici — une seule image
+ * pleine largeur qui *est* le message — mais une maquette découpée, comme en produit tout studio
+ * qui compose un courrier commercial.
+ *
+ * Limite assumée : un attaquant peut découper son image en tuiles pour passer sous ce seuil. Le
+ * cas existe, et rien ne le distingue d'un gabarit ordinaire sans lire les images — ce qui
+ * supposerait une reconnaissance de texte, donc du calcul et des dépendances que le projet n'a pas.
+ * Entre signaler toutes les newsletters illustrées et manquer les images découpées, le §2.5 tranche.
+ */
+const MAX_IMAGES = 4;
+
+/**
  * `F4` — message entièrement composé d'images.
  *
  * Aucun texte à analyser : les règles de la catégorie E n'ont rien à lire, les filtres anti-spam non
@@ -21,7 +36,7 @@ export const f4ImageOnly: Rule = {
   defaultSeverity: 'low',
 
   detect(email) {
-    if (email.images.length === 0) return [];
+    if (email.images.length === 0 || email.images.length > MAX_IMAGES) return [];
 
     const textLength = email.bodyText.replace(/\s+/g, ' ').trim().length;
     if (textLength >= MIN_TEXT_LENGTH) return [];

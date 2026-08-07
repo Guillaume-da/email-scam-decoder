@@ -39,6 +39,21 @@ export const f1InvisibleText: Rule = {
     // réception, masqué à dessein dans le corps. Quasi tout courrier de notification en porte un.
     if (isPreheader(html, ranges, hidden)) return [];
 
+    /**
+     * Ce qui est caché ressemble-t-il à du bourrage, ou à du texte écrit pour être lu ?
+     *
+     * Deuxième faux positif remonté sur du vrai courrier : une lettre du Crédit Mutuel cachait huit
+     * blocs et 7 875 caractères — variantes mobile et bureau du même gabarit, « Afficher la version
+     * en ligne », mentions légales. Les gabarits responsifs masquent des pans entiers de message,
+     * c'est leur fonctionnement normal, et la règle les signalait tous.
+     *
+     * Le bourrage de filtre, lui, aligne des mots isolés : il n'a aucune raison d'écrire des
+     * phrases, puisque les mots outils ne diluent rien. C'est ce qui les sépare — la ponctuation et
+     * les mots de liaison, présents dans du texte écrit pour être lu, absents d'une liste de
+     * mots-clés.
+     */
+    if (readsAsProse(hidden.join(' '))) return [];
+
     const findings: Finding[] = [
       makeFinding({
         ruleId: 'F1',
@@ -96,6 +111,39 @@ function isPreheader(
 
   const meaningful = hidden.join(' ').replace(PADDING, ' ').trim();
   return meaningful.length <= MAX_PREHEADER_CHARS;
+}
+
+/**
+ * Les mots que personne n'emploie pour diluer un score.
+ *
+ * Un bourrage anti-filtre est une liste de noms communs : « recette cuisine jardin vélo vacances ».
+ * Ajouter « le », « dont » ou « votre » n'y apporterait rien. Leur présence signe donc du texte
+ * écrit pour être lu — français et anglais, les deux langues de l'interface.
+ */
+const FUNCTION_WORDS = new Set([
+  'le', 'la', 'les', 'un', 'une', 'des', 'du', 'de', 'et', 'en', 'au', 'aux', 'dans', 'sur',
+  'pour', 'par', 'avec', 'sans', 'vous', 'nous', 'votre', 'vos', 'notre', 'nos', 'ce', 'cette',
+  'qui', 'que', 'dont', 'ne', 'pas', 'plus', 'est', 'sont', 'a', 'ont', 'si', 'tout', 'toute',
+  'the', 'of', 'and', 'to', 'your', 'our', 'for', 'in', 'on', 'with', 'an', 'is', 'are', 'this',
+  'that', 'you', 'we', 'it', 'from', 'by', 'at', 'as', 'be', 'or', 'not',
+]);
+
+/** Une part de mots de liaison suffisante pour distinguer une phrase d'une liste. */
+const PROSE_RATIO = 0.12;
+
+function readsAsProse(text: string): boolean {
+  const words = text
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/\p{Mn}/gu, '')
+    .split(/[^a-z0-9']+/)
+    .filter((word) => word.length > 0);
+
+  if (words.length < 4) return false;
+  if (/[.!?]/.test(text)) return true;
+
+  const liaisons = words.filter((word) => FUNCTION_WORDS.has(word)).length;
+  return liaisons / words.length >= PROSE_RATIO;
 }
 
 function truncate(text: string): string {

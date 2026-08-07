@@ -1020,6 +1020,43 @@
       "notes": "FIXTURE ANTI-FAUX-POSITIFS LA PLUS IMPORTANTE. Return-Path et Message-ID sur le domaine de l'ESP, click-tracking avec URL imbriquee, pixel de suivi : structurellement identique a c7-open-redirect.eml. La liste d'ESP connus doit neutraliser A4/A7 et abaisser fortement C7. Doit rester sous 'suspect'. A4 retiree en phase 6 : l enveloppe est un sous-domaine du domaine de l expediteur, ce qui est la configuration alignee et non une divergence."
     },
     {
+      "file": "legitimate/newsletter-banque-images.eml",
+      "primaryRule": null,
+      "expectedRules": [
+        "F6"
+      ],
+      "forbiddenRules": [
+        "A1",
+        "A2",
+        "A3",
+        "A5",
+        "A6",
+        "B1",
+        "B2",
+        "B3",
+        "C1",
+        "H1",
+        "H2",
+        "H7",
+        "C3",
+        "C4",
+        "C8",
+        "C9",
+        "D1",
+        "H4",
+        "D3",
+        "E2",
+        "E5",
+        "F1",
+        "F4",
+        "C5"
+      ],
+      "expectedLevel": {
+        "max": "prudence"
+      },
+      "notes": "Lettre bancaire authentique sortie en Suspect : huit blocs masques et 7875 caracteres invisibles pour F1 — variantes mobile et bureau du gabarit, preheader, mentions legales —, et vingt et une images pour zero caractere de texte pour F4. Les deux premisses etaient trop larges : un gabarit responsif masque des pans entiers de message, et une maquette decoupee n est pas l image cliquable unique que F4 decrit."
+    },
+    {
       "file": "legitimate/notification-google-maps.eml",
       "primaryRule": null,
       "expectedRules": [],
