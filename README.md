@@ -1,0 +1,154 @@
+# Décodeur d'arnaques par e-mail
+
+Extension Chrome qui **explique** les techniques de fraude présentes dans l'e-mail Gmail ouvert.
+
+Ce n'est pas un filtre anti-spam et elle ne rend pas de verdict binaire. Gmail sait déjà trier le
+spam ; ce que personne ne fait, c'est montrer *quelle* combine est employée, avec les valeurs
+réelles du message — le nom affiché face à l'adresse réelle, le texte du lien face à sa destination,
+le caractère cyrillique qui se fait passer pour un `a`.
+
+L'analyse est **entièrement locale**. Aucun contenu de message ne quitte le navigateur, et
+l'extension n'émet aucune requête réseau au moment de l'analyse.
+
+---
+
+## Ce qu'elle fait
+
+Une bannière s'insère en haut du message ouvert : un niveau, un décompte, un bouton pour déplier.
+Le panneau détaille chaque signal en quatre blocs — ce qui a été détecté (les valeurs réelles), la
+combine, ce que cherche l'attaquant, et une action concrète. Un onglet technique donne les
+résultats SPF/DKIM/DMARC, les contributions au score et le détail des liens.
+
+**56 règles** réparties en huit catégories : usurpation de l'expéditeur, authentification technique,
+domaines et liens, pièces jointes, ingénierie sociale, évasion des filtres, contexte relationnel,
+caractères trompeurs. La page d'options contient le glossaire complet, consultable hors contexte.
+
+### Ce qu'elle ne fait jamais
+
+- **Elle n'affirme pas qu'un message est sûr.** Le niveau le plus bas est « aucun signal détecté »,
+  suivi de « cela ne garantit pas la légitimité de ce message ». Un message qu'elle n'a pas pu lire
+  est annoncé comme tel, jamais présenté comme propre.
+- **Elle n'agit pas.** Pas de suppression, pas de blocage, pas de réponse automatique, pas de
+  déplacement. Elle informe.
+- **Elle n'envoie rien.** Les données Unicode et la liste des suffixes publics sont récupérées à la
+  construction et versionnées dans le dépôt.
+
+---
+
+## Installation (développement)
+
+```bash
+npm install
+npm run dev          # lance Chrome avec l'extension chargée
+```
+
+Pour une construction distribuable :
+
+```bash
+npm run build        # produit .output/chrome-mv3/
+npm run zip          # archive prête pour le Chrome Web Store
+```
+
+Puis `chrome://extensions` → « Charger l'extension non empaquetée » → `.output/chrome-mv3`.
+
+L'extension ne s'active que sur `https://mail.google.com/*`, interface bureau. Les versions mobile
+(`/mail/mu/`) et HTML simplifié (`/mail/h/`) ne sont pas prises en charge : leurs sélecteurs
+diffèrent, et l'extension le dit en console plutôt que de rester muette.
+
+## Développement
+
+```bash
+npm test             # 1 006 tests
+npm run compile      # tsc --noEmit
+npm run build:data   # régénère les données Unicode et la liste des suffixes publics
+```
+
+Le corpus de test — 85 messages `.eml` synthétiques, dont 21 légitimes — est documenté dans
+[`tests/fixtures/README.md`](tests/fixtures/README.md). Les décisions structurantes sont dans
+[`docs/adr/`](docs/adr/).
+
+### Architecture en une phrase
+
+Le content script récupère le message brut et affiche ; le service worker parse, applique les
+règles et renvoie ce qu'il faut afficher. Une règle est un fichier, une fonction pure, sans accès
+au DOM ni aux API Chrome — ce qui la rend testable avec un `.eml` en entrée.
+
+---
+
+## Comment le message brut est obtenu
+
+Gmail n'expose pas les en-têtes d'authentification dans son DOM. Sans eux, la moitié des règles
+disparaît. L'extension fait donc une requête **same-origin** vers l'URL « Afficher l'original »
+(`view=om`), avec les cookies de la session en cours — la même requête que le navigateur fait quand
+vous cliquez sur ce menu.
+
+Conséquence assumée : cet endpoint n'est pas documenté et peut changer sans préavis. L'échec est
+alors explicite — « en-têtes indisponibles, message non analysé » — jamais dégradé en silence.
+L'alternative, l'API Gmail avec OAuth, imposerait des scopes restreints et une évaluation de
+sécurité annuelle. Le raisonnement complet est dans
+[`docs/adr/001-acces-message.md`](docs/adr/001-acces-message.md).
+
+## Confidentialité
+
+- Aucune donnée d'e-mail ne quitte le navigateur, à aucun moment.
+- Aucune requête réseau n'est émise pendant l'analyse.
+- Ce qui est stocké localement, via `storage.local` et jamais `storage.sync` : le carnet de
+  contacts appris (adresse, nom affiché, domaine d'authentification, nombre de messages), les
+  expéditeurs que vous avez marqués comme légitimes, la langue choisie, et un cache des messages
+  bruts récemment analysés (50 au maximum).
+- `storage.sync` est écarté délibérément : il relaie les données par les serveurs du navigateur, et
+  une liste d'expéditeurs est une liste de correspondants.
+- Tout se supprime en désinstallant l'extension. Les exclusions se retirent une par une depuis la
+  page d'options.
+
+### Permissions demandées, et pourquoi
+
+| Permission | Raison |
+|---|---|
+| `host_permissions: https://mail.google.com/*` | injecter la bannière et récupérer le message brut en same-origin |
+| `storage` | carnet appris, exclusions, langue, cache des bruts — tout en local |
+
+Aucune permission d'accès aux onglets, à l'historique, ni au réseau tiers.
+
+---
+
+## Limites connues
+
+**Ce que l'extension ne voit pas.**
+
+- Un message très volumineux n'est analysé qu'en partie : 64 ko de texte et 300 liens au maximum,
+  pour tenir le budget de 150 ms. La troncature est **toujours affichée** dans les détails
+  techniques — une analyse partielle ne se présente jamais comme complète.
+- Deux règles du catalogue restent à l'état de projet : `C10` (TLD à risque) et `C14` (QR code dans
+  une image). La seconde exigerait une requête réseau, que le principe de localité interdit.
+- `E10` (qualité de langue) est écartée : le critère produit des biais et beaucoup de faux positifs.
+
+**Ce que le calibrage ne garantit pas.** Les poids tiennent sur 85 messages synthétiques, dont 21
+légitimes. La campagne anti-faux-positifs de la phase 6 a déjà fait tomber cinq règles sur du
+courrier légitime réaliste — un avis d'imposition authentique sortait en `Danger`. Une campagne sur
+du **vrai** courrier reste à mener ; c'est elle qui décidera si ces poids survivent. La procédure
+est décrite dans [`docs/adr/011-durcissement.md`](docs/adr/011-durcissement.md).
+
+Un exemple de limite assumée : un message frauduleux authentifié sur son propre domaine jetable, qui
+ne fait qu'annoncer un remboursement, est lexicalement indiscernable d'un vrai courrier d'assureur.
+L'extension le classe `Prudence`, pas `Suspect`. Ce qui les sépare — l'âge et le TLD du domaine —
+relève de `C10`, qui n'est pas implémentée.
+
+---
+
+## Avant une publication publique
+
+À traiter avant tout dépôt sur le Chrome Web Store, et non résolu à ce stade :
+
+- politique de confidentialité publiée et référencée dans la fiche du store (obligatoire) ;
+- déclaration d'usage des données dans le formulaire du store ;
+- le nom et la description du manifeste sont en français uniquement — les traduire demanderait
+  `_locales/` et donc `chrome.i18n`, écarté pour le reste de l'interface
+  ([ADR 009](docs/adr/009-internationalisation.md)) ;
+- vérifier que l'accès `view=om` reste conforme aux conditions d'utilisation de Google pour une
+  distribution publique. Pour un usage personnel ou une diffusion restreinte, la question ne se
+  pose pas dans les mêmes termes.
+
+## Licence
+
+Aucune licence choisie à ce stade.
