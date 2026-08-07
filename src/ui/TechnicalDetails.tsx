@@ -58,11 +58,12 @@ export function TechnicalDetails({
         {technical.summary}
       </summary>
 
-      <dl className="mt-2 grid grid-cols-[minmax(0,auto)_minmax(0,1fr)] gap-x-3 gap-y-1 text-[12.5px]">
+      {/* Même gabarit que les preuves : la valeur passe sous son libellé quand la place manque. */}
+      <dl className="mt-2 space-y-1 text-[12.5px]">
         {rows.map(([label, value]) => (
-          <div key={label} className="contents">
-            <dt className="text-slate-500 dark:text-slate-400">{label}</dt>
-            <dd className="break-all font-mono">{value}</dd>
+          <div key={label} className="flex flex-wrap gap-x-3">
+            <dt className="shrink-0 text-slate-500 dark:text-slate-400">{label}</dt>
+            <dd className="min-w-0 flex-1 basis-56 break-words font-mono">{value}</dd>
           </div>
         ))}
       </dl>

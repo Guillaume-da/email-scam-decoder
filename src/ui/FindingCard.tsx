@@ -32,12 +32,21 @@ export function FindingCard({ finding, locale }: { finding: FindingSummary; loca
         <span>{explanation?.title ?? finding.label[locale]}</span>
       </h3>
 
-      {/* 1 — Ce qui a été détecté : les valeurs réelles, côte à côte. */}
-      <dl className="mt-3 grid grid-cols-[minmax(0,auto)_minmax(0,1fr)] gap-x-3 gap-y-1.5 text-[13px]">
+      {/*
+        1 — Ce qui a été détecté : les valeurs réelles.
+
+        Côte à côte quand la place le permet, l'une sous l'autre sinon. La grille à deux colonnes
+        qui précédait donnait toute la largeur au libellé — « Caractères invisibles à l'écran » —
+        et laissait à la valeur une colonne de quelques pixels, que `break-all` découpait ensuite
+        caractère par caractère : le texte s'affichait à la verticale.
+      */}
+      <dl className="mt-3 space-y-1.5 text-[13px]">
         {finding.evidence.map((item) => (
-          <div key={`${item.label}-${item.value}`} className="contents">
-            <dt className="text-slate-500 dark:text-slate-400">{item.label}</dt>
-            <dd className="break-all font-mono text-[12.5px]">{item.value}</dd>
+          <div key={`${item.label}-${item.value}`} className="flex flex-wrap gap-x-3">
+            <dt className="shrink-0 text-slate-500 dark:text-slate-400">{item.label}</dt>
+            <dd className="min-w-0 flex-1 basis-56 break-words font-mono text-[12.5px]">
+              {item.value}
+            </dd>
           </div>
         ))}
       </dl>
