@@ -1,7 +1,8 @@
 import type { Finding } from '../../../types/finding';
 import type { Rule } from '../../../types/rule';
+import { sameBrand } from '../../knowledge/brands';
 import { registrableDomainOf } from '../../knowledge/registrable-domain';
-import { isEspDomain } from '../../knowledge/senders';
+import { isEspDomain, isFreeHosting } from '../../knowledge/senders';
 import { effectiveTargetOf } from '../../knowledge/url';
 import { makeFinding } from '../make-finding';
 
@@ -44,11 +45,22 @@ export const c5UnrelatedLinkDomain: Rule = {
 
       const target = effectiveTargetOf(link.href);
       const domain = target?.registrable;
-      if (domain === null || domain === undefined || domain.length === 0) continue;
+      if (target === null || domain === null || domain === undefined || domain.length === 0) {
+        continue;
+      }
       if (domain === senderDomain || seen.has(domain)) continue;
 
       // Un domaine de routage d'ESP n'est pas une destination : c'est un intermédiaire de suivi.
       if (isEspDomain(domain)) continue;
+
+      // Deux domaines officiels du même organisme ne sont pas étrangers l'un à l'autre :
+      // `dgfip.finances.gouv.fr` renvoie vers `impots.gouv.fr` à chaque avis d'imposition.
+      if (sameBrand(senderDomain, domain)) continue;
+
+      // Un hébergeur gratuit est déjà décrit par `C13`, avec sa propre explication. Le compter ici
+      // en plus reviendrait à facturer deux fois le même fait, comme le §7 le reproche aux
+      // signaux d'authentification.
+      if (target.host !== null && isFreeHosting(target.host)) continue;
 
       seen.add(domain);
       if (findings.length >= MAX_FINDINGS) break;

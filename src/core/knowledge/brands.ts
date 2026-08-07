@@ -1,4 +1,5 @@
 import { CONFUSABLES } from './generated/confusables';
+import { registrableDomainOf } from './registrable-domain';
 
 /**
  * Catalogue des marques.
@@ -88,13 +89,37 @@ export function normalizeLabel(text: string): string {
     .trim();
 }
 
+/**
+ * Index par domaine, sous les deux formes.
+ *
+ * Le catalogue cite parfois un hôte complet — `dgfip.finances.gouv.fr` — parce que c'est ainsi que
+ * l'organisme écrit. Les règles, elles, raisonnent sur le domaine enregistrable. Sans les deux
+ * entrées, `A1` comparait `finances.gouv.fr` à `dgfip.finances.gouv.fr`, ne trouvait pas
+ * l'égalité, et signalait la Direction générale des Finances publiques comme usurpant son propre
+ * nom. Trouvé par la campagne anti-faux-positifs de la phase 6.
+ */
 const DOMAIN_INDEX = new Map<string, Brand>();
 for (const brand of BRANDS) {
-  for (const domain of brand.domains) DOMAIN_INDEX.set(domain, brand);
+  for (const domain of brand.domains) {
+    DOMAIN_INDEX.set(domain.toLowerCase(), brand);
+    DOMAIN_INDEX.set(registrableDomainOf(domain), brand);
+  }
 }
 
 export function brandByDomain(registrableDomain: string): Brand | null {
   return DOMAIN_INDEX.get(registrableDomain.toLowerCase()) ?? null;
+}
+
+/**
+ * Deux domaines appartiennent-ils au même organisme ?
+ *
+ * Une administration ou un grand groupe écrit depuis un domaine et renvoie vers un autre, tous
+ * deux officiels : `dgfip.finances.gouv.fr` vers `impots.gouv.fr`. Ce n'est pas un lien étranger,
+ * et le traiter comme tel signale précisément les organismes que le catalogue existe pour protéger.
+ */
+export function sameBrand(a: string, b: string): boolean {
+  const brandA = brandByDomain(a);
+  return brandA !== null && brandA === brandByDomain(b);
 }
 
 /** Toutes les marques citées dans un texte libre — nom affiché, sujet. */

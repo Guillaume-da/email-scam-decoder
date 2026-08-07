@@ -14,11 +14,16 @@ import { makeFinding } from '../make-finding';
  *
  * Le signal porte sur l'incohérence, pas sur l'hébergeur : une entreprise qui vous demande de vous
  * connecter le fait sur son propre domaine, jamais sur une page publiée gratuitement chez un tiers.
+ *
+ * **Poids abaissé de 30 à 20 par la campagne de la phase 6.** Une association, un club, un artisan
+ * publient réellement leur formulaire d'inscription sur ce genre de plateforme. L'hébergeur gratuit
+ * n'est pas la fraude, il en est le décor le plus courant : le signal garde sa place, pas son
+ * ancien poids. `C5` ne compte plus ces domaines, pour ne pas facturer deux fois le même fait.
  */
 export const c13FreeHosting: Rule = {
   id: 'C13',
   category: 'c-links',
-  weight: 30,
+  weight: 20,
   defaultSeverity: 'high',
 
   detect(email) {
@@ -38,7 +43,7 @@ export const c13FreeHosting: Rule = {
           category: 'c-links',
           surface: 'link-domain',
           severity: 'high',
-          weight: 30,
+          weight: 20,
           evidence: [
             { label: 'Page hébergée sur', value: host },
             { label: 'Expéditeur annoncé', value: email.from?.address ?? '—' },

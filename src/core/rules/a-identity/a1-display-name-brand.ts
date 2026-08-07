@@ -25,8 +25,11 @@ export const a1DisplayNameBrand: Rule = {
     if (from === null || from.display === null) return [];
 
     const senderDomain = registrableDomainOf(from.domain);
+    // Comparaison de domaine enregistrable des deux côtés : le catalogue cite parfois un hôte
+    // complet, et comparer `finances.gouv.fr` à `dgfip.finances.gouv.fr` faisait passer le vrai
+    // expéditeur pour un usurpateur.
     const impersonated = brandsMentionedIn(from.display).filter(
-      (brand) => !brand.domains.includes(senderDomain),
+      (brand) => !brand.domains.some((domain) => registrableDomainOf(domain) === senderDomain),
     );
     if (impersonated.length === 0) return [];
 

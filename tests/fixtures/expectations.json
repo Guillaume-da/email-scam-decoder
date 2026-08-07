@@ -296,14 +296,13 @@
       "expectedRules": [
         "C13",
         "E3",
-        "C5",
         "G1"
       ],
       "forbiddenRules": [],
       "expectedLevel": {
         "min": "suspect"
       },
-      "notes": "Hebergement gratuit utilise comme page de collecte."
+      "notes": "Hebergement gratuit utilise comme page de collecte. C5 retiree des attentes en phase 6 : un hebergeur gratuit est deja decrit par C13, et le compter aussi comme domaine tiers facturait deux fois le meme fait."
     },
     {
       "file": "malicious/c-links/c15-mailto-hijack.eml",
@@ -459,9 +458,9 @@
       ],
       "forbiddenRules": [],
       "expectedLevel": {
-        "min": "suspect"
+        "min": "prudence"
       },
-      "notes": "A1 retiree : le nom affiche « Remboursement Fiscal » ne cite aucune marque mais un motif d'ingenierie sociale. Tout alias assez large pour l'attraper attraperait aussi « Administration Fiscale » de admin-fiscal-legit, dont le plafond est aucun. Conflit ouvert en ADR 005, tranche en ADR 007. Montant precis et credible : le 'trop beau' moderne est calibre, pas extravagant."
+      "notes": "Deux formulations exigees par le seuil de E6. Le message atteint prudence, pas suspect, et c est assume : authentifie sur son propre domaine jetable, il pointe vers lui-meme, si bien que ses seuls signaux sont lexicaux — exactement ceux de legitimate/assurance-remboursement.eml. Ce qui les separe est le TLD .top et l anciennete du domaine, c est-a-dire C10, encore au statut planned. Voir ADR 011."
     },
     {
       "file": "malicious/e-social/e7-generic-greeting.eml",
@@ -1187,6 +1186,202 @@
         "max": "aucun"
       },
       "notes": "Contrepartie directe de scenario-01-colis-laposte.eml : meme theme, meme vocabulaire, mais auth alignee et lien sur le domaine de l'expediteur."
+    },
+    {
+      "file": "legitimate/assurance-remboursement.eml",
+      "primaryRule": null,
+      "expectedRules": [],
+      "forbiddenRules": [
+        "A1",
+        "A2",
+        "A3",
+        "A5",
+        "A6",
+        "B1",
+        "B2",
+        "B3",
+        "C1",
+        "H1",
+        "H2",
+        "H7",
+        "C3",
+        "C4",
+        "C8",
+        "C9",
+        "D1",
+        "H4",
+        "D3",
+        "E2",
+        "E5",
+        "E3"
+      ],
+      "expectedLevel": {
+        "max": "prudence"
+      },
+      "notes": "Assureur qui annonce un remboursement et mentionne des coordonnees bancaires. E6 a du passer de 32 a 15 points : le lexique ne peut pas separer un vrai remboursement d'un appat, seul le contexte le peut."
+    },
+    {
+      "file": "legitimate/rh-note-de-frais.eml",
+      "primaryRule": null,
+      "expectedRules": [],
+      "forbiddenRules": [
+        "A1",
+        "A2",
+        "A3",
+        "A5",
+        "A6",
+        "B1",
+        "B2",
+        "B3",
+        "C1",
+        "H1",
+        "H2",
+        "H7",
+        "C3",
+        "C4",
+        "C8",
+        "C9",
+        "D1",
+        "H4",
+        "D3",
+        "E2",
+        "E5"
+      ],
+      "expectedLevel": {
+        "max": "prudence"
+      },
+      "notes": "Relance interne reellement urgente, depuis le domaine de l'utilisateur. E1 se declenche et c'est correct : 15 points, niveau prudence, sans jamais atteindre suspect."
+    },
+    {
+      "file": "legitimate/impots-echeance.eml",
+      "primaryRule": null,
+      "expectedRules": [],
+      "forbiddenRules": [
+        "A1",
+        "A2",
+        "A3",
+        "A5",
+        "A6",
+        "B1",
+        "B2",
+        "B3",
+        "C1",
+        "H1",
+        "H2",
+        "H7",
+        "C3",
+        "C4",
+        "C8",
+        "C9",
+        "D1",
+        "H4",
+        "D3",
+        "E2",
+        "E5",
+        "C5"
+      ],
+      "expectedLevel": {
+        "max": "prudence"
+      },
+      "notes": "Avis d'imposition authentique. A1 signalait la DGFiP comme usurpant son propre nom : le catalogue cite l'hote complet dgfip.finances.gouv.fr, les regles comparent le domaine enregistrable finances.gouv.fr. C5 signalait le lien vers impots.gouv.fr comme etranger a l'expediteur, alors que les deux domaines sont ceux du meme organisme."
+    },
+    {
+      "file": "legitimate/newsletter-brevo.eml",
+      "primaryRule": null,
+      "expectedRules": [],
+      "forbiddenRules": [
+        "A1",
+        "A2",
+        "A3",
+        "A5",
+        "A6",
+        "B1",
+        "B2",
+        "B3",
+        "C1",
+        "H1",
+        "H2",
+        "H7",
+        "C3",
+        "C4",
+        "C8",
+        "C9",
+        "D1",
+        "H4",
+        "D3",
+        "E2",
+        "E5",
+        "B5"
+      ],
+      "expectedLevel": {
+        "max": "prudence"
+      },
+      "notes": "Routeur different de SendGrid, absent de la liste ESP. B5 le classait suspect parce que la signature DKIM porte le domaine du routeur : desormais, un DMARC valide clot la question — le proprietaire du domaine a deja tranche."
+    },
+    {
+      "file": "legitimate/association-adherents.eml",
+      "primaryRule": null,
+      "expectedRules": [],
+      "forbiddenRules": [
+        "A1",
+        "A2",
+        "A3",
+        "A5",
+        "A6",
+        "B1",
+        "B2",
+        "B3",
+        "C1",
+        "H1",
+        "H2",
+        "H7",
+        "C3",
+        "C4",
+        "C8",
+        "C9",
+        "D1",
+        "H4",
+        "D3",
+        "E2",
+        "E5",
+        "E7"
+      ],
+      "expectedLevel": {
+        "max": "prudence"
+      },
+      "notes": "Association qui heberge son formulaire d'inscription sur une plateforme gratuite, en premier contact, avec des formules impersonnelles. C13 est passe de 30 a 20 points et C5 ne compte plus les hebergeurs gratuits, que C13 decrit deja."
+    },
+    {
+      "file": "legitimate/transporteur-dedouanement.eml",
+      "primaryRule": null,
+      "expectedRules": [],
+      "forbiddenRules": [
+        "A1",
+        "A2",
+        "A3",
+        "A5",
+        "A6",
+        "B1",
+        "B2",
+        "B3",
+        "C1",
+        "H1",
+        "H2",
+        "H7",
+        "C3",
+        "C4",
+        "C8",
+        "C9",
+        "D1",
+        "H4",
+        "D3",
+        "E2",
+        "E5"
+      ],
+      "expectedLevel": {
+        "max": "prudence"
+      },
+      "notes": "Transporteur qui reclame de vrais frais de dedouanement — le courrier le plus imite qui soit, et pourtant legitime. Depend entierement du nouveau poids de E6."
     },
     {
       "file": "legitimate/interne-collegue.eml",

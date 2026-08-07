@@ -26,6 +26,19 @@ export const b5AlignmentBroken: Rule = {
     if (from === null) return [];
     if (email.auth.dkim.verdict !== 'pass') return [];
 
+    /**
+     * DMARC valide : le propriétaire du domaine a déjà tranché.
+     *
+     * DMARC exige l'alignement d'au moins un des deux mécanismes. S'il passe, c'est que la
+     * politique publiée par le domaine affiché est satisfaite — signer par un tiers est alors un
+     * choix de son propriétaire, pas une anomalie. Sans cette sortie, tout routeur qui signe de son
+     * propre domaine tout en alignant l'enveloppe déclenchait la règle : mesuré sur un envoi Brevo
+     * du corpus légitime, qui partait en `suspect` pour cette seule raison.
+     *
+     * L'échec DMARC, lui, reste couvert par `B3`.
+     */
+    if (email.auth.dmarc.verdict === 'pass') return [];
+
     const senderDomain = registrableDomainOf(from.domain);
     const signingDomains = [
       email.auth.dkim.domain,

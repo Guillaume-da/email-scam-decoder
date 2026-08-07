@@ -1,0 +1,41 @@
+Delivered-To: guillaume.dubois@nova-industrie.fr
+Received: by 2002:a05:6402:1d4c:b0:5a1:9f2c:8e11 with SMTP id
+        dz12csp1284917edb; Fri, 07 Aug 2026 11:22:37 -0700 (PDT)
+X-Received: by 2002:a17:906:c4b:b0:a5f:1c2d:9911 with SMTP id
+        s11-20020a1709060c4b00b00a5f1c2d9911mr8842194ejf.7.1754400000;
+        Fri, 07 Aug 2026 11:22:37 -0700 (PDT)
+Return-Path: <suivi@colis-express-transport.fr>
+Received: from mx.colis-express-transport.fr (mx.colis-express-transport.fr. [193.104.220.18])
+        by mx.google.com with ESMTPS id k7-20020a509f07000000b0053e2c118e2csi;
+        Fri, 07 Aug 2026 11:22:37 -0700 (PDT)
+Received-SPF: pass (google.com: see below) client-ip=193.104.220.18;
+Authentication-Results: mx.google.com;
+       dkim=pass header.i=@colis-express-transport.fr header.s=selector1 header.b=Kq7Rv2Nx;
+       spf=pass pass (google.com: domain of suivi@colis-express-transport.fr designates 193.104.220.18 as permitted sender) smtp.mailfrom=suivi@colis-express-transport.fr;
+       dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=colis-express-transport.fr
+X-Fixture: synthetic-test-data-do-not-use
+From: "Colis Express" <suivi@colis-express-transport.fr>
+To: Guillaume Dubois <guillaume.dubois@nova-industrie.fr>
+Date: Fri, 07 Aug 2026 11:22:37 -0700
+Subject: Colis 8829417 : formalites douanieres
+Message-ID: <20260807.8829.suivi@colis-express-transport.fr>
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="----=_Part_ALT_4417"
+
+------=_Part_ALT_4417
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+Votre colis en attente de dedouanement necessite le reglement des frais de dedouanement de
+12,40 EUR avant sa remise au transporteur local.
+
+Le paiement s'effectue depuis votre espace de suivi, accessible en tapant colis-express-transport.fr
+dans votre navigateur puis en saisissant le numero 8829417.
+
+------=_Part_ALT_4417
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+<html><body><p>Votre colis en attente de dedouanement necessite le reglement des frais de dedouanement de 12,40 EUR avant sa remise au transporteur local.</p><p>Le paiement s'effectue depuis votre espace de suivi : <a href="https://www.colis-express-transport.fr/suivi/8829417">suivre mon colis</a></p></body></html>
+
+------=_Part_ALT_4417--

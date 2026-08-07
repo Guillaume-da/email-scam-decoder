@@ -1,0 +1,33 @@
+Delivered-To: guillaume.dubois@nova-industrie.fr
+Received: by 2002:a05:6402:1d4c:b0:5a1:9f2c:8e11 with SMTP id
+        dz12csp1284917edb; Wed, 05 Aug 2026 08:02:11 -0700 (PDT)
+X-Received: by 2002:a17:906:c4b:b0:a5f:1c2d:9911 with SMTP id
+        s11-20020a1709060c4b00b00a5f1c2d9911mr8842194ejf.7.1754400000;
+        Wed, 05 Aug 2026 08:02:11 -0700 (PDT)
+Return-Path: <rh@nova-industrie.fr>
+Received: from mx.nova-industrie.fr (mx.nova-industrie.fr. [193.104.220.18])
+        by mx.google.com with ESMTPS id k7-20020a509f07000000b0053e2c118e2csi;
+        Wed, 05 Aug 2026 08:02:11 -0700 (PDT)
+Received-SPF: pass (google.com: see below) client-ip=193.104.220.18;
+Authentication-Results: mx.google.com;
+       dkim=pass header.i=@nova-industrie.fr header.s=selector1 header.b=Kq7Rv2Nx;
+       spf=pass pass (google.com: domain of rh@nova-industrie.fr designates 193.104.220.18 as permitted sender) smtp.mailfrom=rh@nova-industrie.fr;
+       dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=nova-industrie.fr
+X-Fixture: synthetic-test-data-do-not-use
+From: "Service RH" <rh@nova-industrie.fr>
+To: Guillaume Dubois <guillaume.dubois@nova-industrie.fr>
+Date: Wed, 05 Aug 2026 08:02:11 -0700
+Subject: Notes de frais : dernier rappel avant cloture
+Message-ID: <20260805.3391.rh@nova-industrie.fr>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+Bonjour a tous,
+
+Dernier rappel : la cloture comptable du mois intervient vendredi. Les notes de frais doivent
+etre deposees avant le 08/08, faute de quoi leur remboursement sera reporte au mois suivant.
+
+Le depot se fait comme d'habitude depuis l'intranet, rubrique Frais.
+
+Le service RH

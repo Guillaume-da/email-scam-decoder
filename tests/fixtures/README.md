@@ -1,6 +1,6 @@
 # Corpus de fixtures — extension anti-phishing
 
-79 messages `.eml` synthétiques servant de base de test au moteur de règles.
+85 messages `.eml` synthétiques servant de base de test au moteur de règles.
 À déposer dans `tests/fixtures/`.
 
 ## Structure
@@ -17,7 +17,7 @@ malicious/
   h-charset/     12 fixtures   caractères trompeurs (voir addendum catégorie H)
   scenarios/      5 fixtures   attaques complètes réalistes (multi-signaux)
 parsing/          5 fixtures   quoted-printable, base64, MIME imbriqué, charsets hérités
-legitimate/      15 fixtures   suite anti-faux-positifs
+legitimate/      21 fixtures   suite anti-faux-positifs
 context/
   contacts.json                carnet de contacts et domaines connus
 expectations.json              attentes de détection par fixture
@@ -164,6 +164,24 @@ describe.each(expectations.fixtures)('$file', (f) => {
     expect(rank(level)).toBeLessThanOrEqual(rank(f.expectedLevel.max)));
 });
 ```
+
+## Campagne anti-faux-positifs — phase 6
+
+Six fixtures légitimes ont été écrites **pour faire tomber le moteur**, chacune visant la règle qui
+menaçait de la classer. Quatre y sont parvenues, dont une en `Danger`. Elles restent au corpus
+comme garde-fous :
+
+| Fixture | Ce qu'elle a fait tomber |
+|---|---|
+| `impots-echeance` | `A1` signalait la DGFiP comme usurpant son propre nom · `C5` traitait `impots.gouv.fr` comme étranger à `dgfip.finances.gouv.fr` |
+| `newsletter-brevo` | `B5` classait suspect tout envoi passant par un routeur absent de la liste ESP |
+| `association-adherents` | `C13` + `C5` comptaient deux fois le même hébergeur gratuit |
+| `assurance-remboursement` | `E6` valait 32 points sur les mots d'un vrai courrier d'assureur |
+| `transporteur-dedouanement` | idem, sur de vrais frais de douane |
+| `rh-note-de-frais` | `E1` sur une relance interne réellement urgente — reste à `prudence`, ce qui est correct |
+
+Détail des corrections dans `docs/adr/011-durcissement.md`. Le score légitime maximal du corpus est
+de 30, sous le plafond `prudence` de 39.
 
 ## Extension du corpus
 
