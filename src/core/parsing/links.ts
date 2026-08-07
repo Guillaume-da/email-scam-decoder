@@ -31,6 +31,20 @@ export function parseAttributes(fragment: string): Map<string, string> {
 }
 
 /** `<div style="display:none">…</div>` → l'intervalle couvert par le contenu masqué. */
+/**
+ * Les éléments qui ne contiennent rien — donc qui ne masquent rien.
+ *
+ * `<img style="display:none">` n'a pas de balise fermante, et il n'en aura jamais : chercher
+ * `</img>` échouait, la zone masquée s'étendait jusqu'à la fin du document, et tout ce qui suivait
+ * passait pour caché. Un pixel de suivi masqué — présent dans presque tout courrier commercial —
+ * suffisait donc à faire déclarer l'intégralité du message invisible : 7 875 caractères « cachés »
+ * et « 28 liens dont 28 masqués » sur une lettre bancaire authentique.
+ */
+const VOID_ELEMENTS: ReadonlySet<string> = new Set([
+  'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source',
+  'track', 'wbr',
+]);
+
 export function findHiddenRanges(html: string): Array<[number, number]> {
   const ranges: Array<[number, number]> = [];
   const opening = /<([a-z][a-z0-9]*)\b([^>]*)>/gi;
@@ -45,7 +59,15 @@ export function findHiddenRanges(html: string): Array<[number, number]> {
     if (!isHidden) continue;
 
     const start = match.index;
-    ranges.push([start, findClosingIndex(html, tag, start + match[0].length)]);
+    const afterTag = start + match[0].length;
+
+    // Un élément vide, ou fermé sur lui-même, se masque tout entier et n'emporte rien avec lui.
+    if (VOID_ELEMENTS.has(tag) || attributes.trimEnd().endsWith('/')) {
+      ranges.push([start, afterTag]);
+      continue;
+    }
+
+    ranges.push([start, findClosingIndex(html, tag, afterTag)]);
   }
 
   return ranges;

@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { extractLinks, findHiddenRanges } from '../src/core/parsing/links';
 import { parseEmail } from '../src/core/parsing/parse-email';
 
 const FIXTURES = join(__dirname, 'fixtures');
@@ -146,6 +147,41 @@ describe('chaîne Received', () => {
     const withIp = email.received.find((hop) => hop.ip !== null);
     expect(withIp?.ip).toMatch(/^\d{1,3}(\.\d{1,3}){3}$/);
     expect(email.received.some((hop) => hop.timestamp !== null)).toBe(true);
+  });
+});
+
+describe('éléments masqués', () => {
+  /**
+   * Un élément vide ne masque que lui-même.
+   *
+   * `<img style="display:none">` n'a pas de balise fermante et n'en aura jamais. La recherche de
+   * `</img>` échouait, la zone masquée s'étendait jusqu'à la fin du document, et tout ce qui
+   * suivait passait pour caché : un simple pixel de suivi masqué — présent dans presque tout
+   * courrier commercial — faisait déclarer le message entier invisible. Signalé sur du vrai
+   * courrier par « 28 liens dont 28 masqués » dans les détails techniques.
+   */
+  const withHiddenPixel =
+    '<html><body><img src="https://exemple.fr/p.gif" style="display:none">' +
+    '<p>Texte visible.</p><p><a href="https://exemple.fr/a">Lien</a></p></body></html>';
+
+  it('n’emporte pas le reste du document avec un pixel masqué', () => {
+    const ranges = findHiddenRanges(withHiddenPixel);
+    expect(ranges).toHaveLength(1);
+    expect(ranges[0]?.[1]).toBeLessThan(withHiddenPixel.length / 2);
+    expect(extractLinks(withHiddenPixel, '').every((link) => link.isVisible)).toBe(true);
+  });
+
+  it('traite de même une balise fermée sur elle-même', () => {
+    const html = '<html><body><br style="display:none"/><p>Visible</p></body></html>';
+    expect(findHiddenRanges(html)[0]?.[1]).toBeLessThan(html.indexOf('Visible'));
+  });
+
+  it('masque bien le contenu d’un conteneur, lui', () => {
+    // La correction ne devait pas rendre la détection aveugle : un vrai bloc caché le reste.
+    const html = '<html><body><div style="display:none">mots caches</div><p>Visible</p></body></html>';
+    const [range] = findHiddenRanges(html);
+    expect(html.slice(range?.[0], range?.[1])).toContain('mots caches');
+    expect(html.slice(range?.[0], range?.[1])).not.toContain('Visible');
   });
 });
 
