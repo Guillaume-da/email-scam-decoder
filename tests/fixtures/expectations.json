@@ -371,6 +371,19 @@
       "notes": "Le formulaire de collecte est dans la piece jointe : aucune URL a analyser dans le corps, ce qui contourne les filtres bases sur les liens. Contenu volontairement inoffensif (formulaire vide vers exemple.invalid, aucun script)."
     },
     {
+      "file": "malicious/d-attachments/d6-disk-image.eml",
+      "primaryRule": "D6",
+      "expectedRules": [
+        "D6",
+        "G1"
+      ],
+      "forbiddenRules": [],
+      "expectedLevel": {
+        "min": "suspect"
+      },
+      "notes": "Image disque .iso en piece jointe. Les fichiers extraits d'une image montee ne portent pas la marque de provenance de Windows : l'avertissement a l'ouverture disparait."
+    },
+    {
       "file": "malicious/d-attachments/d7-password-protected-archive.eml",
       "primaryRule": "D7",
       "expectedRules": [
@@ -410,6 +423,20 @@
       "notes": "Fraude au faux fournisseur. IBAN volontairement invalide."
     },
     {
+      "file": "malicious/e-social/e4-gift-cards.eml",
+      "primaryRule": "E4",
+      "expectedRules": [
+        "E4",
+        "A5",
+        "G1"
+      ],
+      "forbiddenRules": [],
+      "expectedLevel": {
+        "min": "danger"
+      },
+      "notes": "Deux formulations exigees par le seuil de E4 : la mention des cartes cadeaux et la demande des codes au dos. Le nom affiche est celui d'un contact du carnet, d'ou A5."
+    },
+    {
       "file": "malicious/e-social/e5-otp-request.eml",
       "primaryRule": "E5",
       "expectedRules": [
@@ -437,6 +464,19 @@
       "notes": "A1 retiree : le nom affiche « Remboursement Fiscal » ne cite aucune marque mais un motif d'ingenierie sociale. Tout alias assez large pour l'attraper attraperait aussi « Administration Fiscale » de admin-fiscal-legit, dont le plafond est aucun. Conflit ouvert en ADR 005, tranche en ADR 007. Montant precis et credible : le 'trop beau' moderne est calibre, pas extravagant."
     },
     {
+      "file": "malicious/e-social/e7-generic-greeting.eml",
+      "primaryRule": "E7",
+      "expectedRules": [
+        "E7",
+        "G1"
+      ],
+      "forbiddenRules": [],
+      "expectedLevel": {
+        "min": "prudence"
+      },
+      "notes": "Formule impersonnelle et formule administrative reunies : le seuil de E7 exige la combinaison, une newsletter qui dit seulement 'Cher client' ne doit rien declencher."
+    },
+    {
       "file": "malicious/e-social/e8-secrecy.eml",
       "primaryRule": "E8",
       "expectedRules": [
@@ -448,6 +488,19 @@
         "min": "suspect"
       },
       "notes": "Isolement de la victime + canal impose. Pattern central de la fraude au president."
+    },
+    {
+      "file": "malicious/e-social/e9-threat.eml",
+      "primaryRule": "E9",
+      "expectedRules": [
+        "E9",
+        "G1"
+      ],
+      "forbiddenRules": [],
+      "expectedLevel": {
+        "min": "suspect"
+      },
+      "notes": "Sextorsion : pretendu enregistrement, menace de diffusion aux contacts, rancon en cryptomonnaie. Le seuil de E9 exige cet assemblage, aucun de ces mots ne suffit seul."
     },
     {
       "file": "malicious/f-evasion/f1-invisible-text.eml",
@@ -504,6 +557,19 @@
       "notes": "Ratio texte/image quasi nul, image cliquable pleine largeur : aucun contenu textuel analysable par les filtres."
     },
     {
+      "file": "malicious/f-evasion/f5-obfuscated-html.eml",
+      "primaryRule": "F5",
+      "expectedRules": [
+        "F5",
+        "G1"
+      ],
+      "forbiddenRules": [],
+      "expectedLevel": {
+        "min": "prudence"
+      },
+      "notes": "Bloc base64 hors image dans un attribut, et balises reconstruites par entites numeriques. Contre-exemple : legitimate/newsletter-image-base64.eml, ou le seul base64 present est une image integree."
+    },
+    {
       "file": "malicious/g-context/g2-thread-hijack.eml",
       "primaryRule": "G2",
       "expectedRules": [
@@ -515,6 +581,46 @@
         "min": "suspect"
       },
       "notes": "Sujet en 'RE:' et reference a des echanges anterieurs, mais aucun In-Reply-To ni References : le fil n'existe pas."
+    },
+    {
+      "file": "malicious/g-context/g3-brand-new-domain.eml",
+      "primaryRule": "G3",
+      "expectedRules": [
+        "G3",
+        "A1",
+        "G1"
+      ],
+      "forbiddenRules": [],
+      "expectedLevel": {
+        "min": "danger"
+      },
+      "notes": "Le carnet recoit GitHub depuis github.com depuis 1204 messages ; celui-ci arrive d'ailleurs. G3 ne juge pas le domaine, il constate l'ecart avec l'historique."
+    },
+    {
+      "file": "malicious/g-context/g4-unusual-infrastructure.eml",
+      "primaryRule": "G4",
+      "expectedRules": [
+        "G4",
+        "B5"
+      ],
+      "forbiddenRules": [],
+      "expectedLevel": {
+        "min": "suspect"
+      },
+      "notes": "Adresse d'un contact connu, signature DKIM d'un domaine que ce contact n'a jamais utilise. Le carnet retient nova-industrie.fr comme infrastructure habituelle de sophie.marchand."
+    },
+    {
+      "file": "malicious/g-context/g5-unsubscribe-mismatch.eml",
+      "primaryRule": "G5",
+      "expectedRules": [
+        "G5",
+        "G1"
+      ],
+      "forbiddenRules": [],
+      "expectedLevel": {
+        "min": "prudence"
+      },
+      "notes": "List-Unsubscribe vers un domaine tiers qui n'est ni l'expediteur ni un routeur connu. Signal faible et volontairement peu pondere : les envois legitimes passent par leur ESP, qui est reconnu."
     },
     {
       "file": "malicious/scenarios/scenario-01-colis-laposte.eml",

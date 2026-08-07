@@ -1,0 +1,31 @@
+Delivered-To: guillaume.dubois@nova-industrie.fr
+Received: by 2002:a05:6402:1d4c:b0:5a1:9f2c:8e11 with SMTP id
+        dz12csp1284917edb; Fri, 07 Aug 2026 10:02:18 -0700 (PDT)
+X-Received: by 2002:a17:906:c4b:b0:a5f:1c2d:9911 with SMTP id
+        s11-20020a1709060c4b00b00a5f1c2d9911mr8842194ejf.7.1754400000;
+        Fri, 07 Aug 2026 10:02:18 -0700 (PDT)
+Return-Path: <direction@nova-industrie-groupe.top>
+Received: from mail.nova-industrie-groupe.top (mail.nova-industrie-groupe.top. [203.0.113.10])
+        by mx.google.com with ESMTPS id k7-20020a509f07000000b0053e2c118e2csi;
+        Fri, 07 Aug 2026 10:02:18 -0700 (PDT)
+Received-SPF: pass (google.com: see below) client-ip=203.0.113.10;
+Authentication-Results: mx.google.com;
+       dkim=pass header.i=@nova-industrie-groupe.top header.s=selector1 header.b=Kq7Rv2Nx;
+       spf=pass pass (google.com: domain of direction@nova-industrie-groupe.top designates 203.0.113.10 as permitted sender) smtp.mailfrom=direction@nova-industrie-groupe.top;
+       dmarc=pass (p=NONE sp=NONE dis=NONE) header.from=nova-industrie-groupe.top
+X-Fixture: synthetic-test-data-do-not-use
+From: "Marc Delaunay" <direction@nova-industrie-groupe.top>
+To: Guillaume Dubois <guillaume.dubois@nova-industrie.fr>
+Date: Fri, 07 Aug 2026 10:02:18 -0700
+Subject: Petit service
+Message-ID: <e4.9930@nova-industrie-groupe.top>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+Guillaume,
+
+J'ai besoin de dix cartes cadeaux Amazon de 100 EUR pour les recompenses clients de fin d'annee.
+Achete-les et envoie-moi une photo des codes au dos, je te rembourse sur ta note de frais.
+
+Marc

@@ -191,6 +191,27 @@ describe('moteur — exclusion utilisateur', () => {
   });
 });
 
+/**
+ * Le trou que la phase 4 a laissé ouvert, refermé par un test.
+ *
+ * Huit règles — `D6`, `E4`, `E7`, `E9`, `F5`, `G3`, `G4`, `G5` — étaient implémentées, testées
+ * « ne plante pas », et ne se déclenchaient nulle part : aucune fixture ne les appelait. Deux
+ * d'entre elles étaient fausses, et personne ne pouvait le voir. Une règle qu'aucun message ne
+ * déclenche n'est pas une règle prudente, c'est une règle non vérifiée.
+ */
+describe('moteur — couverture du registre', () => {
+  it('déclenche chaque règle implémentée sur au moins une fixture', async () => {
+    const fired = new Set<string>();
+    for (const expectation of expectations) {
+      const outcome = await run(expectation.file);
+      for (const finding of outcome.findings) fired.add(finding.ruleId);
+    }
+
+    const never = [...RULE_IDS].filter((id) => !fired.has(id)).sort();
+    expect(never, `règles sans aucune fixture qui les déclenche : ${never.join(', ')}`).toEqual([]);
+  });
+});
+
 describe('catalogue', () => {
   it('déclare toutes les règles implémentées', () => {
     const declared = new Set(
