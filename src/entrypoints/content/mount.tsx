@@ -7,6 +7,8 @@ import {
   detectInterface,
   findOpenMessage,
   findOpenMessageElement,
+  looksLikeMessageView,
+  probe,
 } from '../../adapters/gmail/dom-probe';
 import { warmUp } from '../../adapters/gmail/raw-cache';
 import { createViewOmSource } from '../../adapters/gmail/view-om-source';
@@ -138,7 +140,12 @@ export async function startUi(ctx: ContentScriptContext): Promise<void> {
 
     const target = findOpenMessage();
     const anchor = findOpenMessageElement();
-    if (target === null || anchor === null || target.permMsgId === mountedKey) return;
+
+    if (target === null || anchor === null) {
+      reportBlindSpot();
+      return;
+    }
+    if (target.permMsgId === mountedKey) return;
     mountedKey = target.permMsgId;
 
     ui?.remove();
@@ -186,6 +193,30 @@ export async function startUi(ctx: ContentScriptContext): Promise<void> {
     clearTimeout(pending);
     pending = setTimeout(() => void render(), 250);
   }).observe(document.body, { childList: true, subtree: true });
+}
+
+/**
+ * Un message est ouvert et la sonde ne le voit pas : le sélecteur a vieilli.
+ *
+ * Sans ce signalement, un changement du DOM de Gmail rend l'extension muette, et rien ne distingue
+ * ce cas d'une liste de messages où il est normal de ne rien afficher. La bannière ne peut pas
+ * l'annoncer — il n'y a justement plus d'élément où l'ancrer — mais la console, si.
+ *
+ * Signalé une fois par chargement : répété à chaque mutation du DOM, il noierait la console.
+ */
+let blindSpotReported = false;
+
+function reportBlindSpot(): void {
+  if (blindSpotReported || !looksLikeMessageView()) return;
+  blindSpotReported = true;
+
+  const report = probe();
+  console.warn(
+    `${LOG} un message semble ouvert mais aucun élément analysable n’a été trouvé — ` +
+      `sélecteur retenu : ${report.selector ?? 'aucun'}, ` +
+      `${report.candidates} candidat(s), ${report.expanded} déplié(s). ` +
+      'Le DOM de Gmail a probablement changé : les sélecteurs de adapters/gmail/dom-probe.ts sont à revoir.',
+  );
 }
 
 function reasonToSentence(error: MessageAccessError): string {
