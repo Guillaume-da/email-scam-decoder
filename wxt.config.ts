@@ -39,5 +39,8 @@ export default defineConfig({
     // Voir docs/adr/001-acces-message.md.
     host_permissions: ['https://mail.google.com/*'],
     permissions: ['storage'],
+    // La page d'options porte le glossaire (§8) : elle s'ouvre aussi dans un onglet plein, pas
+    // seulement dans la fenêtre étroite des réglages de Chrome.
+    options_ui: { page: 'options.html', open_in_tab: true },
   },
 });
