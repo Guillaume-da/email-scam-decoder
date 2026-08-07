@@ -35,6 +35,10 @@ export const f1InvisibleText: Rule = {
 
     const total = hidden.reduce((sum, text) => sum + text.length, 0);
 
+    // Un préheader n'est pas une évasion de filtre : c'est le texte d'aperçu de la boîte de
+    // réception, masqué à dessein dans le corps. Quasi tout courrier de notification en porte un.
+    if (isPreheader(html, ranges, hidden)) return [];
+
     const findings: Finding[] = [
       makeFinding({
         ruleId: 'F1',
@@ -53,6 +57,46 @@ export const f1InvisibleText: Rule = {
     return findings;
   },
 };
+
+/**
+ * Le bloc masqué est-il le texte d'aperçu de la boîte de réception ?
+ *
+ * Faux positif remonté sur une notification Google Maps : deux blocs masqués, 827 caractères
+ * invisibles, et un texte parfaitement anodin — « 2 personnes ont réagi à votre avis ». C'est un
+ * **préheader** : la phrase que les messageries affichent sous l'objet dans la liste, cachée dans
+ * le corps pour ne pas apparaître deux fois, généralement suivie d'un bourrage de caractères de
+ * largeur nulle qui empêche le reste du message d'y être aspiré. Le procédé est universel dans le
+ * courrier de notification, et le signaler revenait à signaler tout le monde.
+ *
+ * Trois conditions, toutes nécessaires :
+ *
+ * 1. **rien de visible avant.** Un préheader ouvre le message ; le bourrage de filtre s'intercale
+ *    au milieu, après du texte lisible — c'est ce qui sépare les deux usages ;
+ * 2. **deux blocs au plus** — la phrase, et le bourrage qui la suit ;
+ * 3. **texte utile court.** Les caractères invisibles ne sont pas comptés : ils font le volume sans
+ *    porter de sens, et c'est précisément ce qui gonflait le total à 827.
+ *
+ * Limite assumée : un bourrage court, placé en tout début de corps, passe désormais sous ce seuil.
+ * Le compromis est délibéré — un signal qui se déclenche sur chaque notification n'est plus lu.
+ */
+const PADDING = /[​-‍⁠﻿ \s]+/g;
+const MAX_PREHEADER_BLOCKS = 2;
+const MAX_PREHEADER_CHARS = 400;
+
+function isPreheader(
+  html: string,
+  ranges: ReadonlyArray<readonly [number, number]>,
+  hidden: readonly string[],
+): boolean {
+  if (hidden.length > MAX_PREHEADER_BLOCKS) return false;
+
+  const firstStart = ranges[0]?.[0];
+  if (firstStart === undefined) return false;
+  if (stripTags(html.slice(0, firstStart)).trim().length > 0) return false;
+
+  const meaningful = hidden.join(' ').replace(PADDING, ' ').trim();
+  return meaningful.length <= MAX_PREHEADER_CHARS;
+}
 
 function truncate(text: string): string {
   return text.length <= 160 ? text : `${text.slice(0, 157)}…`;

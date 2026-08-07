@@ -1020,6 +1020,43 @@
       "notes": "FIXTURE ANTI-FAUX-POSITIFS LA PLUS IMPORTANTE. Return-Path et Message-ID sur le domaine de l'ESP, click-tracking avec URL imbriquee, pixel de suivi : structurellement identique a c7-open-redirect.eml. La liste d'ESP connus doit neutraliser A4/A7 et abaisser fortement C7. Doit rester sous 'suspect'. A4 retiree en phase 6 : l enveloppe est un sous-domaine du domaine de l expediteur, ce qui est la configuration alignee et non une divergence."
     },
     {
+      "file": "legitimate/notification-google-maps.eml",
+      "primaryRule": null,
+      "expectedRules": [],
+      "forbiddenRules": [
+        "A1",
+        "A2",
+        "A3",
+        "A5",
+        "A6",
+        "B1",
+        "B2",
+        "B3",
+        "C1",
+        "H1",
+        "H2",
+        "H7",
+        "C3",
+        "C4",
+        "C8",
+        "C9",
+        "D1",
+        "H4",
+        "D3",
+        "E2",
+        "E5",
+        "F1",
+        "F5",
+        "C5",
+        "A4",
+        "A7"
+      ],
+      "expectedLevel": {
+        "max": "aucun"
+      },
+      "notes": "Le pire faux positif rencontre : une notification Google authentique sortait en Danger avec cinq signaux. Preheader pris pour du bourrage de filtre (F1), jeton d URL de 300 caracteres pris pour un bloc encode (F5), domaine court c.gle pris pour un tiers (C5), sous-domaine de rebond pris pour une enveloppe divergente (A4). Quatre causes independantes dans un seul message, aucune que le corpus synthetique n aurait produite."
+    },
+    {
       "file": "legitimate/newsletter-lien-social.eml",
       "primaryRule": null,
       "expectedRules": [

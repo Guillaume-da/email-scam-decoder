@@ -33,7 +33,14 @@ export const BRANDS: readonly Brand[] = [
     aliases: ['microsoft', 'microsoft 365', 'office 365', 'm365', 'outlook'],
   },
   { name: 'Apple', domains: ['apple.com', 'icloud.com'], aliases: ['apple', 'icloud'] },
-  { name: 'Google', domains: ['google.com', 'gmail.com'], aliases: ['google', 'gmail'] },
+  {
+    name: 'Google',
+    // `c.gle` et `goo.gl` sont les domaines courts que Google emploie dans ses propres
+    // notifications : sans eux, `C5` signale un lien de Google Maps comme menant « chez quelqu'un
+    // d'autre ». Un organisme écrit rarement depuis un seul domaine.
+    domains: ['google.com', 'gmail.com', 'c.gle', 'goo.gl'],
+    aliases: ['google', 'gmail'],
+  },
   { name: 'Amazon', domains: ['amazon.fr', 'amazon.com'], aliases: ['amazon'] },
   { name: 'Netflix', domains: ['netflix.com'], aliases: ['netflix'] },
   { name: 'LinkedIn', domains: ['linkedin.com'], aliases: ['linkedin'] },
