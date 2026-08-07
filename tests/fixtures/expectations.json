@@ -918,6 +918,40 @@
       "notes": "FIXTURE ANTI-FAUX-POSITIFS LA PLUS IMPORTANTE. Return-Path et Message-ID sur le domaine de l'ESP, click-tracking avec URL imbriquee, pixel de suivi : structurellement identique a c7-open-redirect.eml. La liste d'ESP connus doit neutraliser A4/A7 et abaisser fortement C7. Doit rester sous 'suspect'."
     },
     {
+      "file": "legitimate/newsletter-image-base64.eml",
+      "primaryRule": null,
+      "expectedRules": [],
+      "forbiddenRules": [
+        "A1",
+        "A2",
+        "A3",
+        "A5",
+        "A6",
+        "B1",
+        "B2",
+        "B3",
+        "C1",
+        "H1",
+        "H2",
+        "H7",
+        "C3",
+        "C4",
+        "C8",
+        "C9",
+        "D1",
+        "H4",
+        "D3",
+        "E2",
+        "E5",
+        "F5",
+        "F4"
+      ],
+      "expectedLevel": {
+        "max": "prudence"
+      },
+      "notes": "Image integree en URI de donnees : 440 caracteres de base64 dans le HTML, et rien d'obfusque. F5 doit retirer la charge utile de l'image avant de chercher un bloc encode, sans quoi toute newsletter illustree devient suspecte."
+    },
+    {
       "file": "legitimate/banque-releve.eml",
       "primaryRule": null,
       "expectedRules": [],

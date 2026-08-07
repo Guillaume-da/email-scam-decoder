@@ -1,9 +1,24 @@
 import type { Rule } from '../../../types/rule';
 import { makeFinding } from '../make-finding';
 
+/**
+ * Les images intégrées, charge utile comprise.
+ *
+ * Retirer le seul préfixe `data:…;base64,` ne sert à rien : ce qui ressemble à un bloc obfusqué,
+ * c'est la charge utile qui suit, et elle resterait dans le texte analysé. Toute newsletter à
+ * image intégrée serait alors signalée comme « bloc encodé hors image » — l'inverse exact de ce
+ * que la règle cherche.
+ */
+const DATA_URI = /data:[^;,]*;base64,[A-Za-z0-9+/=\s]+/g;
+
 /** Une longue suite base64 dans le HTML : du contenu soustrait à toute lecture. */
 const BASE64_BLOB = /(?:[A-Za-z0-9+/]{80,}={0,2})/;
-const ESCAPED_HTML = /(?:%3C|\\u003c|&#x?0*6[35];)/i;
+
+/**
+ * Un chevron soustrait à l'analyseur : `%3C`, `<`, `&#60;`, `&#x3c;` — et leurs équivalents
+ * fermants. Le balisage est reconstruit par le navigateur, jamais lu par le filtre.
+ */
+const ESCAPED_HTML = /(?:%3[CE]|\\u003[ce]|&#0*6[02];|&#x0*3[ce];)/i;
 
 /**
  * `F5` — HTML obfusqué.
@@ -26,7 +41,7 @@ export const f5ObfuscatedHtml: Rule = {
     if (html === null) return [];
 
     const reasons: string[] = [];
-    if (BASE64_BLOB.test(html.replace(/data:[^;]+;base64,/g, ''))) {
+    if (BASE64_BLOB.test(html.replace(DATA_URI, ''))) {
       reasons.push('bloc encodé en base64 hors image');
     }
     if (ESCAPED_HTML.test(html)) reasons.push('balises échappées');
