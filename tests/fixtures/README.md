@@ -1,6 +1,6 @@
 # Corpus de fixtures — extension anti-phishing
 
-68 messages `.eml` synthétiques servant de base de test au moteur de règles.
+79 messages `.eml` synthétiques servant de base de test au moteur de règles.
 À déposer dans `tests/fixtures/`.
 
 ## Structure
@@ -10,20 +10,22 @@ malicious/
   a-identity/     7 fixtures   usurpation d'expéditeur
   b-auth/         5 fixtures   SPF / DKIM / DMARC / chaîne Received
   c-links/       10 fixtures   domaines sosies, URL trompeuses
-  d-attachments/  4 fixtures   double extension, macros, HTML, archive
-  e-social/       5 fixtures   urgence, IBAN, OTP, appât, secret
-  f-evasion/      2 fixtures   texte invisible, tout-image
-  g-context/      1 fixture    détournement de fil
+  d-attachments/  5 fixtures   double extension, macros, HTML, archive, image disque
+  e-social/       8 fixtures   urgence, IBAN, cartes cadeaux, OTP, appât, secret, menace
+  f-evasion/      3 fixtures   texte invisible, tout-image, HTML obfusqué
+  g-context/      4 fixtures   détournement de fil, marque, infrastructure, désinscription
   h-charset/     12 fixtures   caractères trompeurs (voir addendum catégorie H)
   scenarios/      5 fixtures   attaques complètes réalistes (multi-signaux)
 parsing/          5 fixtures   quoted-printable, base64, MIME imbriqué, charsets hérités
-legitimate/      12 fixtures   suite anti-faux-positifs
+legitimate/      15 fixtures   suite anti-faux-positifs
 context/
   contacts.json                carnet de contacts et domaines connus
 expectations.json              attentes de détection par fixture
 ```
 
-49 règles couvertes.
+56 règles couvertes — les 56 du registre. Le test `moteur — couverture du registre` échoue si l'une
+d'elles ne se déclenche sur aucune fixture : une règle que rien ne déclenche n'est pas une règle
+prudente, c'est une règle non vérifiée (ADR 008).
 
 ## Identifiants retirés — `C2`, `F2`, `F3`, `D2`
 
@@ -107,6 +109,14 @@ sensibilité :
 | `h-charset/h3-invisible-chars` | `emoji-zwj-sequences`, `persan-zwnj` | caractères invisibles |
 | `h-charset/h1-mixed-script-token` | `message-tout-grec` | mixage de scripts : mot vs message |
 | `h-charset/h6-decorative-unicode` | `marketing-decoratif` | Unicode décoratif en objet |
+| `e-social/e5-otp-request` | `code-2fa-legitime` | recevoir un code vs devoir le renvoyer |
+| `e-social/e4-gift-cards` | `marketing-carte-cadeau` | mention d'une carte cadeau vs demande des codes |
+| `f-evasion/f5-obfuscated-html` | `newsletter-image-base64` | base64 obfusqué vs image intégrée |
+
+`code-2fa-legitime.eml` est le contre-exemple qui a coûté le plus cher à découvrir : tant qu'il
+manquait, `E5` — règle couperet, 55 points — se déclenchait sur la seule phrase « votre code de
+vérification », donc sur le courrier de double authentification de n'importe quelle banque. Voir
+`docs/adr/008-calibrage-lexical-categorie-e.md`.
 
 `newsletter-sendgrid.eml` est la fixture la plus importante du corpus : elle cumule
 `Return-Path` sur un domaine tiers, `Message-ID` chez l'ESP, click-tracking avec URL encodée en
@@ -129,8 +139,10 @@ l'extension sera désinstallée dès la première newsletter.
 - **H3** : les caractères invisibles sont dans le sujet **et** le corps. La normalisation
   Unicode doit précéder l'analyse lexicale, sinon toutes les règles E deviennent contournables —
   mais elle doit intervenir **après** la détection, sinon la preuve est effacée.
-  `h3-zero-width-lexical` est désormais un sous-ensemble de `h3-invisible-chars` (`[H3, G1]` contre
-  `[H3, E2, G1]`) : elle n'ajoute plus de couverture et pourra être fusionnée.
+  `h3-zero-width-lexical` attend `[H3, E2, G1]` comme `h3-invisible-chars`, mais avec un seul type
+  d'invisible (`U+200B`) contre quatre : elle isole le cas le plus courant, l'autre couvre la
+  variété. Toutes deux exigent `E2` — sans cette attente, rien ne vérifiait que la normalisation
+  rend bien la règle lexicale de nouveau atteignable.
 - **scenario-02** : aucun lien, aucune pièce jointe, authentification Outlook parfaitement valide.
   Seuls le carnet de contacts et le lexique permettent la détection. C'est le test qui départage
   un vrai moteur d'un simple vérificateur d'en-têtes.
