@@ -1,4 +1,6 @@
 import { browser } from 'wxt/browser';
+import type { Exclusion } from '../../core/exclusions';
+import { splitExclusions } from '../../core/exclusions';
 import type { RiskLevel } from '../../types/finding';
 import type { ParsedEmail } from '../../types/parsed-email';
 import type { AnalysisContext, KnownContact, KnownSenderDomain } from '../../types/rule';
@@ -44,15 +46,17 @@ export async function loadContactBook(): Promise<ContactBook> {
 export async function buildContext(
   email: ParsedEmail,
   book: ContactBook,
+  exclusions: readonly Exclusion[] = [],
 ): Promise<AnalysisContext> {
   const address = email.deliveredTo?.trim() ?? null;
+  const { addresses, domains } = splitExclusions(exclusions);
   return {
     userAddress: address,
     userDomain: address === null ? null : (address.split('@')[1]?.toLowerCase() ?? null),
     knownContacts: book.contacts,
     knownSenderDomains: book.domains,
-    excludedAddresses: [],
-    excludedDomains: [],
+    excludedAddresses: addresses,
+    excludedDomains: domains,
   };
 }
 

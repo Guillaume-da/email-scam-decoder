@@ -15,6 +15,13 @@ export type AnalysisOutcome = RiskAssessment & {
   /** Règles ayant levé une exception. Vide en fonctionnement normal. */
   failedRules: Array<{ ruleId: string; message: string }>;
   analysisMs: number;
+  /**
+   * L'expéditeur est exclu : le message n'a **pas** été analysé.
+   *
+   * Distinct d'un score nul, et l'interface doit le dire autrement. « Aucun signal détecté » sur un
+   * message qu'on a refusé de lire serait exactement l'affirmation que le §2.2 interdit.
+   */
+  excluded: boolean;
 };
 
 export function analyzeEmail(email: ParsedEmail, context: AnalysisContext): AnalysisOutcome {
@@ -40,6 +47,7 @@ export function analyzeEmail(email: ParsedEmail, context: AnalysisContext): Anal
     ...scoreFindings(findings),
     failedRules,
     analysisMs: Math.round(performance.now() - startedAt),
+    excluded,
   };
 }
 
@@ -52,7 +60,14 @@ export function analyzeEmail(email: ParsedEmail, context: AnalysisContext): Anal
 function isExcluded(email: ParsedEmail, context: AnalysisContext): boolean {
   const from = email.from;
   if (from === null) return false;
+
+  // Comparaison en minuscules : `Contact@Exemple.fr` et `contact@exemple.fr` sont le même
+  // expéditeur, et une exclusion qui dépendrait de la casse serait ingérable pour l'utilisateur.
+  const address = from.address.toLowerCase();
+  const domain = from.domain.toLowerCase();
+
   return (
-    context.excludedAddresses.includes(from.address) || context.excludedDomains.includes(from.domain)
+    context.excludedAddresses.some((entry) => entry.toLowerCase() === address) ||
+    context.excludedDomains.some((entry) => entry.toLowerCase() === domain)
   );
 }
