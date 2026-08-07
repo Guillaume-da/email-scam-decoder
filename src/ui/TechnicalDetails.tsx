@@ -1,4 +1,6 @@
+import type { Locale } from '../core/knowledge/locale';
 import type { AssessmentSummary, ParseSummary } from '../types/messages';
+import { stringsFor } from './strings';
 
 /**
  * Onglet « détails techniques », repliable (§8).
@@ -7,39 +9,53 @@ import type { AssessmentSummary, ParseSummary } from '../types/messages';
  * score par catégorie, et tableau de tous les liens avec leur domaine réel. Replié par défaut —
  * le §2.4 impose que tout signal soit explicable sans jargon, ce qui n'interdit pas de fournir le
  * jargon à qui le cherche, mais interdit de le mettre en premier.
+ *
+ * Les valeurs restent telles quelles, en clair : SPF, DKIM et DMARC ne se traduisent pas, et les
+ * afficher autrement qu'à l'identique interdirait de les recopier dans une recherche.
  */
 export function TechnicalDetails({
   summary,
   assessment,
+  locale,
 }: {
   summary: ParseSummary;
   assessment: AssessmentSummary;
+  locale: Locale;
 }) {
+  const { technical } = stringsFor(locale);
+  const { rows: labels, none } = technical;
+
   const rows: Array<[string, string]> = [
-    ['SPF', summary.auth.spf],
-    ['DKIM', summary.auth.dkim + (summary.auth.dkimDomain ? ` (${summary.auth.dkimDomain})` : '')],
-    ['DMARC', summary.auth.dmarc],
-    ['Chaîne ARC', summary.auth.arcCount === 0 ? 'absente' : `${summary.auth.arcCount} maillon(s)`],
-    ['Expéditeur', summary.fromAddress ?? '—'],
-    ['Adresses de réponse', summary.replyToDomains.join(', ') || '—'],
-    ['Serveurs traversés', `${summary.counts.received}`],
-    ['Liens', `${summary.counts.links} dont ${summary.counts.hiddenLinks} masqué(s)`],
-    ['Pièces jointes', `${summary.counts.attachments}`],
-    ['Images', `${summary.counts.images}`],
-    ['Score', `${assessment.score}`],
+    [labels.spf, summary.auth.spf],
     [
-      'Contributions par catégorie',
+      labels.dkim,
+      summary.auth.dkim + (summary.auth.dkimDomain ? ` (${summary.auth.dkimDomain})` : ''),
+    ],
+    [labels.dmarc, summary.auth.dmarc],
+    [
+      labels.arc,
+      summary.auth.arcCount === 0 ? technical.arcAbsent : technical.arcLinks(summary.auth.arcCount),
+    ],
+    [labels.sender, summary.fromAddress ?? none],
+    [labels.replyTo, summary.replyToDomains.join(', ') || none],
+    [labels.hops, `${summary.counts.received}`],
+    [labels.links, technical.linksDetail(summary.counts.links, summary.counts.hiddenLinks)],
+    [labels.attachments, `${summary.counts.attachments}`],
+    [labels.images, `${summary.counts.images}`],
+    [labels.score, `${assessment.score}`],
+    [
+      labels.byCategory,
       Object.entries(assessment.byCategory)
         .map(([category, value]) => `${category} ${value}`)
-        .join(' · ') || '—',
+        .join(' · ') || none,
     ],
-    ['Durées', `parsing ${summary.parseMs} ms · règles ${assessment.analysisMs} ms`],
+    [labels.timings, technical.timings(summary.parseMs, assessment.analysisMs)],
   ];
 
   return (
     <details className="mt-3 border-t border-slate-200 pt-3 dark:border-slate-700">
       <summary className="cursor-pointer text-[13px] font-medium text-slate-600 outline-offset-2 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white">
-        Détails techniques
+        {technical.summary}
       </summary>
 
       <dl className="mt-2 grid grid-cols-[minmax(0,auto)_minmax(0,1fr)] gap-x-3 gap-y-1 text-[12.5px]">
@@ -53,8 +69,10 @@ export function TechnicalDetails({
 
       {assessment.failedRules.length > 0 && (
         <p className="mt-2 text-[12.5px] text-red-700 dark:text-red-300">
-          {assessment.failedRules.length} règle(s) n’ont pas pu s’exécuter :{' '}
-          {assessment.failedRules.map((rule) => rule.ruleId).join(', ')}. L’analyse est incomplète.
+          {technical.failedRules(
+            assessment.failedRules.length,
+            assessment.failedRules.map((rule) => rule.ruleId).join(', '),
+          )}
         </p>
       )}
     </details>

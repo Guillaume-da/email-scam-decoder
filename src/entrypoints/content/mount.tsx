@@ -10,6 +10,13 @@ import {
 } from '../../adapters/gmail/dom-probe';
 import { warmUp } from '../../adapters/gmail/raw-cache';
 import { createViewOmSource } from '../../adapters/gmail/view-om-source';
+import {
+  excludeSender,
+  loadPreferences,
+  onPreferencesChanged,
+} from '../../adapters/storage/preferences';
+import type { Locale } from '../../core/knowledge/locale';
+import { DEFAULT_LOCALE, declaredLanguages, resolveLocale } from '../../core/knowledge/locale';
 import { bytesToBinaryString } from '../../core/parsing/bytes';
 import { MessageAccessError } from '../../types/message-source';
 import type { AnalyzeRequest, AnalyzeResponse } from '../../types/messages';
@@ -46,15 +53,50 @@ function setState(next: BannerState): void {
   for (const listener of listeners) listener(next);
 }
 
+/**
+ * La langue suit le même chemin que l'état : résolue une fois, puis republiée si l'utilisateur la
+ * change depuis la page d'options. Sans cet abonnement, il faudrait recharger Gmail pour voir le
+ * changement — ce qui est exactement le genre de détail qui fait passer un réglage pour cassé.
+ */
+const localeListeners = new Set<(locale: Locale) => void>();
+let currentLocale: Locale = DEFAULT_LOCALE;
+
+function setLocale(next: Locale): void {
+  currentLocale = next;
+  for (const listener of localeListeners) listener(next);
+}
+
+/** Ce que la bannière propose : marquer l'expéditeur comme légitime, puis se taire (§7). */
+async function markLegitimate(address: string): Promise<void> {
+  await excludeSender('address', address);
+  if (currentState.status === 'ready') {
+    setState({
+      ...currentState,
+      assessment: { ...currentState.assessment, excluded: true, findings: [] },
+    });
+  }
+}
+
 function App() {
   const [state, setLocal] = useState<BannerState>(currentState);
+  const [locale, setLocalLocale] = useState<Locale>(currentLocale);
+
   useEffect(() => {
     listeners.add(setLocal);
+    localeListeners.add(setLocalLocale);
     return () => {
       listeners.delete(setLocal);
+      localeListeners.delete(setLocalLocale);
     };
   }, []);
-  return <Banner state={state} />;
+
+  return (
+    <Banner
+      state={state}
+      locale={locale}
+      onMarkLegitimate={(address) => void markLegitimate(address)}
+    />
+  );
 }
 
 async function analyze(rawBinary: string, messageKey: string): Promise<void> {
@@ -83,6 +125,10 @@ async function analyze(rawBinary: string, messageKey: string): Promise<void> {
 
 export async function startUi(ctx: ContentScriptContext): Promise<void> {
   warmUp();
+
+  const preferences = await loadPreferences();
+  setLocale(resolveLocale(preferences.locale, declaredLanguages()));
+  onPreferencesChanged((next) => setLocale(resolveLocale(next.locale, declaredLanguages())));
 
   let mountedKey: string | null = null;
   let ui: Awaited<ReturnType<typeof createShadowRootUi>> | null = null;

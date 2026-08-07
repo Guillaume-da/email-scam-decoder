@@ -1,9 +1,14 @@
 import { browser } from 'wxt/browser';
 import { defineBackground } from 'wxt/sandbox';
 import { buildContext, learnFrom, loadContactBook } from '../../adapters/storage/contact-book';
+import { loadPreferences } from '../../adapters/storage/preferences';
 import { analyzeEmail } from '../../core/engine';
 import { binaryStringToBytes } from '../../core/parsing/bytes';
 import { parseEmail } from '../../core/parsing/parse-email';
+import { EXPLANATIONS } from '../../core/knowledge/explanations';
+import type { Explanation } from '../../core/knowledge/explanations';
+import type { Locale } from '../../core/knowledge/locale';
+import { LOCALES } from '../../core/knowledge/locale';
 import { catalogEntry } from '../../core/rules/registry';
 import type {
   AnalyzeRequest,
@@ -49,15 +54,26 @@ function summarize(email: ParsedEmail, parseMs: number): ParseSummary {
   };
 }
 
+/** Les deux versions d'une fiche, ou `null` si la règle n'en a pas — le glossaire en a le droit. */
+function explanationsFor(ruleId: string): Readonly<Record<Locale, Explanation>> | null {
+  const entries = LOCALES.map((locale) => [locale, EXPLANATIONS[locale][ruleId]] as const);
+  if (entries.some(([, explanation]) => explanation === undefined)) return null;
+  return Object.fromEntries(entries) as Record<Locale, Explanation>;
+}
+
 function summarizeAssessment(outcome: ReturnType<typeof analyzeEmail>): AssessmentSummary {
   return {
     level: outcome.level,
+    excluded: outcome.excluded,
     score: outcome.score,
     hasCritical: outcome.hasCritical,
     byCategory: outcome.byCategory,
     findings: outcome.findings.map((finding) => ({
       ruleId: finding.ruleId,
-      label: catalogEntry(finding.ruleId)?.label ?? finding.ruleId,
+      label: catalogEntry(finding.ruleId)?.label ?? { fr: finding.ruleId, en: finding.ruleId },
+      // Les textes voyagent avec le signal : c'est ce qui garde les 76 ko du catalogue hors de la
+      // page Gmail, où le §Stack les interdit. Voir ADR 010.
+      explanation: explanationsFor(finding.ruleId),
       category: finding.category,
       surface: finding.surface,
       severity: finding.severity,
@@ -77,11 +93,15 @@ async function handleAnalyze(request: AnalyzeRequest): Promise<AnalyzeResponse> 
 
     // On analyse **avant** d'apprendre : enregistrer l'expéditeur puis le juger rendrait `G1`
     // définitivement muette, tout message étant connu au moment où on l'évalue.
-    const book = await loadContactBook();
-    const outcome = analyzeEmail(email, await buildContext(email, book));
-    void learnFrom(email, outcome.level, book).catch(() => {
-      /* l'apprentissage est un confort, jamais un préalable à l'analyse */
-    });
+    const [book, preferences] = await Promise.all([loadContactBook(), loadPreferences()]);
+    const outcome = analyzeEmail(email, await buildContext(email, book, preferences.exclusions));
+    // Un message exclu n'a pas été analysé : l'admettre au carnet reviendrait à tirer une
+    // conclusion de ce qu'on a précisément refusé d'examiner.
+    if (!outcome.excluded) {
+      void learnFrom(email, outcome.level, book).catch(() => {
+        /* l'apprentissage est un confort, jamais un préalable à l'analyse */
+      });
+    }
 
     return {
       type: 'parsed',

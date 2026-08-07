@@ -1,0 +1,269 @@
+import type { Locale } from '../core/knowledge/locale';
+
+/**
+ * Tous les textes de l'interface, dans les deux langues.
+ *
+ * Le §8 l'impose : « les textes pédagogiques sont dans `core/knowledge`, jamais en dur dans les
+ * composants ». Ce fichier étend la règle au reste de l'interface — libellés de boutons, en-têtes de
+ * tableau, états transitoires. Un composant qui contient une phrase française est un composant
+ * qu'on ne peut pas traduire sans le réécrire.
+ *
+ * Les fonctions plutôt que des gabarits à trous : « 3 signaux détectés » et « 3 signals detected »
+ * ne s'accordent pas de la même façon, et une interpolation naïve produit du « 1 signaux ».
+ */
+
+export type Strings = {
+  /** Nom de l'extension, affiché en en-tête de la page d'options. */
+  appName: string;
+
+  banner: {
+    /** Étiquette du bloc pour les lecteurs d'écran. */
+    region: string;
+    analyzing: string;
+    unavailableTitle: string;
+    unavailableSuffix: string;
+    expand: string;
+    collapse: string;
+    criticalBadge: string;
+    /** « 3 signaux détectés · dont 1 critique » (§8). */
+    count: (total: number, critical: number) => string;
+    markLegitimate: string;
+    markLegitimateHint: string;
+    excludedTitle: string;
+    excludedBody: string;
+    undo: string;
+  };
+
+  finding: {
+    technique: string;
+    goal: string;
+    advice: string;
+  };
+
+  technical: {
+    summary: string;
+    rows: {
+      spf: string;
+      dkim: string;
+      dmarc: string;
+      arc: string;
+      sender: string;
+      replyTo: string;
+      hops: string;
+      links: string;
+      attachments: string;
+      images: string;
+      score: string;
+      byCategory: string;
+      timings: string;
+    };
+    arcAbsent: string;
+    arcLinks: (count: number) => string;
+    linksDetail: (total: number, hidden: number) => string;
+    timings: (parseMs: number, rulesMs: number) => string;
+    failedRules: (count: number, ids: string) => string;
+    none: string;
+  };
+
+  options: {
+    title: string;
+    intro: string;
+    languageSection: string;
+    languageAuto: string;
+    languageHint: string;
+    exclusionsSection: string;
+    exclusionsIntro: string;
+    exclusionsEmpty: string;
+    exclusionsAddress: string;
+    exclusionsDomain: string;
+    remove: string;
+    removeLabel: (value: string) => string;
+    added: (isoDate: string) => string;
+    glossarySection: string;
+    glossaryIntro: string;
+    search: string;
+    searchPlaceholder: string;
+    noMatch: string;
+    ruleCount: (shown: number, total: number) => string;
+    privacy: string;
+  };
+};
+
+const FR: Strings = {
+  appName: 'Décodeur d’arnaques par e-mail',
+
+  banner: {
+    region: 'Analyse des signaux de fraude',
+    analyzing: 'Analyse en cours…',
+    unavailableTitle: 'En-têtes indisponibles — message non analysé',
+    unavailableSuffix: 'Aucune conclusion ne peut être tirée de ce message.',
+    expand: 'Voir le détail',
+    collapse: 'Replier',
+    criticalBadge: 'critique',
+    count: (total, critical) => {
+      if (total === 0) return 'aucun signal';
+      const signals = total === 1 ? '1 signal détecté' : `${total} signaux détectés`;
+      if (critical === 0) return signals;
+      return `${signals} · dont ${critical === 1 ? '1 critique' : `${critical} critiques`}`;
+    },
+    markLegitimate: 'Ce message est légitime',
+    markLegitimateHint:
+      'Les prochains messages de cet expéditeur ne seront plus analysés. Réversible dans les options.',
+    excludedTitle: 'Expéditeur marqué comme légitime',
+    excludedBody:
+      'Ce message n’a pas été analysé, à votre demande. L’exclusion se retire dans les options.',
+    undo: 'Annuler',
+  },
+
+  finding: {
+    technique: 'La combine : ',
+    goal: 'Ce qu’il cherche : ',
+    advice: 'À faire : ',
+  },
+
+  technical: {
+    summary: 'Détails techniques',
+    rows: {
+      spf: 'SPF',
+      dkim: 'DKIM',
+      dmarc: 'DMARC',
+      arc: 'Chaîne ARC',
+      sender: 'Expéditeur',
+      replyTo: 'Adresses de réponse',
+      hops: 'Serveurs traversés',
+      links: 'Liens',
+      attachments: 'Pièces jointes',
+      images: 'Images',
+      score: 'Score',
+      byCategory: 'Contributions par catégorie',
+      timings: 'Durées',
+    },
+    arcAbsent: 'absente',
+    arcLinks: (count) => `${count} maillon(s)`,
+    linksDetail: (total, hidden) => `${total} dont ${hidden} masqué(s)`,
+    timings: (parseMs, rulesMs) => `parsing ${parseMs} ms · règles ${rulesMs} ms`,
+    failedRules: (count, ids) =>
+      `${count} règle(s) n’ont pas pu s’exécuter : ${ids}. L’analyse est incomplète.`,
+    none: '—',
+  },
+
+  options: {
+    title: 'Réglages et glossaire',
+    intro:
+      'Cette extension explique les techniques de fraude repérées dans le message ouvert. Elle ne rend aucun verdict et ne bloque rien.',
+    languageSection: 'Langue',
+    languageAuto: 'Automatique (langue du navigateur)',
+    languageHint: 'S’applique à la bannière, au panneau de détail et à cette page.',
+    exclusionsSection: 'Expéditeurs marqués comme légitimes',
+    exclusionsIntro:
+      'Les messages de ces expéditeurs ne sont plus analysés. Retirez une entrée pour reprendre l’analyse.',
+    exclusionsEmpty: 'Aucune exclusion enregistrée.',
+    exclusionsAddress: 'Adresse',
+    exclusionsDomain: 'Domaine',
+    remove: 'Retirer',
+    removeLabel: (value) => `Retirer l’exclusion de ${value}`,
+    added: (isoDate) => `ajoutée le ${isoDate}`,
+    glossarySection: 'Glossaire des combines',
+    glossaryIntro:
+      'Toutes les techniques du catalogue, consultables hors contexte. Une combine par entrée, avec ce qu’elle cherche et quoi faire.',
+    search: 'Rechercher',
+    searchPlaceholder: 'mot-clé, identifiant de règle…',
+    noMatch: 'Aucune combine ne correspond à cette recherche.',
+    ruleCount: (shown, total) =>
+      shown === total ? `${total} combines` : `${shown} combines sur ${total}`,
+    privacy:
+      'Analyse entièrement locale : aucun contenu de message ne quitte ce navigateur, et l’extension n’émet aucune requête réseau.',
+  },
+};
+
+const EN: Strings = {
+  appName: 'Email scam decoder',
+
+  banner: {
+    region: 'Fraud signal analysis',
+    analyzing: 'Analysing…',
+    unavailableTitle: 'Headers unavailable — message not analysed',
+    unavailableSuffix: 'Nothing can be concluded about this message.',
+    expand: 'Show details',
+    collapse: 'Collapse',
+    criticalBadge: 'critical',
+    count: (total, critical) => {
+      if (total === 0) return 'no signal';
+      const signals = total === 1 ? '1 signal detected' : `${total} signals detected`;
+      if (critical === 0) return signals;
+      return `${signals} · ${critical === 1 ? '1 critical' : `${critical} critical`}`;
+    },
+    markLegitimate: 'This message is legitimate',
+    markLegitimateHint:
+      'Further messages from this sender will not be analysed. Reversible in the options page.',
+    excludedTitle: 'Sender marked as legitimate',
+    excludedBody:
+      'This message was not analysed, at your request. The exclusion can be removed in the options.',
+    undo: 'Undo',
+  },
+
+  finding: {
+    technique: 'The technique: ',
+    goal: 'What they are after: ',
+    advice: 'What to do: ',
+  },
+
+  technical: {
+    summary: 'Technical details',
+    rows: {
+      spf: 'SPF',
+      dkim: 'DKIM',
+      dmarc: 'DMARC',
+      arc: 'ARC chain',
+      sender: 'Sender',
+      replyTo: 'Reply-to addresses',
+      hops: 'Servers traversed',
+      links: 'Links',
+      attachments: 'Attachments',
+      images: 'Images',
+      score: 'Score',
+      byCategory: 'Contributions by category',
+      timings: 'Timings',
+    },
+    arcAbsent: 'none',
+    arcLinks: (count) => `${count} link(s)`,
+    linksDetail: (total, hidden) => `${total}, ${hidden} hidden`,
+    timings: (parseMs, rulesMs) => `parsing ${parseMs} ms · rules ${rulesMs} ms`,
+    failedRules: (count, ids) =>
+      `${count} rule(s) failed to run: ${ids}. The analysis is incomplete.`,
+    none: '—',
+  },
+
+  options: {
+    title: 'Settings and glossary',
+    intro:
+      'This extension explains the fraud techniques found in the open message. It issues no verdict and blocks nothing.',
+    languageSection: 'Language',
+    languageAuto: 'Automatic (browser language)',
+    languageHint: 'Applies to the banner, the detail panel and this page.',
+    exclusionsSection: 'Senders marked as legitimate',
+    exclusionsIntro:
+      'Messages from these senders are no longer analysed. Remove an entry to resume analysis.',
+    exclusionsEmpty: 'No exclusions saved.',
+    exclusionsAddress: 'Address',
+    exclusionsDomain: 'Domain',
+    remove: 'Remove',
+    removeLabel: (value) => `Remove the exclusion for ${value}`,
+    added: (isoDate) => `added on ${isoDate}`,
+    glossarySection: 'Glossary of techniques',
+    glossaryIntro:
+      'Every technique in the catalogue, readable out of context. One technique per entry, with what it is after and what to do.',
+    search: 'Search',
+    searchPlaceholder: 'keyword, rule identifier…',
+    noMatch: 'No technique matches this search.',
+    ruleCount: (shown, total) => (shown === total ? `${total} techniques` : `${shown} of ${total}`),
+    privacy:
+      'Fully local analysis: no message content leaves this browser, and the extension makes no network request.',
+  },
+};
+
+export const STRINGS: Readonly<Record<Locale, Strings>> = { fr: FR, en: EN };
+
+export function stringsFor(locale: Locale): Strings {
+  return STRINGS[locale];
+}

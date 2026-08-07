@@ -1,36 +1,21 @@
+import type { Explanation } from './types';
+
 /**
- * Textes pédagogiques — le cœur du produit.
+ * Textes pédagogiques — français.
  *
  * Le §1 le dit sans ambiguïté : l'objectif n'est pas de rendre un verdict, c'est d'expliquer. Gmail
  * sait déjà trier le spam. Ce que personne ne fait, c'est montrer *quelle* technique est employée,
  * avec les valeurs réelles du message.
  *
- * Quatre blocs par règle (§8) :
- *   1. ce qui a été détecté — porté par les `evidence` du `Finding`, pas par ce fichier ;
- *   2. la combine — la technique, deux ou trois phrases, sans jargon ;
- *   3. ce que cherche l'attaquant ;
- *   4. à faire — une action concrète et sûre.
- *
- * Les textes vivent ici et jamais dans les composants (§8) : c'est ce qui rendra l'internationalisation
- * de la phase 5 possible sans toucher à l'interface, et le glossaire consultable hors contexte.
- *
  * Deux règles d'écriture, tirées des principes du §2 :
  * — on décrit une technique, jamais la personne : pas de « vous avez failli vous faire avoir » ;
  * — on ne promet rien : aucune formulation ne doit laisser entendre qu'un message est sûr.
+ *
+ * Le pendant anglais vit dans `en.ts` et doit couvrir exactement les mêmes identifiants — un test
+ * le vérifie.
  */
 
-export type Explanation = {
-  /** Titre affiché, à la première personne du message : ce que la victime voit. */
-  title: string;
-  /** La combine. Deux ou trois phrases, sans jargon. */
-  technique: string;
-  /** Ce que l'attaquant cherche à obtenir. */
-  goal: string;
-  /** Une action concrète et sûre. */
-  advice: string;
-};
-
-export const EXPLANATIONS: Readonly<Record<string, Explanation>> = {
+export const FR: Readonly<Record<string, Explanation>> = {
   // ── A — usurpation de l'expéditeur ────────────────────────────────────────────────────────
   A1: {
     title: 'Le nom affiché cite une marque qui n’est pas celle du domaine',
@@ -714,7 +699,3 @@ export const EXPLANATIONS: Readonly<Record<string, Explanation>> = {
       'diacritiques.',
   },
 };
-
-export function explanationFor(ruleId: string): Explanation | null {
-  return EXPLANATIONS[ruleId] ?? null;
-}

@@ -1,8 +1,10 @@
 import { useId, useState } from 'react';
+import type { Locale } from '../core/knowledge/locale';
 import type { AssessmentSummary, ParseSummary } from '../types/messages';
 import { FindingCard } from './FindingCard';
 import { TechnicalDetails } from './TechnicalDetails';
-import { styleFor, summarizeCount } from './levels';
+import { styleFor, textFor } from './levels';
+import { stringsFor } from './strings';
 
 /**
  * État de l'analyse, du point de vue de l'interface.
@@ -16,14 +18,24 @@ export type BannerState =
   | { status: 'unavailable'; reason: string }
   | { status: 'ready'; summary: ParseSummary; assessment: AssessmentSummary };
 
-export function Banner({ state }: { state: BannerState }) {
+export type BannerProps = {
+  state: BannerState;
+  locale: Locale;
+  /** Marque l'expéditeur comme légitime (§7). Absent tant qu'aucune adresse n'est connue. */
+  onMarkLegitimate?: (address: string) => void;
+};
+
+export function Banner({ state, locale, onMarkLegitimate }: BannerProps) {
   const [expanded, setExpanded] = useState(false);
   const panelId = useId();
+  const strings = stringsFor(locale);
 
   if (state.status === 'loading') {
     return (
-      <Shell tone="neutral" live>
-        <span className="text-[13px] text-slate-600 dark:text-slate-300">Analyse en cours…</span>
+      <Shell locale={locale} live>
+        <span className="text-[13px] text-slate-600 dark:text-slate-300">
+          {strings.banner.analyzing}
+        </span>
       </Shell>
     );
   }
@@ -31,11 +43,11 @@ export function Banner({ state }: { state: BannerState }) {
   if (state.status === 'unavailable') {
     // Jamais de dégradation muette : sans les en-têtes, on ne dit rien du message (§2.2).
     return (
-      <Shell tone="neutral" live>
+      <Shell locale={locale} live>
         <div className="text-[13px]">
-          <p className="font-medium">En-têtes indisponibles — message non analysé</p>
+          <p className="font-medium">{strings.banner.unavailableTitle}</p>
           <p className="text-slate-600 dark:text-slate-300">
-            {state.reason} Aucune conclusion ne peut être tirée de ce message.
+            {state.reason} {strings.banner.unavailableSuffix}
           </p>
         </div>
       </Shell>
@@ -43,23 +55,42 @@ export function Banner({ state }: { state: BannerState }) {
   }
 
   const { assessment, summary } = state;
+
+  /**
+   * Exclu : on ne dit **pas** « aucun signal détecté ».
+   *
+   * Le message n'a pas été analysé, à la demande de l'utilisateur. Afficher le vocabulaire de
+   * l'analyse ici reviendrait à affirmer quelque chose de ce message, ce que le §2.2 interdit.
+   */
+  if (assessment.excluded) {
+    return (
+      <Shell locale={locale}>
+        <div className="text-[13px]">
+          <p className="font-medium">{strings.banner.excludedTitle}</p>
+          <p className="text-slate-600 dark:text-slate-300">{strings.banner.excludedBody}</p>
+        </div>
+      </Shell>
+    );
+  }
+
   const style = styleFor(assessment.level);
+  const text = textFor(assessment.level, locale);
   const critical = assessment.findings.filter((finding) => finding.isCritical).length;
+  const sender = summary.fromAddress;
 
   return (
-    <section
-      className={`my-2 rounded-lg border ${style.banner}`}
-      aria-label="Analyse des signaux de fraude"
-    >
+    <section className={`my-2 rounded-lg border ${style.banner}`} aria-label={strings.banner.region}>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2">
-        <span className={`rounded px-2 py-0.5 text-[12px] font-bold uppercase tracking-wide ${style.chip}`}>
-          {style.label}
+        <span
+          className={`rounded px-2 py-0.5 text-[12px] font-bold uppercase tracking-wide ${style.chip}`}
+        >
+          {text.label}
         </span>
 
         <span className="text-[13px]">
-          {summarizeCount(assessment.findings.length, critical)}
-          {style.caption.length > 0 && (
-            <span className="text-slate-600 dark:text-slate-300"> · {style.caption}</span>
+          {strings.banner.count(assessment.findings.length, critical)}
+          {text.caption.length > 0 && (
+            <span className="text-slate-600 dark:text-slate-300"> · {text.caption}</span>
           )}
         </span>
 
@@ -71,7 +102,7 @@ export function Banner({ state }: { state: BannerState }) {
             aria-controls={panelId}
             className="ml-auto rounded border border-current/30 px-2 py-1 text-[12.5px] font-medium outline-offset-2 hover:bg-black/5 dark:hover:bg-white/10"
           >
-            {expanded ? 'Replier' : 'Voir le détail'}
+            {expanded ? strings.banner.collapse : strings.banner.expand}
           </button>
         )}
       </div>
@@ -79,9 +110,34 @@ export function Banner({ state }: { state: BannerState }) {
       {expanded && (
         <div id={panelId} className="border-t border-current/20 px-3 pb-3">
           {assessment.findings.map((finding) => (
-            <FindingCard key={`${finding.ruleId}-${finding.evidence[0]?.value ?? ''}`} finding={finding} />
+            <FindingCard
+              key={`${finding.ruleId}-${finding.evidence[0]?.value ?? ''}`}
+              finding={finding}
+              locale={locale}
+            />
           ))}
-          <TechnicalDetails summary={summary} assessment={assessment} />
+
+          <TechnicalDetails summary={summary} assessment={assessment} locale={locale} />
+
+          {/*
+            « Ce message est légitime » (§7).
+            Placé après les explications, jamais avant : l'utilisateur décide après avoir lu, et
+            l'exclusion reste réversible depuis la page d'options.
+          */}
+          {onMarkLegitimate !== undefined && sender !== null && (
+            <div className="mt-3 border-t border-slate-200 pt-3 dark:border-slate-700">
+              <button
+                type="button"
+                onClick={() => onMarkLegitimate(sender)}
+                className="rounded border border-current/30 px-2 py-1 text-[12.5px] font-medium outline-offset-2 hover:bg-black/5 dark:hover:bg-white/10"
+              >
+                {strings.banner.markLegitimate}
+              </button>
+              <p className="mt-1 text-[12px] text-slate-600 dark:text-slate-300">
+                {strings.banner.markLegitimateHint}
+              </p>
+            </div>
+          )}
         </div>
       )}
     </section>
@@ -90,18 +146,18 @@ export function Banner({ state }: { state: BannerState }) {
 
 /** Coquille commune aux états transitoires : même gabarit, pour éviter que la page ne saute. */
 function Shell({
-  tone,
+  locale,
   live,
   children,
 }: {
-  tone: 'neutral';
+  locale: Locale;
   live?: boolean;
   children: React.ReactNode;
 }) {
   return (
     <section
-      className={`my-2 rounded-lg border px-3 py-2 ${styleFor(tone === 'neutral' ? 'aucun' : tone).banner}`}
-      aria-label="Analyse des signaux de fraude"
+      className={`my-2 rounded-lg border px-3 py-2 ${styleFor('aucun').banner}`}
+      aria-label={stringsFor(locale).banner.region}
       {...(live === true ? { 'aria-live': 'polite' as const } : {})}
     >
       {children}
