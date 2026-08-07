@@ -118,6 +118,36 @@ La fixture malveillante attend donc `Prudence`, et la note du corpus dit pourquo
 pour retrouver `Suspect` aurait fait retomber trois messages légitimes : ce serait acheter un test
 vert au prix d'un faux positif.
 
+## Ce que l'usage réel a ajouté
+
+Les premiers messages réels ont produit trois faux positifs que le corpus synthétique ne pouvait
+pas fabriquer, faute d'imagination sur les formes réellement employées.
+
+**Une destination encodée dans le chemin, prise pour un décor.** Un lien de routeur de la forme
+`l.exemple.com/l1/7850/<uuid>/http%3A%2F%2Flinkedin.com%2Fcompany%2Fexemple` était signalé par `C3`
+comme plaçant la marque `linkedin.com` en décor. C'est l'inverse : `linkedin.com` est la
+destination. La cause était en amont — `embeddedUrlsOf` ne cherchait l'URL encodée que dans les
+paramètres de requête, jamais dans le chemin — et toutes les règles qui raisonnent sur la
+destination effective en héritaient.
+
+Corriger ce point a révélé le suivant : `C7` comptait alors chaque lien tracé, et une lettre qui
+trace dix liens facturait dix fois le même fait. La règle regroupe désormais par domaine
+redirecteur. `C5`, de son côté, ne signale plus un domaine du catalogue : le vrai `linkedin.com`
+n'est contrôlé par aucun attaquant, et les imitations relèvent de `C1`, `C3` et `H2`.
+
+**La comparaison d'hôtes, deuxième occurrence.** `A4` signalait `support@npmjs.com` avec une
+enveloppe en `…@us-west-2-amazonses.npmjs.com`. Les deux adresses sont sous le même domaine
+enregistrable : c'est un MAIL FROM personnalisé, c'est-à-dire la configuration *alignée* elle-même.
+`A4` et `A7` comparent désormais le domaine enregistrable, comme `A1` depuis la correction
+précédente. Le même bug s'était donc glissé à trois endroits, ce qui en fait moins une étourderie
+qu'un défaut de vocabulaire : « domaine » ne veut rien dire tant qu'on n'a pas précisé lequel.
+
+**Un trou dans le contrat de test, trouvé au passage.** Les `expectedRules` du corpus légitime
+n'étaient vérifiées nulle part — seules les règles interdites et le plafond de niveau l'étaient.
+Cinq fixtures déclaraient `A4` longtemps après qu'elle eut cessé de s'y déclencher. Un corpus qui
+décrit un moteur qui n'existe plus ne protège de rien ; la vérification est désormais symétrique de
+celle du corpus malveillant.
+
 ## Ce qui reste à faire, et qui ne peut pas être fait ici
 
 La campagne a porté sur du courrier **synthétique réaliste**. Elle ne remplace pas une campagne sur

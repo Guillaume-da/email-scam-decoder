@@ -123,6 +123,26 @@ describe('moteur — critère bloquant 1 : les règles attendues se déclenchent
 });
 
 describe('moteur — critère bloquant 2 : anti-faux-positifs', () => {
+  /**
+   * Les attentes du corpus légitime, vérifiées elles aussi.
+   *
+   * Elles ne l'étaient pas : seules les règles *interdites* et le plafond de niveau l'étaient. Un
+   * signal qui cessait d'apparaître sur une fixture légitime passait donc inaperçu — cinq d'entre
+   * elles déclaraient `A4` longtemps après que la règle eut cessé de s'y déclencher. Ce n'est pas
+   * un détail de tenue de registre : `expectedRules` documente ce que le moteur voit d'un message
+   * ordinaire, et un corpus qui décrit un moteur qui n'existe plus ne protège de rien.
+   */
+  it.each(legitimate.filter((f) => f.expectedRules.length > 0))(
+    '$file déclenche les signaux attendus',
+    async (expectation) => {
+      const outcome = await run(expectation.file);
+      const fired = outcome.findings.map((finding) => finding.ruleId);
+      for (const ruleId of implemented(expectation.expectedRules)) {
+        expect(fired, `${expectation.file} attend ${ruleId}`).toContain(ruleId);
+      }
+    },
+  );
+
   it.each(legitimate)('$file ne déclenche aucune règle interdite', async (expectation) => {
     const outcome = await run(expectation.file);
     const fired = outcome.findings.map((finding) => finding.ruleId);

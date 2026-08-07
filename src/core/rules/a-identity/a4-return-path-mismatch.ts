@@ -1,4 +1,5 @@
 import type { Rule } from '../../../types/rule';
+import { registrableDomainOf } from '../../knowledge/registrable-domain';
 import { domainOf } from '../../parsing/addresses';
 import { makeFinding } from '../make-finding';
 
@@ -15,8 +16,13 @@ import { makeFinding } from '../make-finding';
  * qu'associé à d'autres : à 8 points, il ne fait franchir aucun seuil à lui seul, ce qui est
  * exactement son rôle.
  *
- * La comparaison porte sur l'hôte complet, pas le domaine enregistrable — c'est ce qui rend le
- * signal visible dans l'onglet technique sans lui donner de poids.
+ * **La comparaison porte sur le domaine enregistrable.** Elle portait d'abord sur l'hôte complet,
+ * pour rendre la divergence visible dans l'onglet technique. C'était une erreur, remontée sur du
+ * vrai courrier : `support@npmjs.com` avec une enveloppe en
+ * `…@us-west-2-amazonses.npmjs.com` était signalé comme divergent, alors que c'est un MAIL FROM
+ * personnalisé sous le domaine de l'expéditeur — c'est-à-dire exactement la configuration
+ * *alignée*, celle que l'alignement SPF souple accepte. Annoncer « ils diffèrent » sur deux
+ * adresses du même domaine est faux, et l'expliquer ensuite ne le rattrape pas.
  */
 export const a4ReturnPathMismatch: Rule = {
   id: 'A4',
@@ -29,7 +35,8 @@ export const a4ReturnPathMismatch: Rule = {
     if (from === null || email.returnPath === null) return [];
 
     const envelopeDomain = domainOf(email.returnPath);
-    if (envelopeDomain.length === 0 || envelopeDomain === from.domain) return [];
+    if (envelopeDomain.length === 0) return [];
+    if (registrableDomainOf(envelopeDomain) === registrableDomainOf(from.domain)) return [];
 
     return [
       makeFinding({

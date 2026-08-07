@@ -887,7 +887,6 @@
       "primaryRule": null,
       "expectedRules": [
         "H6",
-        "A4",
         "A7"
       ],
       "forbiddenRules": [
@@ -900,13 +899,12 @@
       "expectedLevel": {
         "max": "prudence"
       },
-      "notes": "CONTRE-EXEMPLE POUR H6 : les alphanumeriques mathematiques sont massivement utilises en objet par du marketing parfaitement legitime. Expediteur connu, auth alignee -> H6 doit rester au niveau 'info' et ne jamais faire basculer le message au-dela de 'prudence'."
+      "notes": "CONTRE-EXEMPLE POUR H6 : les alphanumeriques mathematiques sont massivement utilises en objet par du marketing parfaitement legitime. Expediteur connu, auth alignee -> H6 doit rester au niveau 'info' et ne jamais faire basculer le message au-dela de 'prudence'. A4 retiree en phase 6 : l enveloppe est un sous-domaine du domaine de l expediteur, ce qui est la configuration alignee et non une divergence."
     },
     {
       "file": "legitimate/marketing-carte-cadeau.eml",
       "primaryRule": null,
       "expectedRules": [
-        "A4",
         "A7"
       ],
       "forbiddenRules": [
@@ -936,7 +934,7 @@
       "expectedLevel": {
         "max": "prudence"
       },
-      "notes": "Promotion commerciale ordinaire autour d'une carte cadeau. E4 ne doit pas se declencher sur la seule mention : il lui faut la demande des codes, qui n'a pas d'equivalent legitime."
+      "notes": "Promotion commerciale ordinaire autour d'une carte cadeau. E4 ne doit pas se declencher sur la seule mention : il lui faut la demande des codes, qui n'a pas d'equivalent legitime. A4 retiree en phase 6 : l enveloppe est un sous-domaine du domaine de l expediteur, ce qui est la configuration alignee et non une divergence."
     },
     {
       "file": "legitimate/message-tout-grec.eml",
@@ -989,7 +987,6 @@
       "file": "legitimate/newsletter-sendgrid.eml",
       "primaryRule": null,
       "expectedRules": [
-        "A4",
         "A7",
         "C7",
         "F6"
@@ -1020,7 +1017,7 @@
       "expectedLevel": {
         "max": "prudence"
       },
-      "notes": "FIXTURE ANTI-FAUX-POSITIFS LA PLUS IMPORTANTE. Return-Path et Message-ID sur le domaine de l'ESP, click-tracking avec URL imbriquee, pixel de suivi : structurellement identique a c7-open-redirect.eml. La liste d'ESP connus doit neutraliser A4/A7 et abaisser fortement C7. Doit rester sous 'suspect'."
+      "notes": "FIXTURE ANTI-FAUX-POSITIFS LA PLUS IMPORTANTE. Return-Path et Message-ID sur le domaine de l'ESP, click-tracking avec URL imbriquee, pixel de suivi : structurellement identique a c7-open-redirect.eml. La liste d'ESP connus doit neutraliser A4/A7 et abaisser fortement C7. Doit rester sous 'suspect'. A4 retiree en phase 6 : l enveloppe est un sous-domaine du domaine de l expediteur, ce qui est la configuration alignee et non une divergence."
     },
     {
       "file": "legitimate/newsletter-lien-social.eml",
@@ -1160,9 +1157,7 @@
     {
       "file": "legitimate/linkedin-notification.eml",
       "primaryRule": null,
-      "expectedRules": [
-        "A4"
-      ],
+      "expectedRules": [],
       "forbiddenRules": [
         "A1",
         "A2",
@@ -1189,7 +1184,7 @@
       "expectedLevel": {
         "max": "prudence"
       },
-      "notes": "Reply-To et Return-Path sur bounce.linkedin.com : sous-domaine de l'expediteur. La comparaison de domaines doit se faire sur le domaine enregistrable, sinon A3 declenche a tort."
+      "notes": "Reply-To et Return-Path sur bounce.linkedin.com : sous-domaine de l'expediteur. La comparaison de domaines doit se faire sur le domaine enregistrable, sinon A3 declenche a tort. A4 retiree en phase 6 : l enveloppe est un sous-domaine du domaine de l expediteur, ce qui est la configuration alignee et non une divergence."
     },
     {
       "file": "legitimate/transporteur-livraison.eml",
@@ -1457,9 +1452,7 @@
     {
       "file": "legitimate/saas-facture.eml",
       "primaryRule": null,
-      "expectedRules": [
-        "A4"
-      ],
+      "expectedRules": [],
       "forbiddenRules": [
         "A1",
         "A2",
@@ -1490,7 +1483,7 @@
       "expectedLevel": {
         "max": "prudence"
       },
-      "notes": "Facture PDF legitime avec mention de prelevement bancaire : ni la piece jointe ni le lexique de paiement ne doivent declencher un signal fort."
+      "notes": "Facture PDF legitime avec mention de prelevement bancaire : ni la piece jointe ni le lexique de paiement ne doivent declencher un signal fort. A4 retiree en phase 6 : l enveloppe est un sous-domaine du domaine de l expediteur, ce qui est la configuration alignee et non une divergence."
     },
     {
       "file": "legitimate/admin-fiscal-legit.eml",

@@ -1,4 +1,5 @@
 import type { Rule } from '../../../types/rule';
+import { registrableDomainOf } from '../../knowledge/registrable-domain';
 import { domainOf } from '../../parsing/addresses';
 import { makeFinding } from '../make-finding';
 
@@ -25,7 +26,10 @@ export const a7MessageIdMismatch: Rule = {
     if (from === null || email.messageId === null) return [];
 
     const idDomain = domainOf(email.messageId);
-    if (idDomain.length === 0 || idDomain === from.domain) return [];
+    if (idDomain.length === 0) return [];
+    // Même correction que `A4` : un identifiant émis par `mail.exemple.fr` pour un expéditeur en
+    // `exemple.fr` ne diverge pas — c'est le même domaine, et le dire serait faux.
+    if (registrableDomainOf(idDomain) === registrableDomainOf(from.domain)) return [];
 
     return [
       makeFinding({
