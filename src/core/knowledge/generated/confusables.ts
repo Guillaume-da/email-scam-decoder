@@ -3,6 +3,12 @@
 //           https://www.unicode.org/Public/security/latest/IdentifierStatus.txt
 // Unicode 17.0.0, récupéré le 2026-08-06.
 //
+// Données dérivées de l'Unicode Character Database (UTS #39), sous Unicode License v3.
+// Copyright (c) 1991-2026 Unicode, Inc. All rights reserved.
+// Distributed under the Terms of Use in https://www.unicode.org/copyright.html
+// La licence exige que cette notice accompagne toute copie des données. Texte complet
+// et notice intégrale dans NOTICE, à la racine.
+//
 // Élagué aux caractères dont le squelette tombe dans [a-z0-9.-] : le seul répertoire dans lequel
 // un nom de domaine ou une marque peut être imité. 1561 entrées simples,
 // 0 séquences issues de la table, 5 séquences ajoutées (§H.0).

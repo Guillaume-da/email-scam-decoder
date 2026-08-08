@@ -188,3 +188,25 @@ ouvrir le compte développeur.
 
 MIT — voir [`LICENSE`](LICENSE). L'argument principal de cette extension est qu'on peut vérifier ce
 qu'elle fait ; une licence permissive est la moindre des choses.
+
+### Données tierces
+
+Deux jeux de données sont récupérés au build, committés, et **conservent leur licence d'origine** —
+la MIT du projet ne s'y substitue pas. Les notices intégrales sont dans [`NOTICE`](NOTICE).
+
+| Donnée | Fichier généré | Licence |
+|---|---|---|
+| [Public Suffix List](https://publicsuffix.org/) | `src/core/knowledge/generated/public-suffix.ts` | **MPL-2.0** |
+| [Unicode UTS #39](https://www.unicode.org/reports/tr39/), tables de confusables | `src/core/knowledge/generated/confusables.ts` | **Unicode License v3** |
+
+La MPL est un copyleft *par fichier* : elle couvre le module dérivé, pas le reste du projet.
+
+### Dépendances embarquées
+
+Trois paquets seulement partent dans le bundle : `postal-mime` (MIT-0), `preact` (MIT) et `zod`
+(MIT). `react` et `react-dom` sont aliasés vers `preact/compat` au moment du bundle et ne sont pas
+embarqués ([ADR 006](docs/adr/006-runtime-de-l-interface.md)).
+
+`npm audit --omit=dev` ne remonte **aucune vulnérabilité**. Les alertes visibles sur le dépôt
+concernent l'outillage de build — `vitest`, `wxt` et leurs dépendances — qui ne part jamais chez un
+utilisateur.

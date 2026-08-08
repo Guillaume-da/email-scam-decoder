@@ -1,0 +1,74 @@
+Décodeur d'arnaques par e-mail / Email scam decoder
+Copyright (c) 2026 Guillaume Dall'Olmo
+Distribué sous licence MIT — voir LICENSE.
+
+Ce produit incorpore des données provenant de sources tierces. Ces données conservent leur
+licence d'origine ; la licence MIT du projet ne s'y substitue pas.
+
+--------------------------------------------------------------------------------
+Public Suffix List
+--------------------------------------------------------------------------------
+
+Fichier dérivé : src/core/knowledge/generated/public-suffix.ts
+Généré par     : scripts/build-public-suffix.ts
+Source         : https://publicsuffix.org/list/public_suffix_list.dat
+                 (section ICANN uniquement)
+
+Licence : Mozilla Public License 2.0
+Texte complet : https://mozilla.org/MPL/2.0/
+
+  This Source Code Form is subject to the terms of the Mozilla Public License,
+  v. 2.0. If a copy of the MPL was not distributed with this file, You can
+  obtain one at https://mozilla.org/MPL/2.0/
+
+La MPL 2.0 est un copyleft *par fichier*. Elle s'applique au fichier dérivé nommé ci-dessus et
+aux modifications qui y seraient apportées ; elle ne s'étend pas au reste du projet, qui reste
+sous licence MIT.
+
+--------------------------------------------------------------------------------
+Unicode Character Database — Security Mechanisms (UTS #39)
+--------------------------------------------------------------------------------
+
+Fichier dérivé : src/core/knowledge/generated/confusables.ts
+Généré par     : scripts/build-confusables.ts
+Sources        : https://www.unicode.org/Public/security/latest/confusables.txt
+                 https://www.unicode.org/Public/security/latest/IdentifierStatus.txt
+
+Licence : Unicode License v3
+Texte complet : https://www.unicode.org/license.txt
+
+  Copyright (c) 1991-2026 Unicode, Inc. All rights reserved.
+  Distributed under the Terms of Use in https://www.unicode.org/copyright.html
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of the Unicode data files and any associated documentation (the "Data Files")
+  or Unicode software and any associated documentation (the "Software") to deal
+  in the Data Files or Software without restriction, including without
+  limitation the rights to use, copy, modify, merge, publish, distribute, and/or
+  sell copies of the Data Files or Software, and to permit persons to whom the
+  Data Files or Software are furnished to do so, provided that either (a) this
+  copyright and permission notice appear with all copies of the Data Files or
+  Software, or (b) this copyright and permission notice appear in associated
+  Documentation.
+
+  THE DATA FILES AND SOFTWARE ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY
+  KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+  MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT OF THIRD
+  PARTY RIGHTS. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR HOLDERS INCLUDED IN
+  THIS NOTICE BE LIABLE FOR ANY CLAIM, OR ANY SPECIAL INDIRECT OR CONSEQUENTIAL
+  DAMAGES, OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR
+  PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS
+  ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THE
+  DATA FILES OR SOFTWARE.
+
+--------------------------------------------------------------------------------
+Dépendances embarquées dans l'extension
+--------------------------------------------------------------------------------
+
+Trois paquets seulement partent dans le bundle. Tous sous licence permissive,
+sans conflit avec MIT.
+
+  postal-mime  MIT-0   analyse MIME
+  preact       MIT     interface (react et react-dom sont aliasés vers preact/compat au build
+                       et ne sont pas embarqués — voir docs/adr/006-runtime-de-l-interface.md)
+  zod          MIT     validation

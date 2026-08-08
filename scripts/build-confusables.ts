@@ -123,6 +123,12 @@ async function main(): Promise<void> {
 //           ${STATUS_URL}
 // Unicode ${version}, récupéré le ${new Date().toISOString().slice(0, 10)}.
 //
+// Données dérivées de l'Unicode Character Database (UTS #39), sous Unicode License v3.
+// Copyright (c) 1991-2026 Unicode, Inc. All rights reserved.
+// Distributed under the Terms of Use in https://www.unicode.org/copyright.html
+// La licence exige que cette notice accompagne toute copie des données. Texte complet
+// et notice intégrale dans NOTICE, à la racine.
+//
 // Élagué aux caractères dont le squelette tombe dans [a-z0-9.-] : le seul répertoire dans lequel
 // un nom de domaine ou une marque peut être imité. ${single.length} entrées simples,
 // ${multi.length} séquences issues de la table, ${sequences.length} séquences ajoutées (§H.0).

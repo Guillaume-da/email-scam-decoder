@@ -49,6 +49,14 @@ async function main(): Promise<void> {
 // Source : ${SOURCE}
 // Section ICANN uniquement, récupérée le ${new Date().toISOString().slice(0, 10)}.
 // ${rules.length} suffixes, ${wildcards.length} joker(s), ${exceptions.length} exception(s).
+//
+// Données dérivées de la Public Suffix List, sous Mozilla Public License 2.0.
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+// If a copy of the MPL was not distributed with this file, You can obtain one at
+// https://mozilla.org/MPL/2.0/
+//
+// La MPL est un copyleft par fichier : elle couvre CE fichier, pas le reste du projet,
+// qui reste sous licence MIT. Voir NOTICE à la racine.
 
 export const PUBLIC_SUFFIXES: ReadonlySet<string> = new Set(${json(rules)});
 
