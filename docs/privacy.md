@@ -54,7 +54,7 @@ délibérément écarté : une liste d'expéditeurs est une liste de vos corresp
 
 | Donnée | Contenu exact | Limite |
 |---|---|---|
-| Cache des messages bruts | Le **contenu intégral** des derniers messages analysés : en-têtes, corps, et pièces jointes encodées | 50 messages, le plus ancien est effacé au-delà |
+| Cache des messages bruts | Le **contenu intégral** des derniers messages analysés : en-têtes, corps, et pièces jointes encodées | 50 messages, **7 jours**, 4 Mo au total, et 512 Ko par message — au-delà de quoi le message n'est pas mis en cache du tout |
 | Carnet de contacts appris | Pour chaque correspondant : adresse, nom affiché, domaine d'authentification, date de première apparition, nombre de messages reçus | 500 correspondants et 500 domaines, les moins vus sont oubliés en premier |
 | Expéditeurs exclus | Les expéditeurs que vous avez vous-même marqués comme légitimes | aucune |
 | Préférences | La langue choisie | aucune |
@@ -63,16 +63,19 @@ Deux précisions que la sobriété du tableau pourrait masquer :
 
 - **Le cache des bruts contient de vrais e-mails.** C'est la donnée la plus sensible que l'extension
   manipule. Il existe pour éviter de redemander à Gmail le même message à chaque fois que vous le
-  rouvrez. Il n'a **pas de date d'expiration** : une entrée reste jusqu'à ce que 50 messages plus
-  récents l'aient chassée, ou jusqu'à la désinstallation.
+  rouvrez. Une entrée disparaît au bout de **sept jours**, ou plus tôt si de nouveaux messages
+  l'ont chassée. Un message volumineux — une grosse pièce jointe — n'y est jamais déposé.
 - **Le carnet de contacts est construit tout seul**, en observant les messages que vous ouvrez. Il
   sert à repérer qu'un expéditeur habituel écrit soudain depuis un autre domaine. Il ne contient pas
   le contenu des messages.
 
 ## Effacer ces données
 
-- **Désinstaller l'extension** efface l'intégralité de ce qui précède. C'est le moyen complet.
-- Les **expéditeurs exclus** se retirent un par un depuis la page d'options.
+- **Le bouton « Effacer les données locales »**, dans la page d'options, efface l'intégralité de ce
+  qui précède : le cache, le carnet, les exclusions et la langue. Il demande confirmation, et il ne
+  laisse rien derrière lui.
+- **Désinstaller l'extension** produit le même résultat.
+- Les **expéditeurs exclus** se retirent aussi un par un, si vous ne voulez pas tout effacer.
 - Vider les données de site de Gmail dans les réglages de Chrome n'y change rien : ces données
   appartiennent à l'extension, pas au site.
 

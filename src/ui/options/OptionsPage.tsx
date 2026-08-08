@@ -7,10 +7,12 @@ import {
   setLocalePreference,
 } from '../../adapters/storage/preferences';
 import type { Preferences } from '../../adapters/storage/preferences';
+import { eraseLocalData } from '../../adapters/storage/erase';
 import type { Exclusion } from '../../core/exclusions';
 import { declaredLanguages, resolveLocale } from '../../core/knowledge/locale';
 import type { LocalePreference } from '../../core/knowledge/locale';
 import { stringsFor } from '../strings';
+import { EraseData } from './EraseData';
 import { ExclusionList } from './ExclusionList';
 import { Glossary } from './Glossary';
 import { LanguageChooser } from './LanguageChooser';
@@ -65,6 +67,17 @@ export function OptionsPage() {
         exclusions={preferences.exclusions}
         locale={locale}
         onRemove={removeExclusion}
+      />
+
+      <EraseData
+        locale={locale}
+        onErase={async () => {
+          await eraseLocalData();
+          // Optimiste, comme le choix de langue : l'abonnement au stockage notifiera aussi la
+          // suppression, mais l'écran ne doit pas attendre l'aller-retour pour cesser d'afficher
+          // les exclusions qu'on vient d'effacer.
+          setPreferences({ ...DEFAULT_PREFERENCES });
+        }}
       />
 
       <Glossary locale={locale} />

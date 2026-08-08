@@ -55,7 +55,7 @@ avoided: a list of senders is a list of the people you correspond with.
 
 | Data | Exact content | Limit |
 |---|---|---|
-| Raw message cache | The **complete content** of recently analysed messages: headers, body, and encoded attachments | 50 messages; the oldest is dropped beyond that |
+| Raw message cache | The **complete content** of recently analysed messages: headers, body, and encoded attachments | 50 messages, **7 days**, 4 MB in total, and 512 KB per message — beyond which the message is not cached at all |
 | Learned contact book | For each correspondent: address, display name, authentication domain, date first seen, number of messages received | 500 correspondents and 500 domains; the least seen are forgotten first |
 | Excluded senders | The senders you have yourself marked as legitimate | none |
 | Preferences | The chosen language | none |
@@ -63,16 +63,20 @@ avoided: a list of senders is a list of the people you correspond with.
 Two points the brevity of that table might hide:
 
 - **The raw cache holds real emails.** It is the most sensitive data the extension handles. It
-  exists so that reopening a message does not ask Gmail for it again. It has **no expiry date**: an
-  entry stays until 50 more recent messages have pushed it out, or until you uninstall.
+  exists so that reopening a message does not ask Gmail for it again. An entry disappears after
+  **seven days**, or sooner if newer messages have pushed it out. A large message — a big
+  attachment — is never placed there at all.
 - **The contact book builds itself** by observing the messages you open. It is what lets the
   extension notice that a familiar sender is suddenly writing from a different domain. It does not
   contain message content.
 
 ## Erasing this data
 
-- **Uninstalling the extension** erases everything above. That is the complete route.
-- **Excluded senders** can be removed one by one from the options page.
+- **The "Erase local data" button** on the options page erases everything above: the cache, the
+  contact book, the exclusions and the language. It asks for confirmation, and it leaves nothing
+  behind.
+- **Uninstalling the extension** achieves the same.
+- **Excluded senders** can also be removed one by one, if you would rather not erase everything.
 - Clearing Gmail's site data in Chrome's settings changes nothing here: this data belongs to the
   extension, not to the site.
 

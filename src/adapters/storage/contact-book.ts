@@ -33,6 +33,11 @@ type ContactBook = {
 
 const EMPTY: ContactBook = { contacts: [], domains: [] };
 
+/** Oublie tous les correspondants appris. Voir `eraseLocalData`. */
+export async function clearContactBook(): Promise<void> {
+  await browser.storage.local.remove(STORAGE_KEY);
+}
+
 export async function loadContactBook(): Promise<ContactBook> {
   try {
     const stored = await browser.storage.local.get(STORAGE_KEY);

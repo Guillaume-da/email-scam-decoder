@@ -34,6 +34,16 @@ export async function savePreferences(preferences: Preferences): Promise<void> {
   await browser.storage.local.set({ [STORAGE_KEY]: preferences });
 }
 
+/**
+ * Efface les préférences, exclusions comprises.
+ *
+ * La langue repart en `auto` avec le reste : un effacement qui garderait un réglage n'en serait
+ * pas un, et la page d'options annonce exactement ce qui disparaît. Voir `eraseLocalData`.
+ */
+export async function clearPreferences(): Promise<void> {
+  await browser.storage.local.remove(STORAGE_KEY);
+}
+
 export async function setLocalePreference(locale: LocalePreference): Promise<Preferences> {
   const preferences = { ...(await loadPreferences()), locale };
   await savePreferences(preferences);

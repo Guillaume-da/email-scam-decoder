@@ -131,6 +131,15 @@ export type Strings = {
     noMatch: string;
     ruleCount: (shown: number, total: number) => string;
     privacy: string;
+    /** Effacement des données locales — la contrepartie concrète de la ligne `privacy`. */
+    eraseSection: string;
+    eraseIntro: string;
+    erase: string;
+    eraseConfirm: string;
+    eraseCancel: string;
+    eraseBusy: string;
+    eraseDone: string;
+    eraseFailed: string;
   };
 };
 
@@ -254,6 +263,15 @@ const FR: Strings = {
       shown === total ? `${total} combines` : `${shown} combines sur ${total}`,
     privacy:
       'Analyse entièrement locale : aucun contenu de message ne quitte ce navigateur, et aucun serveur tiers n’est contacté. La seule requête émise va à Gmail lui-même — celle que votre navigateur fait déjà quand vous cliquez sur « Afficher l’original ».',
+    eraseSection: 'Effacer les données locales',
+    eraseIntro:
+      'Efface tout ce que l’extension conserve sur cet ordinateur : le cache des messages récemment analysés, le carnet des expéditeurs déjà vus, vos exclusions et la langue choisie. Rien n’est envoyé nulle part — il n’y a rien à effacer ailleurs.',
+    erase: 'Effacer les données locales',
+    eraseConfirm: 'Confirmer l’effacement',
+    eraseCancel: 'Annuler',
+    eraseBusy: 'Effacement…',
+    eraseDone: 'Données effacées. L’extension repart de zéro.',
+    eraseFailed: 'L’effacement a échoué. Réessayez, ou désinstallez l’extension pour tout retirer.',
   },
 };
 
@@ -376,6 +394,15 @@ const EN: Strings = {
     ruleCount: (shown, total) => (shown === total ? `${total} techniques` : `${shown} of ${total}`),
     privacy:
       'Fully local analysis: no message content leaves this browser, and no third-party server is contacted. The only request made goes to Gmail itself — the one your browser already makes when you click “Show original”.',
+    eraseSection: 'Erase local data',
+    eraseIntro:
+      'Erases everything the extension keeps on this computer: the cache of recently analysed messages, the book of senders already seen, your exclusions and the chosen language. Nothing is sent anywhere — there is nothing to erase elsewhere.',
+    erase: 'Erase local data',
+    eraseConfirm: 'Confirm erasure',
+    eraseCancel: 'Cancel',
+    eraseBusy: 'Erasing…',
+    eraseDone: 'Data erased. The extension starts over.',
+    eraseFailed: 'Erasure failed. Try again, or uninstall the extension to remove everything.',
   },
 };
 

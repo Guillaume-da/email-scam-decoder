@@ -110,12 +110,13 @@ sécurité annuelle. Le raisonnement complet est dans
 - Ce qui est stocké localement, via `storage.local` et jamais `storage.sync` : le carnet de
   contacts appris (adresse, nom affiché, domaine d'authentification, nombre de messages), les
   expéditeurs que vous avez marqués comme légitimes, la langue choisie, et un cache des messages
-  bruts récemment analysés — jusqu'à 50, contenu complet, en-têtes, corps et pièces jointes.
-  Le détail est dans [`docs/privacy.md`](docs/privacy.md).
+  bruts récemment analysés — contenu complet, en-têtes, corps et pièces jointes, borné à 50 entrées,
+  7 jours, 4 Mo au total et 512 Ko par message. Le détail est dans
+  [`docs/privacy.md`](docs/privacy.md).
 - `storage.sync` est écarté délibérément : il relaie les données par les serveurs du navigateur, et
   une liste d'expéditeurs est une liste de correspondants.
-- Tout se supprime en désinstallant l'extension. Les exclusions se retirent une par une depuis la
-  page d'options.
+- Tout se supprime depuis la page d'options, bouton « Effacer les données locales », ou en
+  désinstallant l'extension. Les exclusions se retirent aussi une par une.
 
 ### Permissions demandées, et pourquoi
 
