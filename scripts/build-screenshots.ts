@@ -36,6 +36,16 @@ const OUTPUT_DIR = join(ROOT, 'docs/screenshots');
 const BUILD_DIR = join(ROOT, '.output/chrome-mv3');
 const WORK_DIR = join(ROOT, '.output/screenshots');
 
+/**
+ * Captures destinées à la fiche du Chrome Web Store, distinctes de celles du dépôt.
+ *
+ * Le store impose 1280 × 800 exactement, sans transparence — donc un facteur d'échelle de 1, là où
+ * les images du README sont rendues à 2 pour rester nettes sur un écran dense. Voir
+ * `docs/store/screenshots.md` : les captures 1, 2, 3 et 5 y sont décrites dans Gmail et ne peuvent
+ * pas être produites ici, faute de session Gmail. La 4 ne demande aucun message.
+ */
+const STORE_DIR = join(ROOT, 'docs/store/screenshots');
+
 /** Chromium de Playwright, déjà présent sur la machine. Aucune dépendance ajoutée au projet. */
 const CHROME = join(
   process.env['HOME'] ?? '',
@@ -163,8 +173,9 @@ function page(options: {
 <body><div id="wrap">${body}</div></body></html>`;
 }
 
-function shoot(name: string, html: string, size: string): void {
+function shoot(name: string, html: string, size: string, target?: 'store'): void {
   const htmlPath = join(WORK_DIR, `${name}.html`);
+  const dir = target === 'store' ? STORE_DIR : OUTPUT_DIR;
   writeFileSync(htmlPath, html, 'utf8');
   execFileSync(
     CHROME,
@@ -173,14 +184,14 @@ function shoot(name: string, html: string, size: string): void {
       '--no-sandbox',
       '--disable-gpu',
       '--hide-scrollbars',
-      '--force-device-scale-factor=2',
+      `--force-device-scale-factor=${target === 'store' ? 1 : 2}`,
       `--window-size=${size}`,
-      `--screenshot=${join(OUTPUT_DIR, `${name}.png`)}`,
+      `--screenshot=${join(dir, `${name}.png`)}`,
       `file://${htmlPath}`,
     ],
     { stdio: 'pipe' },
   );
-  console.log(`écrit docs/screenshots/${name}.png`);
+  console.log(`écrit ${target === 'store' ? 'docs/store/screenshots' : 'docs/screenshots'}/${name}.png`);
 }
 
 async function main(): Promise<void> {
@@ -262,6 +273,22 @@ async function main(): Promise<void> {
       ),
     }),
     '604,104',
+  );
+
+  // Capture 4 de `docs/store/screenshots.md`, au format exigé par le store. Même composant, mêmes
+  // fiches, même feuille de style que la page d'options du paquet ; seul le cadre change.
+  shoot(
+    '04-glossaire',
+    page({
+      host: 'div',
+      bare: true,
+      css: optionsCss,
+      width: 1280,
+      background: '#ffffff',
+      markup: renderToStaticMarkup(createElement(Glossary, { locale: 'fr' })),
+    }),
+    '1280,800',
+    'store',
   );
 
   console.log(
