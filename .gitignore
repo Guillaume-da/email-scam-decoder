@@ -1,6 +1,22 @@
 node_modules/
 .output/
 .wxt/
+dev/
 stats.html
 *.log
 .DS_Store
+
+# Réglages locaux d'assistants. `settings.local.json` porte des chemins de la machine et des
+# noms de fichiers personnels ; il n'était protégé que par le gitignore global de l'utilisateur,
+# donc par rien du tout sur un autre clone.
+.claude/
+CLAUDE.md
+
+# Rien de tout cela n'existe encore ici, et c'est bien le sujet : le jour où l'un apparaît, il ne
+# doit pas devenir committable par un `git add` large.
+.env
+.env.*
+coverage/
+*.tsbuildinfo
+.vscode/
+.idea/
