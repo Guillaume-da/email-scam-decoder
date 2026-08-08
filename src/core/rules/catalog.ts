@@ -177,7 +177,7 @@ export const CATALOG: readonly CatalogEntry[] = [
   {
     id: 'C10',
     category: 'c-links',
-    status: 'planned',
+    status: 'implemented',
     label: { fr: 'TLD à risque', en: 'Risky TLD' },
   },
   {

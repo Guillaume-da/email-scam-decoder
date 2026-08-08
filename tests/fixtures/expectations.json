@@ -1828,6 +1828,36 @@
         "max": "aucun"
       },
       "notes": "Notification Google authentique, relevee en usage reel : Suspect, score 57. F1 signalait le preheader alors que la regle sait le reconnaitre depuis la phase 6 — sa condition rien de visible avant le bloc masque tombait parce que stripTags gardait le contenu des style, soit 5 144 caracteres de CSS comptes comme du texte visible. H3 comptait les 169 U+200C du bourrage de preheader comme une evasion de filtre, alors qu un caractere invisible entre deux espaces ne coupe aucun mot."
+    },
+    {
+      "file": "malicious/c-links/c10-risky-tld.eml",
+      "primaryRule": "C10",
+      "expectedRules": [
+        "C10",
+        "G1"
+      ],
+      "forbiddenRules": [
+        "C1",
+        "C3",
+        "C5"
+      ],
+      "expectedLevel": {
+        "min": "prudence",
+        "max": "prudence"
+      },
+      "notes": "Message dont le seul defaut structurel est l'extension du domaine : authentifie, coherent, sans lien tiers, sans marque usurpee. C'est le cas que C10 doit savoir signaler sans le condamner - il sort a prudence, jamais plus, parce qu'une extension bon marche n'est pas une fraude. Voir ADR 020."
+    },
+    {
+      "file": "legitimate/artisan-tld-bon-marche.eml",
+      "primaryRule": null,
+      "expectedRules": [],
+      "forbiddenRules": [
+        "C10"
+      ],
+      "expectedLevel": {
+        "max": "prudence"
+      },
+      "notes": "Contre-exemple de C10 (principe 5) : un artisan sur .xyz, extension bon marche et tres abusee, deliberement absente de la liste parce qu'elle porte aussi de vraies entreprises. Si .xyz y entrait un jour, cette fixture tomberait - c'est le but."
     }
   ]
 }

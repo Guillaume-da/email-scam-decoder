@@ -251,6 +251,20 @@ export const EN: Readonly<Record<string, Explanation>> = {
       'Do not open this link. If the message concerns a service you use, sign in by typing its ' +
       'usual address in your browser.',
   },
+  C10: {
+    title: 'The domain uses a bargain-price extension',
+    technique:
+      'The site address ends in an extension sold for a few cents, or handed out free. It makes a ' +
+      'domain name disposable: register hundreds, burn them at the first report, start again the ' +
+      'next day.',
+    goal:
+      'To hold a credible domain, authenticated and carrying a valid certificate, at a cost low ' +
+      'enough that throwing it away costs nothing.',
+    advice:
+      'This is not proof: honest people buy two-euro domains too. Read it alongside the other ' +
+      'signals, and check that the organisation really uses this domain — on an older invoice, or ' +
+      'by typing its usual address yourself.',
+  },
   C11: {
     title: 'An unencrypted link leads to a sign-in page',
     technique:

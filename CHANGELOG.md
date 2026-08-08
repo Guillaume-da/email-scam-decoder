@@ -11,6 +11,17 @@ aucun webmail n'est ajouté : c'est le point de montage qui cesse de connaître 
 
 ### Ajouté
 
+- **`C10` — extension de domaine à risque** (ADR 020). L'ADR 011 avait laissé un couple que rien ne
+  séparait : un message frauduleux authentifié sur son propre domaine jetable, lexicalement
+  indiscernable d'un vrai courrier d'assureur. Ce qui les distingue tient en trois caractères —
+  `.top` contre `.fr`. La liste est construite à l'envers du réflexe : non pas « quelles extensions
+  sont les plus abusées » mais « lesquelles n'apparaissent jamais dans du courrier légitime », ce
+  qui en écarte délibérément `.xyz`, `.online`, `.site`, `.shop` et six autres, verrouillées par une
+  fixture légitime. Poids faible, sévérité informative, jamais couperet. Mesure sur le corpus :
+  43 fixtures malveillantes touchées, **zéro légitime**, score légitime maximum inchangé.
+  L'écart de l'ADR 011 est réduit de dix points sans franchir le seuil, et le poids n'a **pas** été
+  gonflé pour le fermer — le corpus ne contient aucun message légitime sur une extension de la
+  liste, il ne peut donc pas mesurer ce que cela coûterait.
 - **Import manuel d'un fichier `.eml`** dans la page d'options (ADR 019). L'utilisateur enregistre
   un message depuis son webmail et le dépose ; il est analysé par les mêmes règles, affiché dans le
   même volet, puis oublié — rien n'est mis en cache, aucune requête n'est émise. C'est la seule voie
