@@ -1,0 +1,91 @@
+Delivered-To: guillaume.dubois@nova-industrie.fr
+X-Received: by 1028:g28:q13m:6:s2:032:s6:3623 with SMTP id
+        148a98y5123a0-6309z331345zd3818830e07.28.1785701324677;
+        Sun, 02 Aug 2026 13:08:44 -0700 (PDT)
+Return-Path: <0uEEgqnNJQB5PMAXQVZTz-QQyCFYnTBYJUW.YGW@scoutcamp.bounces.google.com>
+Received: from iatf-cmn-f69.google.com (iatf-cmn-f69.google.com. [586.79.036.34])
+        by mx.google.com with SMTPS id 956f58d0204a3-6694f141148sor;
+        Sun, 02 Aug 2026 13:08:44 -0700 (PDT)
+Received-SPF: pass (google.com: domain of 3nvvvepannz3gzizfpsen-sjtanrqjcimem.lxv@scoutcamp.bounces.google.com designates 586.79.036.34 as permitted sender) client-ip=586.79.036.34;
+Authentication-Results: mx.google.com;
+       dkim=pass header.i=@google.com header.s=20251104 header.b=vJkB+sst;
+       spf=pass (google.com: domain of 3nvvvepannz3gzizfpsen-sjtanrqjcimem.lxv@scoutcamp.bounces.google.com designates 586.79.036.34 as permitted sender) smtp.mailfrom=3nvvvepannz3gzizfpsen-sjtanrqjcimem.lxv@scoutcamp.bounces.google.com;
+       dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=google.com
+X-Fixture: synthetic-test-data-do-not-use
+MIME-Version: 1.0
+Date: Sun, 02 Aug 2026 13:08:44 -0700
+Reply-To: Google Developer Profile <googledev-noreply@google.com>
+Feedback-ID: J3572-8:M28429990:P448164331-rd-DP:gamma
+Message-ID: <8qz9752y75488m29985t65e00z06f3h52gr559k8-12403057-374984278@google.com>
+Subject: Welcome to your Google Developer Profile!
+From: Google Developer Profile <googledev-noreply@google.com>
+To: guillaume.dubois@nova-industrie.fr
+Content-Type: multipart/alternative; boundary="6630672301153x5j20344156qf23"
+
+--6630672301153x5j20344156qf23
+Content-Type: text/plain; charset="UTF-8"
+Content-Transfer-Encoding: 8bit
+
+Complete your profile‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌  
+‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌  
+‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌  
+‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ 
+
+Image
+
+Welcome to your Google Developer Profile
+
+Your profile is where your learning, your badges and your saved content live.
+Complete it to get recommendations that match what you are building.
+
+Complete your profile: https://c.gle/UVBjw6gYhbNtfgiiN9ViSx3xRjAqPEheUdtjncyqZKw7140setMSJ3mXhbJyfNrECmBBeLy0rTwbXgsa4jdA4xV515JgFeZNCVT7WuQQ
+
+You received this email because you signed in to Google Developer Profile.
+Google LLC, 1600 Amphitheatre Parkway, Mountain View, CA 94043
+
+--6630672301153x5j20344156qf23
+Content-Type: text/html; charset="UTF-8"
+Content-Transfer-Encoding: 8bit
+
+<html>
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <title>42 Updates from your developer profile</title>
+  <style type="text/css">
+    span, td, table, div { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale }
+    .st-email-body { width: 100% !important; -webkit-text-size-adjust: 100%; margin: 0 auto !important; padding: 0px; background-color: #ffffff }
+    #outlook a { padding: 0; text-decoration: none }
+    .st-wrapper { width: 600px }
+    .st-mobile-width-constraint { max-width: 100% }
+    @media screen and (max-width: 600px) {
+      .st-wrapper { width: 100% !important }
+      .st-email-body { background-color: #ffffff !important }
+    }
+  </style>
+  <style type="text/css"></style>
+</head>
+
+<body class="st-email-body st-center-gmail">
+  <div style=font-size:0px;display:none;visibility:hidden;opacity:0;color:transparent;max-height:0px;height:0;width:0;mso-hide:all>Complete your profile‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ 
+    ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ 
+    ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ 
+    ‌</div>
+  <table role=presentation width=100% cellpadding=0 cellspacing=0 border=0 bgcolor=#FFFFFF>
+    <tr><td width=100% valign=top align=center>
+      <a href=https://c.gle/LFLxj8aTvANjDD92tnaAdty_bzgjrDE7kXcF1AS-M2ejM5r0bN4SvKqeKHQThmWdcf0PbiJj7in1MvZ8bWS8vTGWjzgbzV21_FUFjiaB alt=Image target=_blank style=display:block><img border=0 width=220 src=http://services.google.com/fh/files/newsletters/developer_profile_lockup.png alt=Image style=border:0px;display:block;width:300px;max-width:100%></a>
+    </td></tr>
+    <tr><td width=100% valign=top align=left>
+      <h1>Welcome to your Google Developer Profile</h1>
+      <p>Your profile is where your learning, your badges and your saved content live.
+      Complete it to get recommendations that match what you are building.</p>
+      <p><a href=https://c.gle/UVBjw6gYhbNtfgiiN9ViSx3xRjAqPEheUdtjncyqZKw7140setMSJ3mXhbJyfNrECmBBeLy0rTwbXgsa4jdA4xV515JgFeZNCVT7WuQQ target=_blank>Complete your profile</a></p>
+    </td></tr>
+    <tr><td width=100% valign=top align=left>
+      <p style=font-size:11px;color:#5f6368>You received this email because you signed in to Google Developer Profile.<br>
+      Google LLC, 1600 Amphitheatre Parkway, Mountain View, CA 94043</p>
+    </td></tr>
+  </table>
+</body>
+</html>
+
+--6630672301153x5j20344156qf23--

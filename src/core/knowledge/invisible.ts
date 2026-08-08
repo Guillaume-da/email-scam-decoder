@@ -76,6 +76,30 @@ export function isGrammaticalZwnj(text: string, index: number): boolean {
   return ZWNJ_SCRIPTS.test(around);
 }
 
+/**
+ * Un caractère invisible ne coupe un mot que s'il en a un de chaque côté.
+ *
+ * C'est la prémisse même de `H3` : `p[U+200B]asse` n'est plus `passe` pour un filtre lexical. Or un
+ * caractère placé entre deux espaces ne sépare rien qui ne le fût déjà — il ne peut contourner
+ * aucun filtre, et le signaler revient à décrire une décoration comme une évasion.
+ *
+ * Le cas réel : le **bourrage de préheader**. Presque tout courrier de notification fait suivre sa
+ * phrase d'aperçu d'une longue alternance `U+200C`-espace, qui empêche la messagerie d'aspirer le
+ * début du corps dans la liste. Une notification Google en portait 169, tous entre des espaces, et
+ * `H3` les comptait comme une évasion de filtre.
+ *
+ * Cette exclusion est du même ordre que les trois précédentes — elle juge le contexte, pas le
+ * caractère. Ce qu'elle laisse passer : un bourrage qui ne coupe aucun mot, c'est-à-dire un
+ * bourrage qui ne contourne rien.
+ */
+const WORD_CHARACTER = /[\p{L}\p{N}]/u;
+
+export function splitsWord(text: string, index: number, length: number): boolean {
+  const before = [...text.slice(Math.max(0, index - 2), index)].at(-1) ?? '';
+  const after = [...text.slice(index + length, index + length + 2)].at(0) ?? '';
+  return WORD_CHARACTER.test(before) && WORD_CHARACTER.test(after);
+}
+
 /** Le trait d'union conditionnel est une césure typographique courante dans les gabarits HTML. */
 export function isSoftHyphen(character: string): boolean {
   return character === '­';
@@ -121,7 +145,8 @@ export function findInvisibleCharacters(text: string): InvisibleHit[] {
     if (ZERO_WIDTH.has(character) && !isSoftHyphen(character)) {
       const legitimate =
         (character === '‍' && isEmojiJoiner(text, index)) ||
-        (character === '‌' && isGrammaticalZwnj(text, index));
+        (character === '‌' && isGrammaticalZwnj(text, index)) ||
+        !splitsWord(text, index, character.length);
 
       if (!legitimate) {
         hits.push({

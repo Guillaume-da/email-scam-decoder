@@ -111,6 +111,21 @@ describe('caractères invisibles — les exclusions du §H.5', () => {
   it('ne signale pas le trait d’union conditionnel des gabarits', () => {
     expect(findInvisibleCharacters('cou­pure')).toEqual([]);
   });
+
+  it('ne signale pas un bourrage de préheader, qui ne coupe aucun mot', () => {
+    /**
+     * Presque tout courrier de notification fait suivre sa phrase d'aperçu d'une alternance
+     * `U+200C`-espace, pour empêcher la messagerie d'aspirer le début du corps dans la liste.
+     * Une notification Google en portait 169. Entre deux espaces, un caractère invisible ne
+     * sépare rien qui ne le fût déjà : il ne contourne aucun filtre lexical.
+     */
+    expect(findInvisibleCharacters('Complete your profile‌ ‌ ‌ ‌ ‌ ‌')).toEqual([]);
+  });
+
+  it('signale toujours l’insertion à l’intérieur d’un mot, elle', () => {
+    expect(findInvisibleCharacters('mot de p‌asse')).toHaveLength(1);
+    expect(findInvisibleCharacters('vir‍ement')).toHaveLength(1);
+  });
 });
 
 describe('contrôles bidirectionnels', () => {

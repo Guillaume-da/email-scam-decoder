@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { extractLinks, findHiddenRanges } from '../src/core/parsing/links';
+import { extractLinks, findHiddenRanges, stripTags } from '../src/core/parsing/links';
 import { parseEmail } from '../src/core/parsing/parse-email';
 
 const FIXTURES = join(__dirname, 'fixtures');
@@ -28,8 +28,8 @@ function readRaw(file: string): ArrayBuffer {
 const ALL = listEml(FIXTURES).sort();
 
 describe('parseEmail — le corpus entier', () => {
-  it('couvre 93 fixtures', () => {
-    expect(ALL).toHaveLength(93);
+  it('couvre 94 fixtures', () => {
+    expect(ALL).toHaveLength(94);
   });
 
   it.each(ALL)('%s est parsé et validé', async (file) => {
@@ -147,6 +147,27 @@ describe('chaîne Received', () => {
     const withIp = email.received.find((hop) => hop.ip !== null);
     expect(withIp?.ip).toMatch(/^\d{1,3}(\.\d{1,3}){3}$/);
     expect(email.received.some((hop) => hop.timestamp !== null)).toBe(true);
+  });
+});
+
+describe('texte affiché', () => {
+  it("ne compte pas le contenu d'un <style> comme du texte visible", () => {
+    /**
+     * `F1` vérifie qu'aucun texte visible ne précède le bloc masqué pour reconnaître un
+     * préheader. La feuille de style d'une notification Google — 5 144 caractères avant le
+     * premier mot lisible — faisait échouer cette vérification, et la notification sortait en
+     * `Suspect`.
+     */
+    const html = '<head><title>Titre</title><style>.a { color: #fff }</style></head><p>Bonjour</p>';
+    expect(stripTags(html)).toBe('Bonjour');
+  });
+
+  it('ignore les commentaires conditionnels des gabarits', () => {
+    expect(stripTags('<!--[if mso]><p>Outlook</p><![endif]--><p>Texte</p>')).toBe('Texte');
+  });
+
+  it("garde le texte d'une ancre sans y insérer d'espace", () => {
+    expect(stripTags('<b>pay</b><b>pal</b>.com')).toBe('paypal.com');
   });
 });
 

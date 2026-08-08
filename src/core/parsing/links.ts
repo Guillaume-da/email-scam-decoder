@@ -111,9 +111,23 @@ export function hostOf(href: string): string | null {
   }
 }
 
+/**
+ * Ce qui est présent dans le HTML sans jamais s'afficher.
+ *
+ * `<style>` et `<script>` portent du texte que le rendu n'affiche pas, et un gabarit de courrier
+ * commercial en met des kilo-octets avant le premier mot lisible. Les retirer avec la balise
+ * ouvrante seulement laissait le CSS dans le résultat : `F1` comptait la feuille de style d'une
+ * notification Google comme du « texte visible avant le bloc masqué », sa reconnaissance du
+ * préheader tombait, et la notification sortait en `Suspect`. Tout ce qui mesure du volume de
+ * texte — `F1`, `F4` — héritait du même biais.
+ */
+const NON_RENDERED = /<(script|style|title|head)\b[^>]*>[\s\S]*?<\/\1\s*>/gi;
+const HTML_COMMENT = /<!--[\s\S]*?-->/g;
+
 /** Retire les balises d'un fragment pour ne garder que le texte affiché. */
 export function stripTags(fragment: string): string {
-  return decodeEntities(fragment.replace(/<[^>]*>/g, '')).replace(/\s+/g, ' ').trim();
+  const rendered = fragment.replace(HTML_COMMENT, '').replace(NON_RENDERED, '');
+  return decodeEntities(rendered.replace(/<[^>]*>/g, '')).replace(/\s+/g, ' ').trim();
 }
 
 export function extractLinksFromHtml(html: string): ExtractedLink[] {

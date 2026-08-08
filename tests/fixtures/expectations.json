@@ -1785,6 +1785,49 @@
         "max": "aucun"
       },
       "notes": "Lettre d information authentique d un assureur, relevee en usage reel : Suspect, score 45 sur le seul C4. La mention legale obligatoire cite le registre des intermediaires en assurance, ancre www.orias.fr, et le lien passe par le compteur de clics de l expediteur, t.communication.malakoffhumanis.com, dont la destination est derriere un identifiant opaque. La regle affirmait que le lien menait ailleurs alors qu elle ignore ou il mene."
+    },
+    {
+      "file": "legitimate/notification-google-preheader.eml",
+      "primaryRule": null,
+      "expectedRules": [],
+      "forbiddenRules": [
+        "A1",
+        "A2",
+        "A3",
+        "A4",
+        "A5",
+        "A6",
+        "A7",
+        "B1",
+        "B2",
+        "B3",
+        "B5",
+        "C1",
+        "C3",
+        "C4",
+        "C5",
+        "C6",
+        "C7",
+        "C8",
+        "C9",
+        "C11",
+        "C13",
+        "C15",
+        "H1",
+        "H2",
+        "H3",
+        "H7",
+        "E2",
+        "E5",
+        "F1",
+        "F4",
+        "F5",
+        "F6"
+      ],
+      "expectedLevel": {
+        "max": "aucun"
+      },
+      "notes": "Notification Google authentique, relevee en usage reel : Suspect, score 57. F1 signalait le preheader alors que la regle sait le reconnaitre depuis la phase 6 — sa condition rien de visible avant le bloc masque tombait parce que stripTags gardait le contenu des style, soit 5 144 caracteres de CSS comptes comme du texte visible. H3 comptait les 169 U+200C du bourrage de preheader comme une evasion de filtre, alors qu un caractere invisible entre deux espaces ne coupe aucun mot."
     }
   ]
 }
