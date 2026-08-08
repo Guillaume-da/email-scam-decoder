@@ -19,6 +19,7 @@ import { c6UrlShortener } from './c-links/c6-url-shortener';
 import { c7OpenRedirect } from './c-links/c7-open-redirect';
 import { c8UserinfoUrl } from './c-links/c8-userinfo-url';
 import { c9IpLiteralUrl } from './c-links/c9-ip-literal-url';
+import { c10RiskyTld } from './c-links/c10-risky-tld';
 import { c11InsecureFormLink } from './c-links/c11-insecure-form-link';
 import { c12DangerousScheme } from './c-links/c12-dangerous-scheme';
 import { c13FreeHosting } from './c-links/c13-free-hosting';
@@ -92,6 +93,7 @@ export const RULES: readonly Rule[] = [
   c7OpenRedirect,
   c8UserinfoUrl,
   c9IpLiteralUrl,
+  c10RiskyTld,
   c11InsecureFormLink,
   c12DangerousScheme,
   c13FreeHosting,

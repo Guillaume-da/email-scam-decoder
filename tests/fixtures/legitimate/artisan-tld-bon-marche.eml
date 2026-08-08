@@ -1,0 +1,52 @@
+Delivered-To: guillaume.dubois@nova-industrie.fr
+Received: by 2002:a05:6402:3b18:b0:5a2:88de:1104 with SMTP id
+        km7csp3310288edb; Wed, 05 Aug 2026 02:44:19 -0700 (PDT)
+X-Received: by 2002:a17:906:3f18:b0:a62:1d77:4402 with SMTP id
+        c24-20020a1709063f1800b00a621d774402mr7714402ejj.9.1754473459;
+        Wed, 05 Aug 2026 02:44:19 -0700 (PDT)
+Return-Path: <bonjour@atelier-bois-nantes.xyz>
+Received: from mail.atelier-bois-nantes.xyz (mail.atelier-bois-nantes.xyz. [198.51.100.62])
+        by mx.google.com with ESMTPS id v9-20020a509f0400000b0053e2c118e2csi;
+        Wed, 05 Aug 2026 02:44:19 -0700 (PDT)
+Received-SPF: pass (google.com: see below) client-ip=198.51.100.62;
+Authentication-Results: mx.google.com;
+       dkim=pass header.i=@atelier-bois-nantes.xyz header.s=k1 header.b=Yt2Wq9Lm;
+       spf=pass pass (google.com: domain of bonjour@atelier-bois-nantes.xyz designates 198.51.100.62 as permitted sender) smtp.mailfrom=bonjour@atelier-bois-nantes.xyz;
+       dmarc=pass (p=quarantine sp=quarantine dis=NONE) header.from=atelier-bois-nantes.xyz
+X-Fixture: synthetic-test-data-do-not-use
+From: "Atelier bois Nantes" <bonjour@atelier-bois-nantes.xyz>
+To: Guillaume Dubois <guillaume.dubois@nova-industrie.fr>
+Date: Wed, 05 Aug 2026 02:44:19 -0700
+Subject: Votre etagere est prete a etre retiree
+Message-ID: <atelier.4180@atelier-bois-nantes.xyz>
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="----=_Part_ALT_6620"
+
+------=_Part_ALT_6620
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+Bonjour Guillaume,
+
+Votre etagere en frene est terminee. Vous pouvez venir la chercher a
+l'atelier du mardi au samedi, de 9h a 18h.
+
+Nos horaires et le plan d'acces : https://atelier-bois-nantes.xyz/venir
+
+A bientot,
+Camille
+
+------=_Part_ALT_6620
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+<html><body>
+<p>Bonjour Guillaume,</p>
+<p>Votre etagere en frene est terminee. Vous pouvez venir la chercher a
+l'atelier du mardi au samedi, de 9h a 18h.</p>
+<p>Nos horaires et le plan d'acces :
+<a href="https://atelier-bois-nantes.xyz/venir">https://atelier-bois-nantes.xyz/venir</a></p>
+<p>A bientot,<br>Camille</p>
+</body></html>
+
+------=_Part_ALT_6620--

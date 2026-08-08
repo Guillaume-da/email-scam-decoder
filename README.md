@@ -34,11 +34,11 @@ Le niveau le plus bas ne dit pas que le message est sûr — il dit ce qui a ét
 
 ![Pastille au niveau le plus bas : « Aucun signal détecté »](docs/screenshots/aucun-signal.png)
 
-**56 règles** réparties en huit catégories : usurpation de l'expéditeur, authentification technique,
+**57 règles** réparties en huit catégories : usurpation de l'expéditeur, authentification technique,
 domaines et liens, pièces jointes, ingénierie sociale, évasion des filtres, contexte relationnel,
 caractères trompeurs. La page d'options contient le glossaire complet, consultable hors contexte —
-il en annonce **59**, et les deux chiffres sont justes : 56 règles actives, plus `C10` et `C14`
-prévues et `E10` écartée, que le glossaire liste pour ne pas laisser croire à un oubli.
+il en annonce **59**, et les deux chiffres sont justes : 57 règles actives, plus `C14` prévue et
+`E10` écartée, que le glossaire liste pour ne pas laisser croire à un oubli.
 
 <img src="docs/screenshots/glossaire.png" alt="Glossaire de la page d'options : recherche, compte de combines, et les fiches A1 à A3 détaillées" width="860">
 
@@ -102,7 +102,7 @@ npm run compile      # tsc --noEmit
 npm run build:data   # régénère les données Unicode et la liste des suffixes publics
 ```
 
-Le corpus de test — 94 messages `.eml`, dont 29 légitimes — est documenté dans
+Le corpus de test — 96 messages `.eml`, dont 30 légitimes — est documenté dans
 [`tests/fixtures/README.md`](tests/fixtures/README.md). Les décisions structurantes sont dans
 [`docs/adr/`](docs/adr/).
 
@@ -165,8 +165,8 @@ Aucune permission d'accès aux onglets, à l'historique, ni au réseau tiers.
 - Un message très volumineux n'est analysé qu'en partie : 64 ko de texte et 300 liens au maximum,
   pour tenir le budget de 150 ms. La troncature est **toujours affichée** dans les détails
   techniques — une analyse partielle ne se présente jamais comme complète.
-- Deux règles du catalogue restent à l'état de projet : `C10` (TLD à risque) et `C14` (QR code dans
-  une image). La seconde exigerait une requête réseau, que le principe de localité interdit.
+- Une règle du catalogue reste à l'état de projet : `C14` (QR code dans une image). Elle exigerait
+  une requête réseau, que le principe de localité interdit.
 - `E10` (qualité de langue) est écartée : le critère produit des biais et beaucoup de faux positifs.
 
 **Un seul webmail.** L'analyse automatique ne fonctionne que sur Gmail. Outlook Web a été mesuré et
@@ -177,7 +177,7 @@ l'original » de Gmail. Le raisonnement complet et les mesures sont dans
 [`docs/adr/018-acces-message-outlook.md`](docs/adr/018-acces-message-outlook.md) ; l'import manuel
 d'un `.eml` est ce qui reste, et il suffit pour examiner un message précis.
 
-**Ce que le calibrage ne garantit pas.** Les poids tiennent sur 94 messages, dont 29 légitimes, en
+**Ce que le calibrage ne garantit pas.** Les poids tiennent sur 96 messages, dont 30 légitimes, en
 grande majorité synthétiques. La campagne anti-faux-positifs de la phase 6 a déjà fait tomber cinq
 règles sur du courrier légitime réaliste — un avis d'imposition authentique sortait en `Danger`.
 La campagne sur du **vrai** courrier est en cours, et chaque message relevé en corrige d'autres :
@@ -192,8 +192,11 @@ ADR [012](docs/adr/012-courrier-reel-premier-releve.md),
 
 Un exemple de limite assumée : un message frauduleux authentifié sur son propre domaine jetable, qui
 ne fait qu'annoncer un remboursement, est lexicalement indiscernable d'un vrai courrier d'assureur.
-L'extension le classe `Prudence`, pas `Suspect`. Ce qui les sépare — l'âge et le TLD du domaine —
-relève de `C10`, qui n'est pas implémentée.
+L'extension le classe `Prudence`, pas `Suspect`. Ce qui les sépare est l'âge et le TLD du domaine.
+`C10` lit désormais le TLD et creuse l'écart de dix points, sans franchir le seuil ; l'âge d'un
+domaine demanderait une requête WHOIS, que le principe de localité interdit. L'ADR
+[020](docs/adr/020-c10-tld-a-risque.md) dit pourquoi le poids n'a pas été gonflé pour fermer
+l'écart.
 
 ---
 

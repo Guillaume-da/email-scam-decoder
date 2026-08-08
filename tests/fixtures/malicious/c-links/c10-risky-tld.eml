@@ -1,0 +1,51 @@
+Delivered-To: guillaume.dubois@nova-industrie.fr
+Received: by 2002:a05:6402:2f11:b0:5a2:41cb:7d02 with SMTP id
+        rt19csp2290144edb; Wed, 05 Aug 2026 09:12:44 -0700 (PDT)
+X-Received: by 2002:a17:907:88b:b0:a61:3f0e:22c1 with SMTP id
+        j11-20020a170907088b00b00a613f0e22c1mr9120774ejd.4.1754496764;
+        Wed, 05 Aug 2026 09:12:44 -0700 (PDT)
+Return-Path: <contact@lecture-club-4471.top>
+Received: from mail.lecture-club-4471.top (mail.lecture-club-4471.top. [203.0.113.44])
+        by mx.google.com with ESMTPS id q4-20020a509f0400000b0053e2c118e2csi;
+        Wed, 05 Aug 2026 09:12:44 -0700 (PDT)
+Received-SPF: pass (google.com: see below) client-ip=203.0.113.44;
+Authentication-Results: mx.google.com;
+       dkim=pass header.i=@lecture-club-4471.top header.s=selector1 header.b=Rm3Zt8Qw;
+       spf=pass pass (google.com: domain of contact@lecture-club-4471.top designates 203.0.113.44 as permitted sender) smtp.mailfrom=contact@lecture-club-4471.top;
+       dmarc=pass (p=NONE sp=NONE dis=NONE) header.from=lecture-club-4471.top
+X-Fixture: synthetic-test-data-do-not-use
+From: "Le Cercle de lecture" <contact@lecture-club-4471.top>
+To: Guillaume Dubois <guillaume.dubois@nova-industrie.fr>
+Date: Wed, 05 Aug 2026 09:12:44 -0700
+Subject: Le programme du trimestre est en ligne
+Message-ID: <c10.7712@lecture-club-4471.top>
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="----=_Part_ALT_9021"
+
+------=_Part_ALT_9021
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+Bonjour,
+
+Le programme des rencontres du trimestre est consultable sur notre site.
+Nous vous attendons nombreux le premier jeudi de chaque mois.
+
+https://lecture-club-4471.top/programme
+
+Bien a vous,
+Le Cercle de lecture
+
+------=_Part_ALT_9021
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+<html><body>
+<p>Bonjour,</p>
+<p>Le programme des rencontres du trimestre est consultable sur notre site.
+Nous vous attendons nombreux le premier jeudi de chaque mois.</p>
+<p><a href="https://lecture-club-4471.top/programme">Voir le programme</a></p>
+<p>Bien a vous,<br>Le Cercle de lecture</p>
+</body></html>
+
+------=_Part_ALT_9021--

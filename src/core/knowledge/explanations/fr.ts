@@ -267,6 +267,20 @@ export const FR: Readonly<Record<string, Explanation>> = {
       'N’ouvrez pas ce lien. Si le message concerne un service que vous utilisez, connectez-vous ' +
       'en tapant son adresse habituelle dans le navigateur.',
   },
+  C10: {
+    title: 'Le domaine est déposé sous une extension à bas coût',
+    technique:
+      'L’adresse du site se termine par une extension vendue quelques centimes, ou distribuée ' +
+      'gratuitement. Elle rend un nom de domaine consommable : on en enregistre des centaines, on ' +
+      'les brûle au premier signalement, on recommence le lendemain.',
+    goal:
+      'Disposer d’un domaine crédible, authentifié et pourvu d’un certificat valide, pour un coût ' +
+      'assez faible pour qu’il soit jetable.',
+    advice:
+      'Ce n’est pas une preuve : des gens honnêtes paient leur nom deux euros. Regardez-le à côté ' +
+      'des autres signaux, et vérifiez que l’organisation utilise bien ce domaine — sur une facture ' +
+      'ancienne, ou en tapant son adresse habituelle vous-même.',
+  },
   C11: {
     title: 'Un lien non chiffré mène vers une page de connexion',
     technique:
