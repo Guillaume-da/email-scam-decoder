@@ -1,0 +1,22 @@
+version: 2
+
+# À lire avec le README : `npm audit --omit=dev` est propre, et trois paquets seulement partent dans
+# l'extension (postal-mime, preact, zod). Les alertes que GitHub affiche concernent l'outillage de
+# build — vitest, wxt et leurs dépendances — qui ne quitte jamais la machine du développeur.
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      # Les mises à jour d'outillage arrivent par paquets ; les grouper évite cinq PR par semaine
+      # sur des dépendances qui ne sont pas livrées.
+      build-tooling:
+        dependency-type: development
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

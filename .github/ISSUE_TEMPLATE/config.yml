@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Vulnérabilité de sécurité
+    url: https://github.com/Guillaume-da/email-scam-decoder/security/advisories/new
+    about: >
+      Ne l'ouvrez pas en public. Passez par le signalement privé. Attention : un message frauduleux
+      que l'extension ne détecte pas est un défaut de détection, pas une vulnérabilité — ouvrez une
+      issue normale avec une fixture.

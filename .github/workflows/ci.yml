@@ -1,0 +1,44 @@
+name: CI
+
+# L'argument du projet est qu'on peut vérifier ce qu'il fait. « 1 125 tests passent » écrit dans un
+# README est une affirmation ; le même chiffre sur un clone propre est une preuve. C'est tout ce que
+# ce workflow apporte, et c'est suffisant.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # `npm ci` et non `npm install` : le lock fait foi, et une CI qui résout autre chose que le
+      # développeur ne vérifie pas le même code.
+      - run: npm ci
+
+      # TypeScript strict fait partie du contrat — `noUncheckedIndexedAccess` et
+      # `exactOptionalPropertyTypes` compris. Une régression de typage doit casser ici.
+      - run: npm run compile
+
+      - run: npm test
+
+      # La construction est vérifiée aussi : le manifeste est assemblé par WXT à ce moment-là, et
+      # c'est lui qui part au Chrome Web Store.
+      - run: npm run build
+
+      # Les dépendances embarquées sont les seules qui atteignent un utilisateur. L'outillage de
+      # build porte des vulnérabilités connues qui ne quittent jamais cette machine ; les mélanger
+      # ferait passer un signal utile pour du bruit.
+      - name: Vulnérabilités des dépendances embarquées
+        run: npm audit --omit=dev

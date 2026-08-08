@@ -1,0 +1,67 @@
+name: Faux positif
+description: Un message légitime a été signalé — le signalement le plus utile au projet
+labels: ["faux-positif"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Un faux positif coûte plus cher qu'un faux négatif : c'est un principe du projet, pas une
+        formule. Cinq règles sont tombées pendant la phase de durcissement à cause de signalements
+        comme celui-ci.
+
+        **N'attachez pas le message tel quel.** Anonymisez-le d'abord — la méthode est dans
+        [`tests/fixtures/README.md`](../blob/main/tests/fixtures/README.md), section
+        « Anonymisation des fixtures tirées de courrier réel ». Il ne suffit pas de remplacer
+        l'adresse du destinataire : les liens signés, les identifiants de suivi et les identifiants
+        de remise du fournisseur vous désignent tout autant.
+
+        Si l'anonymisation vous semble trop lourde, remplissez quand même le reste : la liste des
+        signaux et le niveau suffisent souvent à identifier la règle en cause.
+
+  - type: input
+    id: niveau
+    attributes:
+      label: Niveau affiché
+      placeholder: Prudence · Suspect · Danger
+    validations:
+      required: true
+
+  - type: textarea
+    id: signaux
+    attributes:
+      label: Signaux listés dans le volet
+      description: Leurs identifiants si vous les voyez (A1, C4, E9…), sinon leurs intitulés.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expediteur
+    attributes:
+      label: Qui envoie, et pourquoi le message est légitime
+      description: >
+        Le type d'expéditeur suffit — banque, administration, plateforme de facturation,
+        infolettre. Inutile de nommer votre correspondant.
+    validations:
+      required: true
+
+  - type: textarea
+    id: fixture
+    attributes:
+      label: Message anonymisé (facultatif)
+      description: >
+        Collé ici ou joint en `.eml`. C'est ce qui transforme un signalement en cas de test.
+      render: text
+
+  - type: input
+    id: version
+    attributes:
+      label: Version de l'extension
+      placeholder: visible sur chrome://extensions
+
+  - type: checkboxes
+    id: verification
+    attributes:
+      label: Avant d'envoyer
+      options:
+        - label: J'ai retiré ou remplacé les adresses, les liens signés et les identifiants de suivi.
+          required: true
