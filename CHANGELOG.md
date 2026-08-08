@@ -9,6 +9,34 @@ changer un comportement.
 Préparation de l'adaptateur par webmail annoncé au §5 de `docs/PROJET.md`. Aucune règle ne change,
 aucun webmail n'est ajouté : c'est le point de montage qui cesse de connaître Gmail.
 
+### Sécurité
+
+- **Déni de service par le message, dans l'extraction des liens.** Trois balayages de
+  `core/parsing/links.ts` coûtaient le carré de la taille du corps, tous sur la même faute : une
+  fermeture cherchée depuis chaque ouverture, et relancée depuis la suivante quand elle manque.
+  Mesuré sur 1 Mo de corps — 53 s pour des `<div style="display:none">` imbriqués, 7 s pour des
+  ancres jamais fermées, 265 s pour des commentaires jamais fermés. Un expéditeur choisit le corps
+  de son message, et le parsing s'exécute **avant** `withinLimits` : `MAX_ANALYZED_CHARS` borne ce
+  que les règles voient, jamais ce que le parseur lit. Le moteur tourne dans le service worker, qui
+  est mono-thread, et le brut est mis en cache : chaque réouverture du message rejouait le blocage.
+  Les trois balayages sont désormais linéaires — un seul passage, un curseur qui n'avance jamais en
+  arrière — pour 135 ms, 67 ms et 10 ms sur les mêmes entrées. Aucun verdict ne change.
+  `tests/parsing-hostile.test.ts` tient la forme de la courbe, que `performance.test.ts` ne pouvait
+  pas voir : il mesure `analyzeEmail` et appelle `parseEmail` hors de la boucle chronométrée.
+- **Le brut reçu du webmail n'avait aucun plafond de taille.** Le dépôt de fichier refusait au-delà
+  de dix mégaoctets ; le même message reçu dans la boîte passait. La chaîne binaire puis sa
+  sérialisation JSON font payer trois fois la taille du message en mémoire. Plafond désormais commun
+  aux sources, appliqué sur le `Content-Length` annoncé quand il existe — ce qu'on refuse n'entre
+  alors jamais en mémoire — et après lecture sinon. Le refus est nommé dans la bannière, jamais
+  confondu avec « aucun signal détecté ».
+- **La frontière du service worker était franchie sur parole.** `runtime.onMessage` retypait ce qui
+  arrivait sans rien vérifier. L'expéditeur est maintenant contrôlé, et la forme validée par Zod
+  comme l'est `ParsedEmail` un cran plus bas — le champ `origin` décide seul d'une écriture
+  persistante dans le carnet de contacts.
+- **L'index du cache des bruts est construit sans prototype.** Ses clés viennent de `storage.local`
+  et servaient d'index dans un objet ordinaire. Non atteignable par un message forgé ; supprimé
+  quand même.
+
 ### Corrigé
 
 - **Le carnet de contacts travaillait pour l'attaquant** (ADR 022). Le message d'usurpation est
