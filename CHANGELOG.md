@@ -11,6 +11,13 @@ aucun webmail n'est ajouté : c'est le point de montage qui cesse de connaître 
 
 ### Corrigé
 
+- **Le carnet de contacts travaillait pour l'attaquant** (ADR 022). Le message d'usurpation est
+  authentifié sur son propre compte ; tant que le vrai contact n'est pas connu, `A5` n'a rien à quoi
+  le comparer, il sort à `aucun` — et **entre au carnet**. Le message suivant du vrai correspondant
+  était alors accusé, l'interface désignant l'adresse de l'attaquant comme « adresse habituelle de
+  ce contact ». Trouvé par la campagne en lot sur le corpus entier. Un contact ne peut désormais
+  accuser qu'à partir de deux messages reçus : une apparition se fabrique, plusieurs se soutiennent
+  mal. Prix assumé — usurper quelqu'un dont on n'a reçu qu'un seul message ne se voit plus.
 - **`A5` sortait `Danger` sur les codes de double authentification des banques** (ADR 021). La règle
   se déclenchait dès que le nom affiché connu arrivait d'une autre adresse, **sans exempter le même
   domaine** — or une organisation écrit couramment depuis `noreply@`, `alerte@` puis `securite@`
