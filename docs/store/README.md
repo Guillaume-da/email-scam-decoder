@@ -26,9 +26,14 @@ par GitHub Pages (`docs/_config.yml` exclut `store/`) : c'est un document de tra
 
 ### Ce qui demande une action hors dépôt
 
-- [ ] **Créer le dépôt GitHub public**, pousser, activer Pages sur `main` / dossier `/docs`
-- [ ] **Remplacer l'URL du dépôt** dans [`../index.md`](../index.md) — elle est en marque-place
-- [ ] **Vérifier la politique en navigation privée** : `https://<compte>.github.io/<dépôt>/privacy`
+- [x] **Dépôt créé et poussé** — `Guillaume-da/email-scam-decoder`, **privé pour l'instant**
+- [ ] **Basculer le dépôt en public.** C'est le verrou : GitHub Pages ne sert pas un site depuis un
+      dépôt privé sans compte payant, donc pas d'URL de politique, donc pas de soumission possible.
+      `gh repo edit Guillaume-da/email-scam-decoder --visibility public --accept-visibility-change-consequences`
+- [ ] **Activer Pages** sur `main` / dossier `/docs` — Settings › Pages, ou
+      `gh api -X POST repos/Guillaume-da/email-scam-decoder/pages -f 'source[branch]=main' -f 'source[path]=/docs'`
+- [ ] **Vérifier la politique en navigation privée** :
+      `https://guillaume-da.github.io/email-scam-decoder/privacy`
 - [ ] **Prendre les captures d'écran** — voir [`screenshots.md`](screenshots.md)
 - [ ] **Compte développeur** Chrome Web Store, frais d'inscription unique
 - [ ] **Adresse de contact vérifiée** dans le tableau de bord — obligatoire depuis 2024

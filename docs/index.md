@@ -10,7 +10,7 @@ Elle ne trie pas votre courrier et ne rend pas de verdict : elle montre quelle c
 avec les valeurs réelles du message. L'analyse est locale, aucun serveur tiers n'est contacté.
 
 - [Politique de confidentialité](privacy.md) · [Privacy policy (English)](privacy.en.md)
-- [Code source et README](https://github.com/)  <!-- remplacer par l'URL du dépôt une fois créé -->
+- [Code source et README](https://github.com/Guillaume-da/email-scam-decoder)
 
 ---
 

@@ -65,14 +65,16 @@ aucun de ces usages n'est matériellement possible.
 
 ## URL de la politique de confidentialité
 
-À renseigner une fois GitHub Pages actif :
-
 ```
-https://<compte>.github.io/<dépôt>/privacy
+https://guillaume-da.github.io/email-scam-decoder/privacy
 ```
 
-Vérifier avant de soumettre qu'elle s'ouvre **en navigation privée**, sans authentification. Une
-politique derrière une connexion vaut une politique absente.
+**Cette URL n'existera qu'une fois le dépôt passé en public.** GitHub Pages ne sert pas un site
+depuis un dépôt privé sans compte payant, et le dépôt est privé pour l'instant. C'est le dernier
+verrou avant la soumission.
+
+Vérifier ensuite qu'elle s'ouvre **en navigation privée**, sans authentification. Une politique
+derrière une connexion vaut une politique absente.
 
 ## Fonction unique
 
