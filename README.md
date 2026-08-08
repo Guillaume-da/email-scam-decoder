@@ -14,10 +14,14 @@ l'extension n'émet aucune requête réseau au moment de l'analyse.
 
 ## Ce qu'elle fait
 
-Une bannière s'insère en haut du message ouvert : un niveau, un décompte, un bouton pour déplier.
-Le panneau détaille chaque signal en quatre blocs — ce qui a été détecté (les valeurs réelles), la
-combine, ce que cherche l'attaquant, et une action concrète. Un onglet technique donne les
-résultats SPF/DKIM/DMARC, les contributions au score et le détail des liens.
+Une pastille s'ajoute dans l'en-tête du message ouvert : un niveau, un décompte, un lien vers
+l'analyse. Le détail vit dans un **volet latéral**, au bord de la fenêtre — le message reste
+lisible pendant qu'on lit le diagnostic. Le volet liste les signaux et détaille celui qu'on
+sélectionne, en quatre blocs : ce qui a été détecté (les valeurs réelles), la combine, ce que
+cherche l'attaquant, et une action concrète. Un onglet technique donne les résultats
+SPF/DKIM/DMARC, les contributions au score et le détail des liens. Le volet s'ouvre de lui-même à
+partir du niveau `Suspect` ; en dessous, la pastille suffit. Voir
+[`docs/adr/016-volet-lateral.md`](docs/adr/016-volet-lateral.md).
 
 **56 règles** réparties en huit catégories : usurpation de l'expéditeur, authentification technique,
 domaines et liens, pièces jointes, ingénierie sociale, évasion des filtres, contexte relationnel,
@@ -54,7 +58,7 @@ Puis `chrome://extensions` → « Charger l'extension non empaquetée » → `.o
 **Si rien ne s'affiche sur un message :** vérifier l'accès au site. Sur la carte de l'extension,
 « Détails » → « Accès au site » doit être sur **Automatiquement sur mail.google.com**. Chrome place
 parfois ce réglage sur « Lorsque vous cliquez sur l'extension », auquel cas le script n'est injecté
-qu'après un clic sur l'icône dans la barre d'outils — et la bannière semble simplement absente.
+qu'après un clic sur l'icône dans la barre d'outils — et la pastille semble simplement absente.
 
 L'extension ne s'active que sur `https://mail.google.com/*`, interface bureau. Les versions mobile
 (`/mail/mu/`) et HTML simplifié (`/mail/h/`) ne sont pas prises en charge : leurs sélecteurs
@@ -110,7 +114,7 @@ sécurité annuelle. Le raisonnement complet est dans
 
 | Permission | Raison |
 |---|---|
-| `host_permissions: https://mail.google.com/*` | injecter la bannière et récupérer le message brut en same-origin |
+| `host_permissions: https://mail.google.com/*` | injecter l'interface et récupérer le message brut en same-origin |
 | `storage` | carnet appris, exclusions, langue, cache des bruts — tout en local |
 
 Aucune permission d'accès aux onglets, à l'historique, ni au réseau tiers.
