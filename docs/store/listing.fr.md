@@ -64,7 +64,7 @@ La même page accepte un message enregistré au format .eml, pour l'examiner ave
 Utile pour un courrier reçu ailleurs que dans Gmail. Le fichier est lu sur votre machine et n'est
 pas conservé ; ce n'est pas une surveillance de la boîte d'où il vient.
 
-56 RÈGLES, HUIT FAMILLES
+57 RÈGLES, HUIT FAMILLES
 
 Usurpation de l'expéditeur — le nom affiché dit « Banque », l'adresse dit autre chose.
 Authentification technique — SPF, DKIM, DMARC et leur alignement, expliqués quand ils échouent.

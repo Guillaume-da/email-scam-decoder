@@ -59,7 +59,7 @@ That same page accepts a saved .eml message, examined with the same rules. Usefu
 outside Gmail. The file is read on your machine and is not kept; this is not monitoring of the
 mailbox it came from.
 
-56 RULES, EIGHT FAMILIES
+57 RULES, EIGHT FAMILIES
 
 Sender impersonation — the display name says "Bank", the address says otherwise.
 Technical authentication — SPF, DKIM, DMARC and their alignment, explained when they fail.
