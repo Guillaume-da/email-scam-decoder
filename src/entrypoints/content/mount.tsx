@@ -10,7 +10,7 @@ import {
   looksLikeMessageView,
   probe,
 } from '../../adapters/gmail/dom-probe';
-import { warmUp } from '../../adapters/gmail/raw-cache';
+import { warmUp, watchForErase } from '../../adapters/gmail/raw-cache';
 import { detectGmailTheme } from '../../adapters/gmail/theme';
 import { createViewOmSource } from '../../adapters/gmail/view-om-source';
 import {
@@ -207,6 +207,9 @@ export async function startUi(ctx: ContentScriptContext): Promise<void> {
   );
 
   warmUp();
+  // L'effacement est demandé depuis la page d'options, un autre contexte : sans cette écoute,
+  // cet onglet continuerait de servir les bruts qu'il garde en mémoire.
+  watchForErase();
 
   const preferences = await loadPreferences();
   setLocale(resolveLocale(preferences.locale, declaredLanguages()));

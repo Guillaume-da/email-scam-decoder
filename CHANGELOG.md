@@ -47,7 +47,7 @@ tout ce qui suit relève de l'emballage et de deux corrections d'honnêteté.
 - **La trace par message ouvert ne sort plus en production.** Elle ne portait aucun contenu de
   message, mais écrivait une ligne par message — donc la liste de ce qui a été lu et du verdict
   rendu. Le témoin du monde page se tait aussi : c'était le seul journal écrit dans la console de
-  Gmail elle-même, lisible par n'importe quel script de la page. Les trois lignes de diagnostic
+  Gmail elle-même, lisible par n'importe quel script de la page. Les quatre lignes de diagnostic
   restent, ce sont celles que la page d'aide demande de joindre à un signalement.
 - **Le corpus a été anonymisé une seconde fois avant le dépôt public.** Les fixtures tirées de
   courrier réel avaient un destinataire remplacé, mais leurs corps gardaient des liens signés

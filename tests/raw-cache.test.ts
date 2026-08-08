@@ -12,7 +12,21 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
  * L'ADR 001 avait laissé ce risque ouvert faute d'un second compte. Il se teste sans compte du tout.
  */
 
-const { store } = vi.hoisted(() => ({ store: new Map<string, unknown>() }));
+type ChangeHandler = (changes: Record<string, { newValue?: unknown }>, area: string) => void;
+
+const { store, listeners } = vi.hoisted(() => ({
+  store: new Map<string, unknown>(),
+  listeners: new Set<(changes: Record<string, { newValue?: unknown }>, area: string) => void>(),
+}));
+
+/**
+ * Le faux stockage émet `onChanged`, comme le vrai. C'est indispensable ici : la propagation de
+ * l'effacement d'un contexte à l'autre passe par cet événement, et un mock muet la rendrait
+ * intestable — c'est exactement le trou qui a laissé passer le défaut.
+ */
+function emit(changes: Record<string, { newValue?: unknown }>): void {
+  for (const listener of listeners) listener(changes, 'local');
+}
 
 vi.mock('wxt/browser', () => ({
   browser: {
@@ -28,12 +42,29 @@ vi.mock('wxt/browser', () => ({
         },
         set: (entries: Record<string, unknown>) => {
           for (const [key, value] of Object.entries(entries)) store.set(key, value);
+          for (const listener of listeners) {
+            listener(
+              Object.fromEntries(Object.entries(entries).map(([k, v]) => [k, { newValue: v }])),
+              'local',
+            );
+          }
           return Promise.resolve();
         },
-        remove: (keys: string[]) => {
-          for (const key of keys) store.delete(key);
+        remove: (keys: string | string[]) => {
+          const wanted = typeof keys === 'string' ? [keys] : keys;
+          for (const key of wanted) store.delete(key);
+          for (const listener of listeners) {
+            listener(
+              Object.fromEntries(wanted.map((k) => [k, { newValue: undefined }])),
+              'local',
+            );
+          }
           return Promise.resolve();
         },
+      },
+      onChanged: {
+        addListener: (handler: ChangeHandler) => listeners.add(handler),
+        removeListener: (handler: ChangeHandler) => listeners.delete(handler),
       },
     },
   },
@@ -50,6 +81,7 @@ async function freshCache(): Promise<typeof import('../src/adapters/gmail/raw-ca
 
 beforeEach(() => {
   store.clear();
+  listeners.clear();
 });
 
 describe('clé de cache multi-compte', () => {
@@ -169,6 +201,36 @@ describe('effacement demandé par l’utilisateur', () => {
     expect([...store.keys()].filter((key) => key.startsWith('raw'))).toEqual([]);
     // Même l'onglet qui a demandé l'effacement ne doit plus servir ces bruts.
     expect(await cache.readCached(cache.cacheKey('0', 'msg-f:1'))).toBeNull();
+  });
+
+  it('vide aussi le cache mémoire d’un onglet Gmail resté ouvert', async () => {
+    // Le bouton vit dans la page d'options ; le content script est un autre contexte JS, avec sa
+    // propre instance du module et sa propre Map. `memory.clear()` ne vide que celle de
+    // l'appelant — c'est le defaut que ce test verrouille.
+    const onglet = await freshCache();
+    const options = await freshCache();
+
+    const key = onglet.cacheKey('0', 'msg-f:ouvert');
+    await onglet.writeCached(key, 'BRUT EN MEMOIRE');
+    onglet.watchForErase();
+
+    await options.clearCache();
+
+    expect(await onglet.readCached(key)).toBeNull();
+  });
+
+  it('ne vide pas la mémoire sur une écriture ordinaire', async () => {
+    const onglet = await freshCache();
+    const autre = await freshCache();
+
+    const key = onglet.cacheKey('0', 'msg-f:garde');
+    await onglet.writeCached(key, 'BRUT CONSERVÉ');
+    onglet.watchForErase();
+
+    // Un autre contexte analyse un message : l'index change, mais rien n'est efface.
+    await autre.writeCached(autre.cacheKey('0', 'msg-f:autre'), 'AUTRE BRUT');
+
+    expect(await onglet.readCached(key)).toBe('BRUT CONSERVÉ');
   });
 });
 

@@ -20,7 +20,7 @@ Comes from `src/public/_locales/en/messages.json`, key `extName`.
 Explains the fraud techniques found in the email you have open. Local analysis, no third-party server.
 ```
 
-101 characters. Identical to the manifest's `extDescription`; `tests/i18n.test.ts` checks the length
+102 characters. Identical to the manifest's `extDescription`; `tests/i18n.test.ts` checks the length
 and rejects the words "safe" and "secure".
 
 ## Category

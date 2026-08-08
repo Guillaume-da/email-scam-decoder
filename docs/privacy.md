@@ -1,6 +1,7 @@
 ---
 title: Politique de confidentialité — Décodeur d'arnaques par e-mail
 lang: fr
+permalink: /privacy/
 ---
 
 # Politique de confidentialité — Décodeur d'arnaques par e-mail
@@ -23,9 +24,14 @@ C'est nécessaire à ce qu'elle fait. Une extension qui explique qu'un lien affi
 prétend doit lire ce lien, et une extension qui explique que l'authentification SPF a échoué doit
 lire les en-têtes que Gmail n'affiche pas.
 
-Elle ne lit **que** le message ouvert, et seulement sur `https://mail.google.com`. Elle ne parcourt
-pas votre boîte, ne lit pas les messages fermés, n'accède à aucun autre onglet, à aucun autre site,
-et à aucun fichier de votre ordinateur.
+Seul le message ouvert est **analysé**, et seulement sur `https://mail.google.com`. L'extension ne
+parcourt pas votre boîte, ne lit pas les messages fermés, n'accède à aucun autre onglet, à aucun
+autre site, et à aucun fichier de votre ordinateur.
+
+Une précision, parce qu'elle est vérifiable dans le code et que la passer sous silence serait
+malhonnête : pour retrouver le jeton de session de Gmail, l'extension peut avoir à parcourir le
+texte de la page entière. Elle y cherche trois motifs précis, n'en retient que ce jeton, et ne
+conserve rien du reste.
 
 ## Ce qui sort de votre navigateur : rien
 
@@ -40,9 +46,12 @@ sous silence :
 - c'est exactement la requête que votre navigateur effectue déjà quand vous cliquez sur
   « Afficher l'original » dans le menu d'un message ;
 - elle sert à obtenir le message brut, que Gmail n'expose pas dans sa page ;
-- elle n'envoie que l'identifiant du message ouvert et les cookies de votre session Gmail en cours ;
-- elle est déclenchée par l'ouverture d'un message, au plus une fois par message grâce au cache
-  décrit plus bas.
+- elle n'envoie que l'identifiant du message ouvert, le jeton de session que Gmail place dans sa
+  propre page, et les cookies de votre session en cours. Ce jeton n'est jamais conservé : il vit le
+  temps de la requête ;
+- elle est déclenchée par l'ouverture d'un message, et le cache décrit plus bas fait qu'un même
+  message n'est en général demandé qu'une fois. Un message rouvert après l'expiration du cache, ou
+  trop volumineux pour y tenir, sera redemandé.
 
 Dire « aucune requête réseau » serait plus court, et faux.
 
@@ -56,15 +65,17 @@ délibérément écarté : une liste d'expéditeurs est une liste de vos corresp
 |---|---|---|
 | Cache des messages bruts | Le **contenu intégral** des derniers messages analysés : en-têtes, corps, et pièces jointes encodées | 50 messages, **7 jours**, 4 Mo au total, et 512 Ko par message — au-delà de quoi le message n'est pas mis en cache du tout |
 | Carnet de contacts appris | Pour chaque correspondant : adresse, nom affiché, domaine d'authentification, date de première apparition, nombre de messages reçus | 500 correspondants et 500 domaines, les moins vus sont oubliés en premier |
-| Expéditeurs exclus | Les expéditeurs que vous avez vous-même marqués comme légitimes | aucune |
+| Expéditeurs exclus | Les expéditeurs que vous avez vous-même marqués comme légitimes | 500, les plus anciennes exclusions sont oubliées au-delà |
 | Préférences | La langue choisie | aucune |
 
 Deux précisions que la sobriété du tableau pourrait masquer :
 
 - **Le cache des bruts contient de vrais e-mails.** C'est la donnée la plus sensible que l'extension
   manipule. Il existe pour éviter de redemander à Gmail le même message à chaque fois que vous le
-  rouvrez. Une entrée disparaît au bout de **sept jours**, ou plus tôt si de nouveaux messages
-  l'ont chassée. Un message volumineux — une grosse pièce jointe — n'y est jamais déposé.
+  rouvrez. Une entrée cesse d'être utilisée au bout de **sept jours** ; elle est effacée du disque à
+  l'analyse suivante, ou plus tôt si de nouveaux messages l'ont chassée. Si vous cessez d'ouvrir des
+  messages, elle attend cette prochaine analyse — ou la désinstallation, qui efface tout
+  immédiatement. Un message volumineux — une grosse pièce jointe — n'y est jamais déposé.
 - **Le carnet de contacts est construit tout seul**, en observant les messages que vous ouvrez. Il
   sert à repérer qu'un expéditeur habituel écrit soudain depuis un autre domaine. Il ne contient pas
   le contenu des messages.

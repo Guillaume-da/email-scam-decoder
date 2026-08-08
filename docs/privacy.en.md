@@ -1,6 +1,7 @@
 ---
 title: Privacy policy — Email scam decoder
 lang: en
+permalink: /privacy-en/
 ---
 
 # Privacy policy — Email scam decoder
@@ -23,9 +24,13 @@ This is what the job requires. An extension that explains that a displayed link 
 it claims has to read that link, and an extension that explains that SPF authentication failed has
 to read the headers Gmail does not show.
 
-It reads **only** the open message, and only on `https://mail.google.com`. It does not go through
-your mailbox, does not read closed messages, and has no access to any other tab, any other site, or
-any file on your computer.
+Only the open message is **analysed**, and only on `https://mail.google.com`. The extension does
+not go through your mailbox, does not read closed messages, and has no access to any other tab, any
+other site, or any file on your computer.
+
+One precision, because it is verifiable in the code and glossing over it would be dishonest: to
+locate Gmail's session token, the extension may scan the text of the whole page. It looks for three
+precise patterns, keeps only that token, and retains nothing else.
 
 ## What leaves your browser: nothing
 
@@ -40,10 +45,12 @@ glossed over:
 - it is exactly the request your browser already makes when you click "Show original" in a
   message's menu;
 - it retrieves the raw message, which Gmail does not expose in its page;
-- it sends nothing but the identifier of the open message and the cookies of your current Gmail
-  session;
-- it is triggered by opening a message, at most once per message thanks to the cache described
-  below.
+- it sends nothing but the identifier of the open message, the session token Gmail places in its
+  own page, and the cookies of your current session. That token is never stored: it lives for the
+  duration of the request;
+- it is triggered by opening a message, and the cache described below means a given message is
+  usually fetched once. A message reopened after the cache expired, or too large to fit in it, is
+  fetched again.
 
 Saying "no network requests" would be shorter, and untrue.
 
@@ -57,15 +64,17 @@ avoided: a list of senders is a list of the people you correspond with.
 |---|---|---|
 | Raw message cache | The **complete content** of recently analysed messages: headers, body, and encoded attachments | 50 messages, **7 days**, 4 MB in total, and 512 KB per message — beyond which the message is not cached at all |
 | Learned contact book | For each correspondent: address, display name, authentication domain, date first seen, number of messages received | 500 correspondents and 500 domains; the least seen are forgotten first |
-| Excluded senders | The senders you have yourself marked as legitimate | none |
+| Excluded senders | The senders you have yourself marked as legitimate | 500; the oldest exclusions are forgotten beyond that |
 | Preferences | The chosen language | none |
 
 Two points the brevity of that table might hide:
 
 - **The raw cache holds real emails.** It is the most sensitive data the extension handles. It
-  exists so that reopening a message does not ask Gmail for it again. An entry disappears after
-  **seven days**, or sooner if newer messages have pushed it out. A large message — a big
-  attachment — is never placed there at all.
+  exists so that reopening a message does not ask Gmail for it again. An entry stops being used
+  after **seven days**; it is erased from disk at the next analysis, or sooner if newer messages
+  have pushed it out. If you stop opening messages, it waits for that next analysis — or for
+  uninstalling, which erases everything at once. A large message — a big attachment — is never
+  placed there at all.
 - **The contact book builds itself** by observing the messages you open. It is what lets the
   extension notice that a familiar sender is suddenly writing from a different domain. It does not
   contain message content.

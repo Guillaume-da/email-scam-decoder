@@ -20,7 +20,8 @@ same-origin vers Gmail. Les voici.
 
 ## 1. Le content script en monde page (`world: "MAIN"`)
 
-`content-scripts/main-world.js` — 44 lignes, `src/entrypoints/main-world.content/index.ts`.
+`src/entrypoints/main-world.content/index.ts` — 52 lignes, livré minifié dans
+`content-scripts/main-world.js`.
 
 ```
 Ce script est le seul du paquet à s'exécuter dans le monde de la page, et il ne fait qu'une chose :
@@ -31,8 +32,8 @@ Il ne lit rien d'autre. Il ne touche à aucun contenu de message. Il ne répond 
 `postMessage` venant de la même fenêtre et de la même origine, et sa réponse ne contient que ce
 jeton. Il n'injecte aucun code, ne crée aucune balise script, et ne charge rien.
 
-Le fichier fait 44 lignes en tout et se lit d'un bloc. Son en-tête de commentaire dit exactement
-cela.
+Le fichier source fait 52 lignes et se lit d'un bloc ; son en-tête de commentaire dit exactement
+cela. Dans le paquet il est minifié, donc illisible tel quel — c'est la source qu'il faut ouvrir.
 ```
 
 Pourquoi c'est demandé : le monde page est le vecteur classique du code distant. Ici il n'y a pas de
@@ -40,7 +41,8 @@ code distant du tout — le point suivant l'établit.
 
 ## 2. La requête vers `view=om`
 
-`src/adapters/gmail/view-om-source.ts`, ligne 75. C'est le seul `fetch` du projet.
+`src/adapters/gmail/view-om-source.ts`, ligne 79. C'est le seul `fetch` du projet vers une origine
+distante.
 
 ```
 L'extension a besoin des en-têtes bruts du message : SPF, DKIM, DMARC, Received, ARC. Le DOM de
@@ -54,7 +56,7 @@ sur cette entrée de menu. Rien n'est envoyé à un tiers ; le seul paramètre e
 message ouvert.
 
 Garde-fous, parce que l'analyse est automatique à l'ouverture de chaque message :
-- un cache de 50 messages, pour ne jamais redemander deux fois le même brut ;
+- un cache de 50 messages, pour ne pas redemander le même brut à chaque réouverture ;
 - un intervalle minimal de 400 ms entre deux requêtes ;
 - un échec toujours explicite — « en-têtes indisponibles, message non analysé » — jamais dégradé
   en une analyse partielle qui ressemblerait à un feu vert.
@@ -68,10 +70,14 @@ raisonnement complet est public, dans docs/adr/001-acces-message.md.
 
 ```
 - Aucun eval, aucun new Function, aucun script distant, aucune balise script créée dynamiquement.
-  Le seul innerHTML du projet est une LECTURE, pour chercher le jeton `ik` dans le source de la page.
+  Le seul innerHTML écrit par notre code est une LECTURE, pour chercher le jeton `ik` dans le source
+  de la page ; les écritures présentes dans le paquet viennent du moteur de rendu (Preact).
+- Le paquet contient trois appels `fetch`. Un seul sort de l'extension, celui décrit ci-dessus ;
+  les deux autres appartiennent au cadre WXT et chargent la feuille de style de l'extension depuis
+  `chrome-extension://<id>/`. Nous le précisons parce qu'un `grep fetch(` en trouve trois.
 - Aucune bibliothèque de télémétrie. Les dépendances embarquées sont postal-mime (analyse MIME),
   preact (interface) et zod (validation) — aucune n'émet de requête.
-- Aucune donnée n'est envoyée nulle part : le seul fetch du paquet est celui décrit ci-dessus.
+- Aucune donnée n'est envoyée nulle part : le seul fetch sortant est celui décrit ci-dessus.
 - Le contenu du message circule uniquement entre le content script et le service worker, par
   runtime.sendMessage, à l'intérieur de l'extension.
 - Le code source complet est public, et la politique de confidentialité désigne nommément les

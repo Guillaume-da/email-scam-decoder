@@ -224,10 +224,33 @@ export async function writeCached(messageKey: string, raw: string): Promise<void
 }
 
 /**
+ * Vide le cache mémoire quand un **autre contexte** a effacé le cache persistant.
+ *
+ * Sans cela, le bouton d'effacement mentait. Il vit dans la page d'options ; le content script
+ * injecté dans Gmail est un contexte JavaScript séparé, avec sa propre instance de ce module et
+ * donc sa propre `Map`. Le `memory.clear()` de `clearCache` ne vidait que celle de l'appelant —
+ * qui est vide — pendant que l'onglet Gmail ouvert continuait de servir jusqu'à dix messages
+ * bruts complets, `readCached` interrogeant la mémoire en premier.
+ *
+ * La disparition de la clé d'index est le signal : elle n'arrive qu'à l'effacement.
+ */
+export function watchForErase(): () => void {
+  const handler = (changes: Record<string, { newValue?: unknown }>, area: string): void => {
+    if (area !== 'local' || !(INDEX_KEY in changes)) return;
+    if (changes[INDEX_KEY]?.newValue !== undefined) return;
+    memory.clear();
+    indexPromise = Promise.resolve({});
+  };
+
+  browser.storage.onChanged.addListener(handler);
+  return () => browser.storage.onChanged.removeListener(handler);
+}
+
+/**
  * Efface tous les bruts conservés, et l'index avec.
  *
- * Sert au bouton d'effacement de la page d'options. Le cache mémoire est vidé aussi : laisser
- * l'onglet ouvert servir encore un brut après un effacement demandé serait un mensonge.
+ * Sert au bouton d'effacement de la page d'options. Les autres contextes vident leur cache mémoire
+ * en voyant disparaître la clé d'index — voir `watchForErase`.
  */
 export async function clearCache(): Promise<void> {
   memory.clear();

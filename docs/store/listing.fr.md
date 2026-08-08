@@ -9,7 +9,7 @@ sûreté que rien ne mesure.
 ## Nom
 
 ```
-Décodeur d'arnaques par e-mail
+Décodeur d’arnaques par e-mail
 ```
 
 Vient de `src/public/_locales/fr/messages.json`, clé `extName`. Le store affiche le nom du
@@ -18,10 +18,10 @@ manifeste ; les deux ne doivent pas diverger.
 ## Description courte — 132 caractères maximum
 
 ```
-Explique les techniques de fraude détectées dans l'e-mail ouvert. Analyse locale, aucun serveur tiers.
+Explique les techniques de fraude détectées dans l’e-mail ouvert. Analyse locale, aucun serveur tiers.
 ```
 
-101 caractères. Identique à la clé `extDescription` du manifeste ; `tests/i18n.test.ts` en vérifie
+102 caractères. Identique à la clé `extDescription` du manifeste ; `tests/i18n.test.ts` en vérifie
 la longueur et refuse les mots « sûr » et « sécurisé ».
 
 ## Catégorie

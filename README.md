@@ -27,7 +27,9 @@ partir du niveau `Suspect` ; en dessous, la pastille suffit. Voir
 
 **56 règles** réparties en huit catégories : usurpation de l'expéditeur, authentification technique,
 domaines et liens, pièces jointes, ingénierie sociale, évasion des filtres, contexte relationnel,
-caractères trompeurs. La page d'options contient le glossaire complet, consultable hors contexte.
+caractères trompeurs. La page d'options contient le glossaire complet, consultable hors contexte —
+il en annonce **59**, et les deux chiffres sont justes : 56 règles actives, plus `C10` et `C14`
+prévues et `E10` écartée, que le glossaire liste pour ne pas laisser croire à un oubli.
 
 ### Ce qu'elle ne fait jamais
 
@@ -36,8 +38,9 @@ caractères trompeurs. La page d'options contient le glossaire complet, consulta
   est annoncé comme tel, jamais présenté comme propre.
 - **Elle n'agit pas.** Pas de suppression, pas de blocage, pas de réponse automatique, pas de
   déplacement. Elle informe.
-- **Elle n'envoie rien.** Les données Unicode et la liste des suffixes publics sont récupérées à la
-  construction et versionnées dans le dépôt.
+- **Elle ne contacte aucun tiers.** Sa seule requête va à Gmail lui-même, pour lire le message
+  ouvert. Les données Unicode et la liste des suffixes publics sont récupérées à la construction et
+  versionnées dans le dépôt, jamais au runtime.
 
 ---
 
@@ -69,12 +72,12 @@ diffèrent, et l'extension le dit en console plutôt que de rester muette.
 ## Développement
 
 ```bash
-npm test             # 1 006 tests
+npm test             # 1 125 tests
 npm run compile      # tsc --noEmit
 npm run build:data   # régénère les données Unicode et la liste des suffixes publics
 ```
 
-Le corpus de test — 85 messages `.eml` synthétiques, dont 21 légitimes — est documenté dans
+Le corpus de test — 94 messages `.eml`, dont 29 légitimes — est documenté dans
 [`tests/fixtures/README.md`](tests/fixtures/README.md). Les décisions structurantes sont dans
 [`docs/adr/`](docs/adr/).
 
@@ -105,8 +108,9 @@ sécurité annuelle. Le raisonnement complet est dans
 - Aucun serveur tiers n'est contacté, ni pendant l'analyse ni en dehors. **Une** requête réseau est
   émise, et une seule : vers `mail.google.com`, en same-origin, pour lire le message brut que Gmail
   n'expose pas dans son DOM. C'est la requête que le navigateur fait déjà quand on clique
-  « Afficher l'original » ; elle n'envoie rien d'autre que l'identifiant du message ouvert et les
-  cookies de la session en cours. Dire « aucune requête réseau » serait plus court et faux.
+  « Afficher l'original » ; elle n'envoie rien d'autre que l'identifiant du message ouvert, le jeton
+  de session que Gmail place dans sa propre page — jamais conservé — et les cookies de la session en
+  cours. Dire « aucune requête réseau » serait plus court et faux.
 - Ce qui est stocké localement, via `storage.local` et jamais `storage.sync` : le carnet de
   contacts appris (adresse, nom affiché, domaine d'authentification, nombre de messages), les
   expéditeurs que vous avez marqués comme légitimes, la langue choisie, et un cache des messages

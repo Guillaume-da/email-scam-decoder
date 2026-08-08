@@ -1,6 +1,7 @@
 ---
 title: Décodeur d'arnaques par e-mail — aide et confidentialité
 lang: fr
+permalink: /
 ---
 
 # Décodeur d'arnaques par e-mail
@@ -31,10 +32,15 @@ Trois causes, dans l'ordre de fréquence.
    `[décodeur]` qui dit ce qui n'a pas été trouvé. C'est l'information utile à joindre à un
    signalement.
 
-   L'extension n'écrit que quatre lignes dans la console, et aucune ne contient de contenu de
-   message : qu'elle est active et quel sélecteur elle a retenu, qu'un message semble ouvert sans
-   élément analysable, qu'un message n'a pas pu être lu, et qu'une mise en cache a échoué. Elle ne
-   journalise pas les messages que vous ouvrez ni les verdicts qu'elle rend.
+   L'extension n'écrit que quatre lignes dans la console : qu'elle est active et quel sélecteur
+   elle a retenu, qu'un message semble ouvert sans élément analysable, qu'un message n'a pas pu
+   être lu, et qu'une mise en cache a échoué. Elle ne journalise ni les messages que vous ouvrez,
+   ni les verdicts qu'elle rend.
+
+   Une seule de ces lignes peut contenir un fragment du message : celle qui signale un message
+   illisible reprend le diagnostic du lecteur de format, tronqué à 120 caractères, et ce diagnostic
+   cite parfois l'en-tête fautif. C'est ce qui rend un signalement exploitable — pensez-y avant de
+   coller une console dans un ticket public.
 
 ### « En-têtes indisponibles, message non analysé »
 

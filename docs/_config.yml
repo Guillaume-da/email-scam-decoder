@@ -8,6 +8,19 @@ description: Extension Chrome qui explique les techniques de fraude détectées 
 theme: jekyll-theme-primer
 lang: fr
 
+# Sans cela Jekyll produit `privacy.html`, et l'URL sans extension — celle qui part dans le
+# formulaire du Chrome Web Store — renvoie 404. Une politique de confidentialité en 404 vaut un
+# refus de la fiche. Chaque page porte en plus un `permalink` explicite dans son en-tête : le
+# comportement de `pretty` sur les pages a varié selon les versions de Jekyll, celui d'un
+# `permalink` déclaré n'a jamais varié.
+permalink: pretty
+
+# `jekyll-relative-links` convertit les liens `.md` entre pages vers leur URL rendue. Il est actif
+# par défaut sur GitHub Pages ; on le déclare pour ne pas en dépendre. C'est lui qui fait que les
+# renvois FR/EN fonctionnent à la fois sur github.com et sur le site publié.
+plugins:
+  - jekyll-relative-links
+
 # Documents de travail : hors du site publié, mais toujours dans le dépôt.
 exclude:
   - PROJET.md
