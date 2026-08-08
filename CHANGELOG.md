@@ -20,7 +20,13 @@ tout ce qui suit relève de l'emballage et de deux corrections d'honnêteté.
   sûreté.
 - **Politique de confidentialité** en français et en anglais, page d'aide, licence MIT.
 - **Dossier de soumission** au Chrome Web Store dans `docs/store/`.
-- **`tests/raw-cache.test.ts`** — le cache des bruts n'était couvert par aucun test.
+- **Bouton « Effacer les données locales »** dans la page d'options. Jusqu'ici la seule voie
+  complète était la désinstallation : on demandait à qui veut retirer ses données de renoncer
+  d'abord à l'outil. Les trois espaces — cache, carnet, exclusions — partent ensemble.
+- **Trois bornes sur le cache des bruts** : 7 jours, 512 Ko par message, 4 Mo au total.
+  `MAX_ENTRIES` limitait le nombre de messages, jamais leur taille, et rien n'expirait.
+- **`tests/raw-cache.test.ts` et `tests/erase.test.ts`** — ni le cache des bruts ni l'effacement
+  n'étaient couverts par un test.
 
 ### Corrigé
 
@@ -38,6 +44,17 @@ tout ce qui suit relève de l'emballage et de deux corrections d'honnêteté.
 - L'index du cache des bruts passe à `raw-index-v2`. Les entrées écrites par les versions
   précédentes sont inatteignables, donc jamais évincées : elles sont effacées au premier chargement
   plutôt qu'abandonnées dans `storage.local`.
+- **La trace par message ouvert ne sort plus en production.** Elle ne portait aucun contenu de
+  message, mais écrivait une ligne par message — donc la liste de ce qui a été lu et du verdict
+  rendu. Le témoin du monde page se tait aussi : c'était le seul journal écrit dans la console de
+  Gmail elle-même, lisible par n'importe quel script de la page. Les trois lignes de diagnostic
+  restent, ce sont celles que la page d'aide demande de joindre à un signalement.
+- **Le corpus a été anonymisé une seconde fois avant le dépôt public.** Les fixtures tirées de
+  courrier réel avaient un destinataire remplacé, mais leurs corps gardaient des liens signés
+  encore valides, des identifiants de suivi, des données de facturation et un compte GitHub réel.
+  Deux d'entre eux avaient aussi fuité dans un ADR et dans des commentaires de règles.
+  **L'historique git a été réécrit** pour les retirer de tous les commits. La règle est désormais
+  écrite dans [`tests/fixtures/README.md`](tests/fixtures/README.md).
 - L'ADR 009 est rouvert pour le seul couple nom + description du manifeste. Le reste de l'interface
   n'utilise toujours pas `chrome.i18n`.
 
