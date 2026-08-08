@@ -27,6 +27,13 @@
       "firstSeen": "2025-06-19",
       "messageCount": 34,
       "authDomain": "atelier-cassiopee.fr"
+    },
+    {
+      "displayName": "Banque Meridien",
+      "address": "ne-pas-repondre@banque-meridien.fr",
+      "firstSeen": "2025-02-14",
+      "messageCount": 63,
+      "authDomain": "banque-meridien.fr"
     }
   ],
   "knownSenderDomains": [

@@ -9,8 +9,25 @@ changer un comportement.
 Préparation de l'adaptateur par webmail annoncé au §5 de `docs/PROJET.md`. Aucune règle ne change,
 aucun webmail n'est ajouté : c'est le point de montage qui cesse de connaître Gmail.
 
+### Corrigé
+
+- **`A5` sortait `Danger` sur les codes de double authentification des banques** (ADR 021). La règle
+  se déclenchait dès que le nom affiché connu arrivait d'une autre adresse, **sans exempter le même
+  domaine** — or une organisation écrit couramment depuis `noreply@`, `alerte@` puis `securite@`
+  sous un seul nom. Règle couperet, donc verdict le plus grave, sur le message qu'il ne faut surtout
+  pas apprendre à ignorer. `A5` exige désormais un domaine enregistrable différent ; elle continue de
+  se déclencher sur la fraude au virement.
+  - Le corpus ne pouvait pas le voir : la fixture interdisait `A5`, mais le carnet de test ne
+    contenait aucun contact de cette banque. Une attente qui ne peut pas échouer n'est pas une
+    attente — le contact manquant a été ajouté.
+
 ### Ajouté
 
+- **Campagne anti-faux-positifs en lot** (ADR 021). `scripts/campagne-reelle.ts` rejoue la boucle du
+  service worker — analyser d'abord, apprendre ensuite, carnet rempli dans l'ordre chronologique —
+  sur un dossier de `.eml` enregistrés depuis un webmail. Il rend tenable l'étape que l'ADR 011
+  laissait à une semaine de lecture de console. Il lit et n'écrit rien, et refuse un dossier situé
+  dans le dépôt. C'est lui qui a trouvé le défaut de `A5` ci-dessus, au premier passage.
 - **`C10` — extension de domaine à risque** (ADR 020). L'ADR 011 avait laissé un couple que rien ne
   séparait : un message frauduleux authentifié sur son propre domaine jetable, lexicalement
   indiscernable d'un vrai courrier d'assureur. Ce qui les distingue tient en trois caractères —

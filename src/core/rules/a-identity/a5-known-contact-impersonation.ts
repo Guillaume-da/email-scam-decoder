@@ -1,5 +1,6 @@
 import type { Rule } from '../../../types/rule';
 import { normalizeLabel } from '../../knowledge/brands';
+import { sameRegistrableDomain } from '../../knowledge/registrable-domain';
 import { makeFinding } from '../make-finding';
 
 /**
@@ -12,6 +13,17 @@ import { makeFinding } from '../make-finding';
  *
  * C'est le test qui départage un vrai moteur d'un simple vérificateur d'en-têtes : `scenario-02`
  * n'a ni lien, ni pièce jointe, ni anomalie technique.
+ *
+ * **Même domaine, autre boîte : ce n'est pas une usurpation.** La campagne en lot sur du courrier
+ * enregistré (ADR 021) a sorti en `Danger` un message de double authentification parfaitement
+ * légitime : la banque avait écrit une première fois depuis `ne-pas-repondre@`, et le code arrivait
+ * de `securite@`, sous le même nom affiché et le même domaine. Une organisation écrit couramment
+ * depuis plusieurs boîtes — `noreply@`, `alerte@`, `service-client@` — et la règle étant couperet,
+ * chacun de ces messages partait en `Danger`.
+ *
+ * L'exemption ne coûte rien à la détection : le scénario visé est un attaquant qui écrit depuis un
+ * domaine **qu'il contrôle**. S'il peut émettre depuis le domaine légitime, ce n'est plus `A5` qui
+ * protège — il a déjà gagné bien avant.
  */
 export const a5KnownContactImpersonation: Rule = {
   id: 'A5',
@@ -26,11 +38,15 @@ export const a5KnownContactImpersonation: Rule = {
     const displayed = normalizeLabel(from.display);
     if (displayed.length === 0) return [];
 
-    const impersonated = context.knownContacts.find(
-      (contact) =>
-        normalizeLabel(contact.displayName) === displayed &&
-        contact.address.toLowerCase() !== from.address.toLowerCase(),
-    );
+    const impersonated = context.knownContacts.find((contact) => {
+      if (normalizeLabel(contact.displayName) !== displayed) return false;
+      if (contact.address.toLowerCase() === from.address.toLowerCase()) return false;
+
+      // Le domaine enregistrable, pas l'hôte : `securite@mail.banque.fr` et
+      // `ne-pas-repondre@banque.fr` sont la même organisation.
+      const knownDomain = contact.address.split('@')[1] ?? '';
+      return !sameRegistrableDomain(knownDomain, from.domain);
+    });
     if (impersonated === undefined) return [];
 
     return [
