@@ -159,6 +159,7 @@ async function analyze(rawBinary: string, messageKey: string): Promise<void> {
     type: 'analyze',
     rawBinary,
     messageKey,
+    origin: 'webmail',
   } satisfies AnalyzeRequest)) as AnalyzeResponse | undefined;
 
   if (response === undefined) {

@@ -138,6 +138,24 @@ export type Strings = {
      * adaptateur arrive — et c'est la ligne sur laquelle repose la confiance de l'utilisateur.
      */
     privacy: (providers: string) => string;
+    /**
+     * Import d'un `.eml` (ADR 019).
+     *
+     * Les textes doivent dire ce que c'est — un examen ponctuel sur un fichier exporté — sans
+     * laisser croire qu'une boîte est surveillée. Quelqu'un qui croirait son courrier analysé
+     * automatiquement serait moins prudent qu'avant d'installer l'extension.
+     */
+    importSection: string;
+    importIntro: string;
+    importButton: string;
+    importDrop: string;
+    importBusy: string;
+    importAgain: string;
+    /** Les trois refus nommés, pour qu'une erreur de fichier ne passe pas pour une panne. */
+    importEmpty: string;
+    importTooLarge: (megabytes: number) => string;
+    importNotAMessage: string;
+    importFailed: string;
     /** Effacement des données locales — la contrepartie concrète de la ligne `privacy`. */
     eraseSection: string;
     eraseIntro: string;
@@ -270,6 +288,19 @@ const FR: Strings = {
       shown === total ? `${total} combines` : `${shown} combines sur ${total}`,
     privacy: (providers) =>
       `Analyse entièrement locale : aucun contenu de message ne quitte ce navigateur, et aucun serveur tiers n’est contacté. La seule requête émise va au webmail lui-même — celle que votre navigateur fait déjà quand vous affichez l’original du message : ${providers}.`,
+    importSection: 'Examiner un message enregistré',
+    importIntro:
+      'Déposez un fichier .eml : il sera analysé comme un message ouvert, avec les mêmes règles. Utile pour un courrier venu d’une boîte que l’extension ne lit pas — enregistrez-le depuis votre webmail, puis déposez-le ici. Rien n’est envoyé nulle part, et le fichier n’est pas conservé.',
+    importButton: 'Choisir un fichier .eml',
+    importDrop: 'ou glissez le fichier ici',
+    importBusy: 'Analyse…',
+    importAgain: 'Examiner un autre message',
+    importEmpty: 'Ce fichier est vide.',
+    importTooLarge: (megabytes) =>
+      `Ce fichier dépasse ${megabytes} Mo et ne peut pas être transmis à l’analyse.`,
+    importNotAMessage:
+      'Ce fichier ne commence pas comme un message : il ne s’agit probablement pas d’un fichier .eml.',
+    importFailed: 'Le fichier n’a pas pu être lu.',
     eraseSection: 'Effacer les données locales',
     eraseIntro:
       'Efface tout ce que l’extension conserve sur cet ordinateur : le cache des messages récemment analysés, le carnet des expéditeurs déjà vus, vos exclusions et la langue choisie. Rien n’est envoyé nulle part — il n’y a rien à effacer ailleurs.',
@@ -401,6 +432,18 @@ const EN: Strings = {
     ruleCount: (shown, total) => (shown === total ? `${total} techniques` : `${shown} of ${total}`),
     privacy: (providers) =>
       `Fully local analysis: no message content leaves this browser, and no third-party server is contacted. The only request made goes to the webmail itself — the one your browser already makes when you view the original of the message: ${providers}.`,
+    importSection: 'Examine a saved message',
+    importIntro:
+      'Drop an .eml file: it is analysed like an open message, with the same rules. Useful for mail from an account the extension does not read — save it from your webmail, then drop it here. Nothing is sent anywhere, and the file is not kept.',
+    importButton: 'Choose an .eml file',
+    importDrop: 'or drag the file here',
+    importBusy: 'Analysing…',
+    importAgain: 'Examine another message',
+    importEmpty: 'This file is empty.',
+    importTooLarge: (megabytes) => `This file is larger than ${megabytes} MB and cannot be analysed.`,
+    importNotAMessage:
+      'This file does not start like a message: it is probably not an .eml file.',
+    importFailed: 'The file could not be read.',
     eraseSection: 'Erase local data',
     eraseIntro:
       'Erases everything the extension keeps on this computer: the cache of recently analysed messages, the book of senders already seen, your exclusions and the chosen language. Nothing is sent anywhere — there is nothing to erase elsewhere.',

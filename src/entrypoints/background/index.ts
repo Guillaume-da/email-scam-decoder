@@ -98,7 +98,11 @@ async function handleAnalyze(request: AnalyzeRequest): Promise<AnalyzeResponse> 
     const outcome = analyzeEmail(email, await buildContext(email, book, preferences.exclusions));
     // Un message exclu n'a pas été analysé : l'admettre au carnet reviendrait à tirer une
     // conclusion de ce qu'on a précisément refusé d'examiner.
-    if (!outcome.excluded) {
+    //
+    // Un fichier importé n'y entre pas non plus, pour une raison différente : il sert à examiner un
+    // message suspect, et en apprendre l'expéditeur ferait taire `G1` sur l'attaque suivante
+    // (ADR 019). Le carnet est lu dans les deux cas — le contexte reste juste — jamais écrit ici.
+    if (!outcome.excluded && request.origin !== 'import') {
       void learnFrom(email, outcome.level, book).catch(() => {
         /* l'apprentissage est un confort, jamais un préalable à l'analyse */
       });

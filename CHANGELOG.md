@@ -9,6 +9,19 @@ changer un comportement.
 Préparation de l'adaptateur par webmail annoncé au §5 de `docs/PROJET.md`. Aucune règle ne change,
 aucun webmail n'est ajouté : c'est le point de montage qui cesse de connaître Gmail.
 
+### Ajouté
+
+- **Import manuel d'un fichier `.eml`** dans la page d'options (ADR 019). L'utilisateur enregistre
+  un message depuis son webmail et le dépose ; il est analysé par les mêmes règles, affiché dans le
+  même volet, puis oublié — rien n'est mis en cache, aucune requête n'est émise. C'est la seule voie
+  restante pour un courrier venu d'une boîte que l'extension ne lit pas, et l'interface dit que
+  c'est un examen ponctuel, pas une surveillance.
+  - **Un fichier importé n'alimente pas le carnet de contacts.** L'usage évident est de soumettre un
+    message suspect : en apprendre l'expéditeur enseignerait que l'attaquant est un correspondant
+    connu, et ferait taire `G1` sur l'attaque suivante. `AnalyzeRequest` porte désormais `origin`.
+  - Trois refus nommés avant l'analyse — fichier vide, au-delà de 10 Mo, ne commençant pas comme un
+    message — pour qu'une erreur de fichier ne se présente pas comme une panne de l'extension.
+
 ### Décidé
 
 - **Pas d'analyse automatique dans Outlook Web** (ADR 018). Mesuré, pas supposé : le plan de données
