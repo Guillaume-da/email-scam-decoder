@@ -1,7 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { browser } from 'wxt/browser';
 import { describeProviders } from '../../adapters/registry';
 import {
   DEFAULT_PREFERENCES,
+  excludeSender,
   includeSender,
   loadPreferences,
   onPreferencesChanged,
@@ -12,7 +14,11 @@ import { eraseLocalData } from '../../adapters/storage/erase';
 import type { Exclusion } from '../../core/exclusions';
 import { declaredLanguages, resolveLocale } from '../../core/knowledge/locale';
 import type { LocalePreference } from '../../core/knowledge/locale';
+import { importKey } from '../../core/message-source/eml-import';
+import type { AnalyzeRequest, AnalyzeResponse } from '../../types/messages';
 import { stringsFor } from '../strings';
+import { AnalysisPanel } from '../panel/AnalysisPanel';
+import { EmlImport } from './EmlImport';
 import { EraseData } from './EraseData';
 import { ExclusionList } from './ExclusionList';
 import { Glossary } from './Glossary';
@@ -27,6 +33,16 @@ import { LanguageChooser } from './LanguageChooser';
  */
 export function OptionsPage() {
   const [preferences, setPreferences] = useState<Preferences>(DEFAULT_PREFERENCES);
+  /** Le dernier fichier examiné, ou `null`. Jamais persisté : il disparaît avec l'onglet. */
+  const [imported, setImported] = useState<AnalyzeResponse | null>(null);
+  /**
+   * Compteur de clés d'import.
+   *
+   * Rien n'est mis en cache pour un fichier — il n'y a aucune requête réseau à éviter — mais deux
+   * fichiers déposés d'affilée doivent produire deux clés distinctes, faute de quoi l'interface ne
+   * saurait pas que la réponse a changé.
+   */
+  const importCount = useRef(0);
 
   useEffect(() => {
     void loadPreferences().then(setPreferences);
@@ -53,7 +69,16 @@ export function OptionsPage() {
   };
 
   return (
-    <main className="mx-auto max-w-3xl px-5 py-8 text-slate-900 dark:text-slate-100">
+    /*
+      Le volet est fixé à la fenêtre (ADR 016) : dans un onglet plein, il recouvre la moitié droite
+      de la page. On décale donc le contenu tant qu'il est ouvert, au lieu de laisser l'utilisateur
+      lire ses réglages derrière un panneau.
+    */
+    <main
+      className={`mx-auto max-w-3xl px-5 py-8 text-slate-900 dark:text-slate-100 ${
+        imported?.type === 'parsed' ? 'lg:mr-[452px]' : ''
+      }`}
+    >
       <header>
         <h1 className="text-[22px] font-bold">{strings.appName}</h1>
         <p className="mt-1 text-[14px] text-slate-600 dark:text-slate-400">{strings.options.intro}</p>
@@ -69,6 +94,48 @@ export function OptionsPage() {
         locale={locale}
         onRemove={removeExclusion}
       />
+
+      <EmlImport
+        locale={locale}
+        analyzed={imported !== null}
+        onSubmit={async (rawBinary) => {
+          const response = (await browser.runtime.sendMessage({
+            type: 'analyze',
+            rawBinary,
+            messageKey: importKey(importCount.current += 1),
+            // Un fichier importé n'alimente pas le carnet de contacts : voir ADR 019 et
+            // `MessageOrigin`. C'est la seule différence avec le courrier venu du webmail.
+            origin: 'import',
+          } satisfies AnalyzeRequest)) as AnalyzeResponse | undefined;
+
+          if (response === undefined) throw new Error('le service d’analyse n’a pas répondu');
+          setImported(response);
+        }}
+      />
+
+      {imported?.type === 'parsed' && (
+        <AnalysisPanel
+          summary={imported.summary}
+          assessment={imported.assessment}
+          locale={locale}
+          onClose={() => setImported(null)}
+          onMarkLegitimate={(address) => {
+            void excludeSender('address', address);
+            setImported(null);
+          }}
+        />
+      )}
+
+      {/*
+        Un fichier illisible se dit ici et non dans le composant de dépôt : le refus d'un fichier qui
+        n'est pas un message est une erreur de choix, l'échec du parsing est une erreur de contenu.
+        Les confondre priverait l'utilisateur du seul indice qui distingue les deux.
+      */}
+      {imported?.type === 'parse-error' && (
+        <p role="alert" className="mt-2 text-[13px] text-alert-text">
+          {strings.banner.unavailableTitle}
+        </p>
+      )}
 
       <EraseData
         locale={locale}

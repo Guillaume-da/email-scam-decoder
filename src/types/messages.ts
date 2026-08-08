@@ -14,11 +14,27 @@ import type { Locale } from '../core/knowledge/locale';
 import type { AnalysisLimits } from '../core/limits';
 import type { Localized } from '../core/rules/catalog';
 
+/**
+ * D'où vient le brut.
+ *
+ * Ce n'est pas une étiquette de traçabilité : elle décide d'un effet de bord. Le carnet de contacts
+ * est **lu** dans les deux cas, il n'est **écrit** que pour le courrier venu du webmail. Un fichier
+ * importé sert typiquement à examiner un message suspect ; en apprendre l'expéditeur enseignerait à
+ * l'extension que l'attaquant est un correspondant connu, et ferait taire `G1` sur l'attaque
+ * suivante — celle qui arrive vraiment dans la boîte. Voir ADR 019.
+ */
+export type MessageOrigin = 'webmail' | 'import';
+
 export type AnalyzeRequest = {
   type: 'analyze';
   /** Message RFC 822 complet, en chaîne binaire. Voir `core/parsing/bytes.ts`. */
   rawBinary: string;
   messageKey: string;
+  /**
+   * Toujours renseigné par l'appelant, jamais laissé à une valeur par défaut : un protocole où
+   * l'omission décide d'une écriture persistante est un protocole qui se trompera un jour.
+   */
+  origin: MessageOrigin;
 };
 
 /**
