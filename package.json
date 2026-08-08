@@ -10,11 +10,13 @@
     "zip": "wxt zip",
     "postinstall": "wxt prepare",
     "build:data": "tsx scripts/build-public-suffix.ts && tsx scripts/build-confusables.ts",
+    "build:icons": "tsx scripts/build-icons.ts",
     "compile": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest"
   },
   "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
     "@types/react": "^18.3.31",
     "@types/react-dom": "^18.3.7",
     "@vitejs/plugin-react": "^4.7.0",
