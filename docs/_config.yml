@@ -1,0 +1,15 @@
+# GitHub Pages sert ce dossier. Il n'existe que pour deux pages : l'aide et la politique de
+# confidentialité, dont le Chrome Web Store exige une URL publique.
+#
+# Les ADR et les spécifications vivent aussi ici. Ils n'ont pas d'en-tête YAML, donc Jekyll les
+# recopie tels quels au lieu de les convertir — ils restent lisibles en Markdown brut, ce qui suffit.
+title: Décodeur d'arnaques par e-mail
+description: Extension Chrome qui explique les techniques de fraude détectées dans l'e-mail ouvert.
+theme: jekyll-theme-primer
+lang: fr
+
+# Documents de travail : hors du site publié, mais toujours dans le dépôt.
+exclude:
+  - PROJET.md
+  - addendum-h-caracteres-trompeurs.md
+  - store/

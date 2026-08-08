@@ -111,7 +111,7 @@ sécurité annuelle. Le raisonnement complet est dans
   contacts appris (adresse, nom affiché, domaine d'authentification, nombre de messages), les
   expéditeurs que vous avez marqués comme légitimes, la langue choisie, et un cache des messages
   bruts récemment analysés — jusqu'à 50, contenu complet, en-têtes, corps et pièces jointes.
-  Le détail est dans [`PRIVACY.md`](PRIVACY.md).
+  Le détail est dans [`docs/privacy.md`](docs/privacy.md).
 - `storage.sync` est écarté délibérément : il relaie les données par les serveurs du navigateur, et
   une liste d'expéditeurs est une liste de correspondants.
 - Tout se supprime en désinstallant l'extension. Les exclusions se retirent une par une depuis la
@@ -174,4 +174,5 @@ relève de `C10`, qui n'est pas implémentée.
 
 ## Licence
 
-Aucune licence choisie à ce stade.
+MIT — voir [`LICENSE`](LICENSE). L'argument principal de cette extension est qu'on peut vérifier ce
+qu'elle fait ; une licence permissive est la moindre des choses.

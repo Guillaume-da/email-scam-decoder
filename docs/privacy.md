@@ -1,0 +1,118 @@
+---
+title: Politique de confidentialité — Décodeur d'arnaques par e-mail
+lang: fr
+---
+
+# Politique de confidentialité — Décodeur d'arnaques par e-mail
+
+*Version du 8 août 2026. Cette page fait foi pour la fiche du Chrome Web Store.*
+*English version: [privacy policy](privacy.en.md).*
+
+## En une phrase
+
+L'extension lit le message que vous avez ouvert dans Gmail, l'analyse **sur votre machine**, et ne
+transmet rien à personne — ni à son auteur, ni à un service tiers, ni à un serveur d'analyse.
+Il n'existe aucun serveur derrière cette extension.
+
+## Ce que l'extension lit
+
+Le contenu complet du message Gmail actuellement ouvert : en-têtes techniques, expéditeur, sujet,
+corps du message, liens, et la liste des pièces jointes avec leur contenu.
+
+C'est nécessaire à ce qu'elle fait. Une extension qui explique qu'un lien affiché ne mène pas où il
+prétend doit lire ce lien, et une extension qui explique que l'authentification SPF a échoué doit
+lire les en-têtes que Gmail n'affiche pas.
+
+Elle ne lit **que** le message ouvert, et seulement sur `https://mail.google.com`. Elle ne parcourt
+pas votre boîte, ne lit pas les messages fermés, n'accède à aucun autre onglet, à aucun autre site,
+et à aucun fichier de votre ordinateur.
+
+## Ce qui sort de votre navigateur : rien
+
+Aucun contenu de message n'est transmis, à aucun destinataire, à aucun moment. Il n'y a ni compte,
+ni inscription, ni identifiant, ni mesure d'audience, ni statistique d'usage, ni rapport d'erreur
+distant. Le code ne contient aucune bibliothèque capable d'émettre ce genre de requête.
+
+**Une seule requête réseau est émise**, et elle mérite d'être décrite précisément plutôt que passée
+sous silence :
+
+- elle va à `https://mail.google.com`, c'est-à-dire à Gmail lui-même, jamais ailleurs ;
+- c'est exactement la requête que votre navigateur effectue déjà quand vous cliquez sur
+  « Afficher l'original » dans le menu d'un message ;
+- elle sert à obtenir le message brut, que Gmail n'expose pas dans sa page ;
+- elle n'envoie que l'identifiant du message ouvert et les cookies de votre session Gmail en cours ;
+- elle est déclenchée par l'ouverture d'un message, au plus une fois par message grâce au cache
+  décrit plus bas.
+
+Dire « aucune requête réseau » serait plus court, et faux.
+
+## Ce qui est conservé sur votre machine
+
+Tout est stocké via `storage.local`, l'espace local de l'extension, sur votre ordinateur.
+`storage.sync` — qui ferait transiter les données par les serveurs de votre navigateur — est
+délibérément écarté : une liste d'expéditeurs est une liste de vos correspondants.
+
+| Donnée | Contenu exact | Limite |
+|---|---|---|
+| Cache des messages bruts | Le **contenu intégral** des derniers messages analysés : en-têtes, corps, et pièces jointes encodées | 50 messages, le plus ancien est effacé au-delà |
+| Carnet de contacts appris | Pour chaque correspondant : adresse, nom affiché, domaine d'authentification, date de première apparition, nombre de messages reçus | 500 correspondants et 500 domaines, les moins vus sont oubliés en premier |
+| Expéditeurs exclus | Les expéditeurs que vous avez vous-même marqués comme légitimes | aucune |
+| Préférences | La langue choisie | aucune |
+
+Deux précisions que la sobriété du tableau pourrait masquer :
+
+- **Le cache des bruts contient de vrais e-mails.** C'est la donnée la plus sensible que l'extension
+  manipule. Il existe pour éviter de redemander à Gmail le même message à chaque fois que vous le
+  rouvrez. Il n'a **pas de date d'expiration** : une entrée reste jusqu'à ce que 50 messages plus
+  récents l'aient chassée, ou jusqu'à la désinstallation.
+- **Le carnet de contacts est construit tout seul**, en observant les messages que vous ouvrez. Il
+  sert à repérer qu'un expéditeur habituel écrit soudain depuis un autre domaine. Il ne contient pas
+  le contenu des messages.
+
+## Effacer ces données
+
+- **Désinstaller l'extension** efface l'intégralité de ce qui précède. C'est le moyen complet.
+- Les **expéditeurs exclus** se retirent un par un depuis la page d'options.
+- Vider les données de site de Gmail dans les réglages de Chrome n'y change rien : ces données
+  appartiennent à l'extension, pas au site.
+
+## Permissions demandées
+
+| Permission | À quoi elle sert |
+|---|---|
+| Accès à `https://mail.google.com` | Afficher l'analyse dans la page et lire le message ouvert. C'est le seul site auquel l'extension a accès. |
+| `storage` | Conserver localement le cache, le carnet, les exclusions et la langue. |
+
+L'extension ne demande **pas** l'accès à vos onglets, à votre historique, à vos favoris, à vos
+téléchargements, ni à d'autres sites.
+
+## Ce que l'extension ne fait jamais
+
+Elle n'agit pas sur votre courrier : aucune suppression, aucun blocage, aucun déplacement, aucune
+réponse automatique, aucun signalement. Elle n'affiche rien en dehors de Gmail. Et elle n'affirme
+jamais qu'un message est sûr — au mieux qu'aucun signal connu n'a été détecté, ce qui n'est pas la
+même chose.
+
+## Vendre, partager, entraîner
+
+Aucune donnée n'étant transmise, aucune donnée n'est vendue, partagée avec des tiers, utilisée à des
+fins publicitaires, ni employée pour entraîner un quelconque modèle. Aucun de ces usages ne serait
+possible sans une infrastructure qui n'existe pas.
+
+## Vérifier plutôt que croire
+
+Le code source est public, et c'est le seul argument qui vaille sur une page comme celle-ci. Deux
+points d'entrée pour le lire :
+
+- `src/adapters/gmail/view-om-source.ts` — l'unique appel réseau du projet ;
+- `src/adapters/gmail/raw-cache.ts` et `src/adapters/storage/` — tout ce qui est écrit sur disque.
+
+## Modifications
+
+Toute évolution de cette politique sera publiée sur cette page, avec sa date. Si une version future
+devait transmettre quoi que ce soit hors de votre navigateur, ce serait annoncé ici avant, et
+resterait soumis à votre accord.
+
+## Contact
+
+Par une *issue* sur le dépôt public du projet.

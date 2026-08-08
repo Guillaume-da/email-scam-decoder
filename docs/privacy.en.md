@@ -1,0 +1,116 @@
+---
+title: Privacy policy — Email scam decoder
+lang: en
+---
+
+# Privacy policy — Email scam decoder
+
+*Dated 8 August 2026. This page is the reference for the Chrome Web Store listing.*
+*Version française : [politique de confidentialité](privacy.md).*
+
+## In one sentence
+
+The extension reads the message you have open in Gmail, analyses it **on your own machine**, and
+sends nothing to anyone — not to its author, not to a third-party service, not to an analysis
+server. There is no server behind this extension.
+
+## What the extension reads
+
+The full content of the Gmail message currently open: technical headers, sender, subject, body,
+links, and the list of attachments with their content.
+
+This is what the job requires. An extension that explains that a displayed link does not lead where
+it claims has to read that link, and an extension that explains that SPF authentication failed has
+to read the headers Gmail does not show.
+
+It reads **only** the open message, and only on `https://mail.google.com`. It does not go through
+your mailbox, does not read closed messages, and has no access to any other tab, any other site, or
+any file on your computer.
+
+## What leaves your browser: nothing
+
+No message content is transmitted, to any recipient, at any time. There is no account, no sign-up,
+no identifier, no analytics, no usage statistics, and no remote error reporting. The code contains
+no library capable of making such a request.
+
+**One single network request is made**, and it deserves to be described precisely rather than
+glossed over:
+
+- it goes to `https://mail.google.com`, that is, to Gmail itself, never anywhere else;
+- it is exactly the request your browser already makes when you click "Show original" in a
+  message's menu;
+- it retrieves the raw message, which Gmail does not expose in its page;
+- it sends nothing but the identifier of the open message and the cookies of your current Gmail
+  session;
+- it is triggered by opening a message, at most once per message thanks to the cache described
+  below.
+
+Saying "no network requests" would be shorter, and untrue.
+
+## What is kept on your machine
+
+Everything is stored through `storage.local`, the extension's local area, on your computer.
+`storage.sync` — which would relay data through your browser vendor's servers — is deliberately
+avoided: a list of senders is a list of the people you correspond with.
+
+| Data | Exact content | Limit |
+|---|---|---|
+| Raw message cache | The **complete content** of recently analysed messages: headers, body, and encoded attachments | 50 messages; the oldest is dropped beyond that |
+| Learned contact book | For each correspondent: address, display name, authentication domain, date first seen, number of messages received | 500 correspondents and 500 domains; the least seen are forgotten first |
+| Excluded senders | The senders you have yourself marked as legitimate | none |
+| Preferences | The chosen language | none |
+
+Two points the brevity of that table might hide:
+
+- **The raw cache holds real emails.** It is the most sensitive data the extension handles. It
+  exists so that reopening a message does not ask Gmail for it again. It has **no expiry date**: an
+  entry stays until 50 more recent messages have pushed it out, or until you uninstall.
+- **The contact book builds itself** by observing the messages you open. It is what lets the
+  extension notice that a familiar sender is suddenly writing from a different domain. It does not
+  contain message content.
+
+## Erasing this data
+
+- **Uninstalling the extension** erases everything above. That is the complete route.
+- **Excluded senders** can be removed one by one from the options page.
+- Clearing Gmail's site data in Chrome's settings changes nothing here: this data belongs to the
+  extension, not to the site.
+
+## Permissions requested
+
+| Permission | What it is for |
+|---|---|
+| Access to `https://mail.google.com` | Show the analysis inside the page and read the open message. This is the only site the extension can reach. |
+| `storage` | Keep the cache, contact book, exclusions and language locally. |
+
+The extension does **not** request access to your tabs, history, bookmarks, downloads, or any other
+site.
+
+## What the extension never does
+
+It does not act on your mail: no deleting, no blocking, no moving, no automatic replies, no
+reporting. It displays nothing outside Gmail. And it never states that a message is safe — at most
+that no known signal was detected, which is not the same claim.
+
+## Selling, sharing, training
+
+Since no data is transmitted, no data is sold, shared with third parties, used for advertising, or
+used to train any model. None of that would be possible without infrastructure that does not exist.
+
+## Verify rather than trust
+
+The source code is public, and on a page like this one that is the only argument worth anything. Two
+places to start reading:
+
+- `src/adapters/gmail/view-om-source.ts` — the project's single network call;
+- `src/adapters/gmail/raw-cache.ts` and `src/adapters/storage/` — everything written to disk.
+
+## Changes
+
+Any change to this policy will be published on this page, with its date. Should a future version
+ever transmit anything outside your browser, it would be announced here beforehand and would remain
+subject to your consent.
+
+## Contact
+
+Through an issue on the project's public repository.

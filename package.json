@@ -2,6 +2,7 @@
   "name": "decodeur-arnaques-email",
   "version": "0.2.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "description": "Extension Chrome qui explique les techniques de fraude detectees dans l'e-mail ouvert",
   "scripts": {
