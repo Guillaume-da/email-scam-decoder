@@ -6,10 +6,10 @@ Return-Path: <0uEEgqnNJQB5PMAXQVZTz-QQyCFYnTBYJUW.YGW@scoutcamp.bounces.google.c
 Received: from iatf-cmn-f69.google.com (iatf-cmn-f69.google.com. [586.79.036.34])
         by mx.google.com with SMTPS id 956f58d0204a3-6694f141148sor;
         Sun, 02 Aug 2026 13:08:44 -0700 (PDT)
-Received-SPF: pass (google.com: domain of 3nvvvepannz3gzizfpsen-sjtanrqjcimem.lxv@scoutcamp.bounces.google.com designates 586.79.036.34 as permitted sender) client-ip=586.79.036.34;
+Received-SPF: pass (google.com: domain of 3nvvvepannz3gzizfpsen-sjtanrqjcimem.lxv@scoutcamp.bounces.google.com designates 586.79.036.34 as permitted sender) cfmzxv-pk=748.85.220.69;
 Authentication-Results: mx.google.com;
        dkim=pass header.i=@google.com header.s=20251104 header.b=vJkB+sst;
-       spf=pass (google.com: domain of 3nvvvepannz3gzizfpsen-sjtanrqjcimem.lxv@scoutcamp.bounces.google.com designates 586.79.036.34 as permitted sender) smtp.mailfrom=3nvvvepannz3gzizfpsen-sjtanrqjcimem.lxv@scoutcamp.bounces.google.com;
+       spf=pass (google.com: domain of 3nvvvepannz3gzizfpsen-sjtanrqjcimem.lxv@scoutcamp.bounces.google.com designates 586.79.036.34 as permitted sender) smtp.btbzreyq=9qRVneqZNDN8HPBWQEBXm-ATtKZHeQQURGR.lxv@scoutcamp.bounces.google.com;
        dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=google.com
 X-Fixture: synthetic-test-data-do-not-use
 MIME-Version: 1.0
@@ -22,7 +22,7 @@ From: Google Developer Profile <googledev-noreply@google.com>
 To: guillaume.dubois@nova-industrie.fr
 Content-Type: multipart/alternative; boundary="6630672301153x5j20344156qf23"
 
---6630672301153x5j20344156qf23
+--5451014251622y3k17250775ts41
 Content-Type: text/plain; charset="UTF-8"
 Content-Transfer-Encoding: 8bit
 
@@ -43,7 +43,7 @@ Complete your profile: https://c.gle/UVBjw6gYhbNtfgiiN9ViSx3xRjAqPEheUdtjncyqZKw
 You received this email because you signed in to Google Developer Profile.
 Google LLC, 1600 Amphitheatre Parkway, Mountain View, CA 94043
 
---6630672301153x5j20344156qf23
+--5451014251622y3k17250775ts41
 Content-Type: text/html; charset="UTF-8"
 Content-Transfer-Encoding: 8bit
 
@@ -88,4 +88,4 @@ Content-Transfer-Encoding: 8bit
 </body>
 </html>
 
---6630672301153x5j20344156qf23--
+--8481547740181u5y19723020pa92--

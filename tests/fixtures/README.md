@@ -63,8 +63,9 @@ Quatre fixtures ont changé de nom et de dossier, le dossier suivant la règle p
   par jeu de caractères déclaré. **Les lire en octets, jamais avec un décodage UTF-8.**
 - **En-tête marqueur** : chaque fixture porte `X-Fixture: synthetic-test-data-do-not-use`.
   Aucune règle ne doit le lire ; il sert à identifier ces messages s'ils sortent du dépôt.
-- **Adresses IP** : uniquement des plages de documentation (RFC 5737 — `192.0.2.0/24`,
-  `198.51.100.0/24`, `203.0.113.0/24`).
+- **Adresses IP** : plages de documentation (RFC 5737 — `192.0.2.0/24`, `198.51.100.0/24`,
+  `203.0.113.0/24`) pour tout ce qui est synthétique. Les fixtures tirées de courrier réel gardent
+  les IP d'infrastructure de l'expéditeur ; voir la section sur l'anonymisation plus bas.
 - **Domaines attaquants** : chaînes fictives avec des TLD réalistes (`.top`, `.icu`, `.xyz`),
   jamais contactées puisque l'analyse est hors ligne.
 - **Domaines punycode** : ce sont de **vraies** valeurs, vérifiées par décodage —
@@ -106,6 +107,35 @@ mauvaise raison.
 Vérifier aussi les **commentaires du code et les ADR** : un jeton copié pour illustrer un cas y
 survit au nettoyage des fixtures. Et si le dépôt a déjà été committé, le nettoyage de l'arbre de
 travail ne suffit pas — l'historique porte encore les valeurs.
+
+#### Ne pas partir d'une liste de jetons écrite à la main
+
+C'est la leçon de la première tentative, qui a laissé passer la moitié de ce qu'elle prétendait
+retirer. **Garder l'export d'origine et en extraire les candidats** : tout ce qui reste identique
+entre la fixture et le vrai message est un résidu, par construction. Une liste écrite à la main ne
+contient que ce qu'on a pensé à chercher.
+
+Quatre pièges, tous rencontrés :
+
+- **La casse.** `git log -S 'nm60640…'` rend zéro quand le fichier porte `NM60640…`. Chercher et
+  remplacer **sans tenir compte de la casse**, et vérifier de même.
+- **Le quoted-printable.** L'export d'origine encode `=` en `=3D` et coupe les longues lignes par
+  `=\r\n`. Un jeton présent des deux côtés n'y est pas *littéralement* : extraire les candidats
+  **aussi depuis une version décodée**.
+- **Les fins de ligne.** Lire et écrire en **binaire**. Une lecture en mode texte convertit les
+  CRLF et le corpus cesse de représenter le format sur le fil.
+- **Le vocabulaire structurel.** Un masquage trop gourmand a transformé `multipart/alternative` en
+  charabia et cassé la structure MIME. Un identifiant mélange presque toujours chiffres et lettres ;
+  `Content-Disposition` et `alternative` n'en sont pas.
+
+#### Adresses IP
+
+Les messages **synthétiques** n'utilisent que les plages de documentation RFC 5737. Les fixtures
+dérivées de courrier réel gardent en revanche les **IP d'infrastructure de l'expéditeur** — Google,
+SendGrid, SES, LinkedIn, GitHub. Elles sont publiques, ne désignent personne, et les remplacer
+retirerait le réalisme qui fait l'intérêt de ces fixtures pour la catégorie `B`. Ce qui doit
+disparaître, ce sont les identifiants de **remise** : sauts internes du fournisseur, identifiants de
+file, enveloppes VERP.
 
 ## Contrat de test
 
