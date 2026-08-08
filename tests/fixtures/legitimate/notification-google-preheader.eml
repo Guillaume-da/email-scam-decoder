@@ -6,10 +6,10 @@ Return-Path: <0uEEgqnNJQB5PMAXQVZTz-QQyCFYnTBYJUW.YGW@scoutcamp.bounces.google.c
 Received: from iatf-cmn-f69.google.com (iatf-cmn-f69.google.com. [586.79.036.34])
         by mx.google.com with SMTPS id 956f58d0204a3-6694f141148sor;
         Sun, 02 Aug 2026 13:08:44 -0700 (PDT)
-Received-SPF: pass (google.com: domain of 3nvvvepannz3gzizfpsen-sjtanrqjcimem.lxv@scoutcamp.bounces.google.com designates 586.79.036.34 as permitted sender) cfmzxv-pk=748.85.220.69;
+Received-SPF: pass (google.com: domain of 3nvvvepannz3gzizfpsen-sjtanrqjcimem.lxv@scoutcamp.bounces.google.com designates 586.79.036.34 as permitted sender) client-ip=586.79.036.34;
 Authentication-Results: mx.google.com;
        dkim=pass header.i=@google.com header.s=20251104 header.b=vJkB+sst;
-       spf=pass (google.com: domain of 3nvvvepannz3gzizfpsen-sjtanrqjcimem.lxv@scoutcamp.bounces.google.com designates 586.79.036.34 as permitted sender) smtp.btbzreyq=9qRVneqZNDN8HPBWQEBXm-ATtKZHeQQURGR.lxv@scoutcamp.bounces.google.com;
+       spf=pass (google.com: domain of 3nvvvepannz3gzizfpsen-sjtanrqjcimem.lxv@scoutcamp.bounces.google.com designates 586.79.036.34 as permitted sender) smtp.mailfrom=3nvvvepannz3gzizfpsen-sjtanrqjcimem.lxv@scoutcamp.bounces.google.com;
        dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=google.com
 X-Fixture: synthetic-test-data-do-not-use
 MIME-Version: 1.0

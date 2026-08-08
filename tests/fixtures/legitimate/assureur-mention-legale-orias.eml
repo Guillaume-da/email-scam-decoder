@@ -13,8 +13,8 @@ Authentication-Results: mx.google.com;
        dmarc=pass (p=NONE sp=NONE dis=NONE) header.from=communication.malakoffhumanis.com
 X-Fixture: synthetic-test-data-do-not-use
 X-KumoRef: eyJfQF8iOiAiXFxcXF8vIiwgInJlY2lwaWVudCI6ICJndWlsbGF1bWUuZHVib2lzQG5vdmEtaW5kdXN0cmllLmZyIn0=
-Subject: =?UTF-8?q?V=Y5=N1ucaepuk_izg_nfwqw_aggpjcpd_gm_efu_anfkcair_ynpwyw?=
-	=?UTF-8?q?=U4=X1k_wzs_Lnqtjgji_Zwhzjwu?=
+Subject: =?UTF-8?q?D=C3=A9couvrez_les_aides_sociales_et_les_services_propos?=
+	=?UTF-8?q?=C3=A9s_par_Malakoff_Humanis?=
 From: "Malakoff Humanis" <communication@communication.malakoffhumanis.com>
 Date: Thu, 30 Jul 2026 10:32:03 +0100
 To: <guillaume.dubois@nova-industrie.fr>
@@ -22,9 +22,9 @@ Reply-To: "Noreply" <Noreply@communication.malakoffhumanis.com>
 MIME-Version: 1.0
 X-mailer: nlserver, Build 6.7.0
 Message-ID: <RS77127DA13977P2568zfsxc4e_eca_jzsj9@communication.malakoffhumanis.com>
-Content-Type: multipart/alternative; boundary="----=_HvicNexw_311_79U860V5"
+Content-Type: multipart/alternative; boundary="----=_PpstJuzf_280_33R259N2"
 
-------=_CtvjMpxe_515_99H414L6
+------=_PpstJuzf_280_33R259N2
 Content-Type: text/plain; charset="UTF-8"
 Content-Transfer-Encoding: 8bit
 
@@ -45,13 +45,13 @@ Comment en bénéficier ?
 À bientôt,
 Malakoff Humanis
 
-------=_CtvjMpxe_515_99H414L6
+------=_PpstJuzf_280_33R259N2
 Content-Type: text/html; charset="UTF-8"
 Content-Transfer-Encoding: 8bit
 
 <html><body>
 <table width="700" align="center"><tr><td>
-<a href="https://m.communication.malakoffhumanis.com/nl/jsp/m.jsp?v=bTwhG6tTKrS9KPjJNEbLce%2K%1Q"><font color="#15C" size="1">consultez la version en ligne</font></a>
+<a href="https://m.communication.malakoffhumanis.com/nl/jsp/m.jsp?c=kTvmR4pWNuL7DXsQBMjPht%9C%9P"><font color="#15C" size="1">consultez la version en ligne</font></a>
 </td></tr>
 <tr><td>
 <img border="0" src="https://t.communication.malakoffhumanis.com/res/img/Y7PB07AGN1TH31L5V5S2W820GR53YH90.png" width="700" height="180" alt="Malakoff Humanis">
@@ -83,4 +83,4 @@ délégué à la protection des données : <a href="mailto:dpo@malakoffhumanis.c
 </table>
 </body></html>
 
-------=_CtvjMpxe_515_99H414L6--
+------=_PpstJuzf_280_33R259N2--
