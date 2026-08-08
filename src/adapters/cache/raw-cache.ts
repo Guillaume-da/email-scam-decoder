@@ -67,9 +67,22 @@ function toEntry(value: unknown): Entry | null {
   return { at, bytes };
 }
 
+/**
+ * Un index sans prototype.
+ *
+ * Les clés viennent de `storage.local` et servent d'index dans un objet. Sur un objet ordinaire,
+ * `index['__proto__'] = entry` ne crée pas de propriété : il change le prototype. Seule l'extension
+ * écrit ce stockage, donc rien de tout cela n'est atteignable par un message — mais c'est un
+ * invariant qui tient à la fenêtre d'à côté, et le supprimer coûte un appel.
+ */
+function emptyIndex(): Index {
+  return Object.create(null) as Index;
+}
+
 function parseIndex(value: unknown): Index {
-  if (typeof value !== 'object' || value === null) return {};
-  const index: Index = {};
+  const index = emptyIndex();
+  if (typeof value !== 'object' || value === null) return index;
+
   for (const [key, raw] of Object.entries(value as Record<string, unknown>)) {
     const entry = toEntry(raw);
     if (entry !== null) index[key] = entry;
@@ -149,7 +162,7 @@ function loadIndex(): Promise<Index> {
       await forgetLegacyCache(stored);
       return parseIndex(stored[INDEX_KEY]);
     })
-    .catch(() => ({}) as Index);
+    .catch(() => emptyIndex());
   return indexPromise;
 }
 
@@ -260,7 +273,7 @@ export function watchForErase(): () => void {
     if (area !== 'local' || !(INDEX_KEY in changes)) return;
     if (changes[INDEX_KEY]?.newValue !== undefined) return;
     memory.clear();
-    indexPromise = Promise.resolve({});
+    indexPromise = Promise.resolve(emptyIndex());
   };
 
   browser.storage.onChanged.addListener(handler);
@@ -277,7 +290,7 @@ export async function clearCache(): Promise<void> {
   memory.clear();
   const index = await loadIndex();
   const keys = Object.keys(index);
-  indexPromise = Promise.resolve({});
+  indexPromise = Promise.resolve(emptyIndex());
   await browser.storage.local.remove([
     ...keys.map((key) => CACHE_PREFIX + key),
     INDEX_KEY,
