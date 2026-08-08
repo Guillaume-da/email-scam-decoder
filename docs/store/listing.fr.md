@@ -60,6 +60,10 @@ Un onglet technique donne les résultats SPF, DKIM et DMARC, le détail des lien
 contribution de chaque signal au score. Une page d'options contient le glossaire complet des
 techniques, consultable hors contexte.
 
+La même page accepte un message enregistré au format .eml, pour l'examiner avec les mêmes règles.
+Utile pour un courrier reçu ailleurs que dans Gmail. Le fichier est lu sur votre machine et n'est
+pas conservé ; ce n'est pas une surveillance de la boîte d'où il vient.
+
 56 RÈGLES, HUIT FAMILLES
 
 Usurpation de l'expéditeur — le nom affiché dit « Banque », l'adresse dit autre chose.

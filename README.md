@@ -42,6 +42,12 @@ prévues et `E10` écartée, que le glossaire liste pour ne pas laisser croire �
 
 <img src="docs/screenshots/glossaire.png" alt="Glossaire de la page d'options : recherche, compte de combines, et les fiches A1 à A3 détaillées" width="860">
 
+La même page permet de **déposer un message enregistré** (`.eml`) pour l'examiner : mêmes règles,
+même volet, aucune requête réseau, et le fichier n'est pas conservé. C'est la voie pour un courrier
+venu d'une boîte que l'extension ne lit pas — un examen ponctuel sur un fichier que vous avez
+exporté, pas une surveillance de cette boîte. Voir
+[`docs/adr/019-import-eml-manuel.md`](docs/adr/019-import-eml-manuel.md).
+
 > Ces captures sont **produites par le projet**, pas retouchées : `npm run build:screenshots` fait
 > passer une fixture du corpus au moteur et rend l'interface réelle avec la feuille de style du
 > paquet. Les valeurs affichées — niveau, signaux, preuves — sortent de `analyzeEmail`. Si une règle
@@ -162,6 +168,14 @@ Aucune permission d'accès aux onglets, à l'historique, ni au réseau tiers.
 - Deux règles du catalogue restent à l'état de projet : `C10` (TLD à risque) et `C14` (QR code dans
   une image). La seconde exigerait une requête réseau, que le principe de localité interdit.
 - `E10` (qualité de langue) est écartée : le critère produit des biais et beaucoup de faux positifs.
+
+**Un seul webmail.** L'analyse automatique ne fonctionne que sur Gmail. Outlook Web a été mesuré et
+écarté : son plan de données n'est pas authentifié par les cookies mais par un jeton OAuth que seule
+sa page détient, et le reprendre reviendrait à usurper le client de Microsoft — les endpoints
+répondent 401 avec les seuls cookies de session. Il n'existe pas d'équivalent du « Afficher
+l'original » de Gmail. Le raisonnement complet et les mesures sont dans
+[`docs/adr/018-acces-message-outlook.md`](docs/adr/018-acces-message-outlook.md) ; l'import manuel
+d'un `.eml` est ce qui reste, et il suffit pour examiner un message précis.
 
 **Ce que le calibrage ne garantit pas.** Les poids tiennent sur 94 messages, dont 29 légitimes, en
 grande majorité synthétiques. La campagne anti-faux-positifs de la phase 6 a déjà fait tomber cinq
