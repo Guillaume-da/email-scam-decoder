@@ -35,7 +35,7 @@
  * — hauteur anormale et grands espaces blancs, signalés au premier essai réel. `contain` coupe le
  * lien de mise en page avec la page hôte.
  */
-:host(decodeur-arnaques) {
+:host(email-scam-decoder-pill) {
   margin: 8px 0;
   contain: layout style;
 }
@@ -48,7 +48,7 @@
  * laquelle les deux racines existent séparément, et non un simple choix d'organisation — un seul
  * hôte ne peut pas être à la fois confiné et ancré à la fenêtre.
  */
-:host(decodeur-arnaques-volet) {
+:host(email-scam-decoder-panel) {
   contain: style;
 }
 

@@ -226,7 +226,7 @@ export async function startUi(ctx: ContentScriptContext): Promise<void> {
    * signal sélectionné et la position de défilement.
    */
   const dock = await createShadowRootUi(ctx, {
-    name: 'decodeur-arnaques-volet',
+    name: 'email-scam-decoder-panel',
     position: 'inline',
     anchor: document.body,
     append: 'last',
@@ -270,7 +270,7 @@ export async function startUi(ctx: ContentScriptContext): Promise<void> {
     setState({ status: 'loading' });
 
     ui = await createShadowRootUi(ctx, {
-      name: 'decodeur-arnaques',
+      name: 'email-scam-decoder-pill',
       position: 'inline',
       anchor,
       /**
