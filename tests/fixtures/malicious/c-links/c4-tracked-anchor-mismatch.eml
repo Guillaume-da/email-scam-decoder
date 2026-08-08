@@ -1,0 +1,40 @@
+Delivered-To: guillaume.dubois@nova-industrie.fr
+Received: by 2002:a05:6402:1d4c:b0:5a1:9f2c:8e11 with SMTP id
+        dz12csp1284917edb; Wed, 05 Aug 2026 09:12:44 -0700 (PDT)
+X-Received: by 2002:a17:906:c4b:b0:a5f:1c2d:9911 with SMTP id
+        s11-20020a1709060c4b00b00a5f1c2d9911mr8842194ejf.7.1754400000;
+        Wed, 05 Aug 2026 09:12:44 -0700 (PDT)
+Return-Path: <bounces+88213@sendgrid.net>
+Received: from o3.ct.sendgrid.net (o3.ct.sendgrid.net. [198.51.100.44])
+        by mx.google.com with ESMTPS id k7-20020a509f07000000b0053e2c118e2csi;
+        Wed, 05 Aug 2026 09:12:44 -0700 (PDT)
+Received-SPF: pass (google.com: see below) client-ip=198.51.100.44;
+Authentication-Results: mx.google.com;
+       dkim=pass header.i=@sendgrid.net header.s=selector1 header.b=Rt4Nq8Wc;
+       spf=pass (google.com: domain of bounces+88213@sendgrid.net designates 198.51.100.44 as permitted sender) smtp.mailfrom=bounces+88213@sendgrid.net;
+       dmarc=pass (p=NONE sp=NONE dis=NONE) header.from=alertes-diffusion-31.xyz
+X-Fixture: synthetic-test-data-do-not-use
+From: "Service Client" <alerte@alertes-diffusion-31.xyz>
+To: Guillaume Dubois <guillaume.dubois@nova-industrie.fr>
+Date: Wed, 05 Aug 2026 09:12:44 -0700
+Subject: Verification de votre espace bancaire
+Message-ID: <c4bis.7741@alertes-diffusion-31.xyz>
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="----=_Part_ALT_7741"
+
+------=_Part_ALT_7741
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+Verification requise. Rendez-vous sur www.banque-meridien.fr/espace-client
+
+------=_Part_ALT_7741
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+<html><body><p>Bonjour,</p>
+<p>Une verification est requise sur votre espace.</p>
+<p><a href="https://u4471.ct.sendgrid.net/ls/click?url=https%3A%2F%2Fespace-meridien-verif.icu%2Flog&amp;upn=abc123">www.banque-meridien.fr/espace-client</a></p>
+<p>Merci de votre confiance.</p></body></html>
+
+------=_Part_ALT_7741--

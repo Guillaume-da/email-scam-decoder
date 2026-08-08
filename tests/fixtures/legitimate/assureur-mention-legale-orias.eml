@@ -1,0 +1,86 @@
+Delivered-To: guillaume.dubois@nova-industrie.fr
+X-Received: by 8424:q30:043a:k8i:i0:004:1t13:qn0g with SMTP id
+        2b4z81p8212n9-54705ds30n2fe33123892r6.25.1785403925834;
+        Thu, 30 Jul 2026 02:32:05 -0700 (PDT)
+Return-Path: <bounce@communication.malakoffhumanis.com>
+Received: from mail20.giesi2m.net (mail20.giesi2m.net. [818.930.920.91])
+        by mx.google.com with ESMTPS id 5b1f17b1804b1-49800ea28d5si;
+        Thu, 30 Jul 2026 02:32:05 -0700 (PDT)
+Received-SPF: pass (google.com: domain of bounce@communication.malakoffhumanis.com designates 818.930.920.91 as permitted sender) client-ip=818.930.920.91;
+Authentication-Results: mx.google.com;
+       dkim=pass header.i=@communication.malakoffhumanis.com header.s=giesi2m header.b="S/P22TQD";
+       spf=pass (google.com: domain of bounce@communication.malakoffhumanis.com designates 818.930.920.91 as permitted sender) smtp.mailfrom=bounce@communication.malakoffhumanis.com;
+       dmarc=pass (p=NONE sp=NONE dis=NONE) header.from=communication.malakoffhumanis.com
+X-Fixture: synthetic-test-data-do-not-use
+X-KumoRef: eyJfQF8iOiAiXFxcXF8vIiwgInJlY2lwaWVudCI6ICJndWlsbGF1bWUuZHVib2lzQG5vdmEtaW5kdXN0cmllLmZyIn0=
+Subject: =?UTF-8?q?D=C3=A9couvrez_les_aides_sociales_et_les_services_propos?=
+	=?UTF-8?q?=C3=A9s_par_Malakoff_Humanis?=
+From: "Malakoff Humanis" <communication@communication.malakoffhumanis.com>
+Date: Thu, 30 Jul 2026 10:32:03 +0100
+To: <guillaume.dubois@nova-industrie.fr>
+Reply-To: "Noreply" <Noreply@communication.malakoffhumanis.com>
+MIME-Version: 1.0
+X-mailer: nlserver, Build 6.7.0
+Message-ID: <RS77127DA13977P2568zfsxc4e_eca_jzsj9@communication.malakoffhumanis.com>
+Content-Type: multipart/alternative; boundary="----=_SmukCddw_688_12V916J7"
+
+------=_SmukCddw_688_12V916J7
+Content-Type: text/plain; charset="UTF-8"
+Content-Transfer-Encoding: 8bit
+
+Bénéficiez de nos solutions d’accompagnement social individuel
+
+Bonjour,
+
+Parce que certains moments de vie nécessitent plus qu’une assurance, Malakoff Humanis est à vos côtés en cas de difficultés personnelles, familiales ou financières.
+
+Nos conseillers sont à votre écoute pour vous orienter vers les solutions adaptées à votre situation et, selon vos besoins, vers une aide financière (1).
+
+Comment en bénéficier ?
+
+	- https://univers.malakoffhumanis.com/api/public/medias/51nng52v-6886-044z-q872-00jc0bv9178n.pdf Téléchargez la documentation pour découvrir en détail les dispositifs de soutien proposés par Malakoff Humanis (aides financière, services dédiés…).
+	- Contactez nos conseillers en action sociale au 3996 du lundi au vendredi.
+	- Échangez en toute confidentialité avec un conseiller qui étudiera votre situation.
+
+À bientôt,
+Malakoff Humanis
+
+------=_SmukCddw_688_12V916J7
+Content-Type: text/html; charset="UTF-8"
+Content-Transfer-Encoding: 8bit
+
+<html><body>
+<table width="700" align="center"><tr><td>
+<a href="https://m.communication.malakoffhumanis.com/nl/jsp/m.jsp?c=kTvmR4pWNuL7DXsQBMjPht%9C%9P"><font color="#15C" size="1">consultez la version en ligne</font></a>
+</td></tr>
+<tr><td>
+<img border="0" src="https://t.communication.malakoffhumanis.com/res/img/Y7PB07AGN1TH31L5V5S2W820GR53YH90.png" width="700" height="180" alt="Malakoff Humanis">
+<p>Bonjour,</p>
+<p>Parce que certains moments de vie nécessitent plus qu’une assurance, Malakoff Humanis est à vos côtés
+en cas de difficultés personnelles, familiales ou financières.</p>
+<p><a href="https://univers.malakoffhumanis.com/api/public/medias/51nng52v-6886-044z-q872-00jc0bv9178n.pdf" target="_blank" style="text-decoration: none; color: #FFFFFF">Je télécharge la documentation</a></p>
+</td></tr>
+<tr><td>
+<a href="http://www.malakoffhumanis.com" target="_blank" style="color:#E2250C; text-decoration: none"><span class="site"><b>malakoffhumanis.com</b></span></a>
+<a href="https://www.facebook.com/FondationMalakoffHumanisHandicap/" target="blank"><img border="0" src="https://t.communication.malakoffhumanis.com/res/img/7R15773X23QL1JF23M440816N94XJ17J.png" width="35" height="35" alt="Facebook"></a>
+<a href="https://www.linkedin.com/company/malakoff-humanis/" target="blank"><img border="0" src="https://t.communication.malakoffhumanis.com/res/img/821T1B8QG7PS8H0CT993CC5HY7MN4431.png" width="35" height="35" alt="LinkedIn"></a>
+<a href="https://x.com/malakoffhumanis" target="blank"><img border="0" src="https://t.communication.malakoffhumanis.com/res/img/36Z0MN1083H6M0SANMJ0945237R7QQDL.png" width="35" height="35" alt="X"></a>
+<a href="https://www.tiktok.com/@malakoffhumanis" target="blank"><img border="0" src="https://t.communication.malakoffhumanis.com/res/img/A25X76609438483579WBVK4RKX09H83B.png" width="35" height="35" alt="TikTok"></a>
+</td></tr>
+<tr><td style="font-size: 10px; color: #000000; font-family: arial; line-height: 12px" align="left">
+ASSOCIATION DE MOYENS ASSURANCE DE PERSONNES (AMAP)&nbsp;:&nbsp;Association régie par la loi du 1<sup>er</sup> juillet 1901
+- 21 rue Laffitte, 75009 Paris - SIREN&nbsp;:&nbsp;840&nbsp;599&nbsp;930&nbsp;- N° Orias&nbsp;:&nbsp;19000811 -
+<a href="http://t.communication.malakoffhumanis.com/r/?id=c8v8ya532,50jzm617,13776n14" target="_blank">www.orias.fr</a>
+<br>
+Un organisme du groupe Malakoff Humanis - Siège&nbsp;:&nbsp;21 rue Laffitte, 75009&nbsp;Paris -
+<a href="http://t.communication.malakoffhumanis.com/r/?id=b8r8ky190,85abn424,46190y57" target="_blank">malakoffhumanis.com</a>
+<br>
+Conformément au règlement général sur la protection des données, vous pouvez exercer vos droits auprès de notre
+délégué à la protection des données : <a href="mailto:dpo@malakoffhumanis.com" target="_blank">dpo@malakoffhumanis.com</a>
+<br>
+<a href="https://preferencescommunication.malakoffhumanis.com/gpr" target="_blank" style="color: #000000"><font color="#414141" style="font-size: 10px; font-family: Arial, Helvetica">Gérer mes préférences de communication</font></a>
+</td></tr>
+</table>
+</body></html>
+
+------=_SmukCddw_688_12V916J7--

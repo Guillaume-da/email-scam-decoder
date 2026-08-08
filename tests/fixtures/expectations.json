@@ -1729,6 +1729,62 @@
         "max": "aucun"
       },
       "notes": "Recu Stripe authentique pour un abonnement Anthropic, releve en usage reel : Suspect, quatre signaux, score 69. C7 signalait 58.email.stripe.com contenant pay.stripe.com — meme domaine enregistrable des deux cotes, donc rien de deguise. C5 signalait stripe.com, absent du catalogue de marques alors que Stripe encaisse pour une part considerable du commerce en ligne. C5 signalait aussi l adresse d une image : la partie texte generee rend les images sous la forme illustration [https://.../illustration.png] et le balayage des URL nues y voyait un lien. A7 signalait email.amazonses.com, qui figure pourtant dans la liste des ESP que la regle ne consultait pas."
+    },
+    {
+      "file": "malicious/c-links/c4-tracked-anchor-mismatch.eml",
+      "primaryRule": "C4",
+      "expectedRules": [
+        "C4",
+        "C5",
+        "C7"
+      ],
+      "forbiddenRules": [],
+      "expectedLevel": {
+        "min": "danger"
+      },
+      "notes": "Contre-partie de assureur-mention-legale-orias : meme forme — une ancre qui annonce une adresse, un href qui passe par un routeur — mais le routeur encode la destination, et elle n appartient ni a l expediteur ni a la marque annoncee. C4 compare desormais la destination effective, ce qui lui fait gagner ce cas au moment ou elle perd celui du routeur opaque."
+    },
+    {
+      "file": "legitimate/assureur-mention-legale-orias.eml",
+      "primaryRule": null,
+      "expectedRules": [],
+      "forbiddenRules": [
+        "A1",
+        "A2",
+        "A3",
+        "A4",
+        "A5",
+        "A6",
+        "A7",
+        "B1",
+        "B2",
+        "B3",
+        "B5",
+        "C1",
+        "C3",
+        "C4",
+        "C5",
+        "C6",
+        "C7",
+        "C8",
+        "C9",
+        "C11",
+        "C13",
+        "C15",
+        "H1",
+        "H2",
+        "H7",
+        "E2",
+        "E5",
+        "F1",
+        "F4",
+        "F5",
+        "F6"
+      ],
+      "expectedLevel": {
+        "max": "aucun"
+      },
+      "notes": "Lettre d information authentique d un assureur, relevee en usage reel : Suspect, score 45 sur le seul C4. La mention legale obligatoire cite le registre des intermediaires en assurance, ancre www.orias.fr, et le lien passe par le compteur de clics de l expediteur, t.communication.malakoffhumanis.com, dont la destination est derriere un identifiant opaque. La regle affirmait que le lien menait ailleurs alors qu elle ignore ou il mene."
     }
   ]
 }
