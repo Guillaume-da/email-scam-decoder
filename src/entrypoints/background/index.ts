@@ -5,6 +5,8 @@ import { loadPreferences } from '../../adapters/storage/preferences';
 import { analyzeEmail } from '../../core/engine';
 import { binaryStringToBytes } from '../../core/parsing/bytes';
 import { parseEmail } from '../../core/parsing/parse-email';
+import { parseAnalyzeRequest } from '../../core/messages/schema';
+import type { ValidatedAnalyzeRequest } from '../../core/messages/schema';
 import { EXPLANATIONS } from '../../core/knowledge/explanations';
 import type { Explanation } from '../../core/knowledge/explanations';
 import type { Locale } from '../../core/knowledge/locale';
@@ -86,7 +88,7 @@ function summarizeAssessment(outcome: ReturnType<typeof analyzeEmail>): Assessme
   };
 }
 
-async function handleAnalyze(request: AnalyzeRequest): Promise<AnalyzeResponse> {
+async function handleAnalyze(request: ValidatedAnalyzeRequest): Promise<AnalyzeResponse> {
   const startedAt = performance.now();
   try {
     const email = await parseEmail(binaryStringToBytes(request.rawBinary));
@@ -127,11 +129,17 @@ async function handleAnalyze(request: AnalyzeRequest): Promise<AnalyzeResponse> 
 
 export default defineBackground(() => {
   browser.runtime.onMessage.addListener(
-    (message: unknown, _sender: unknown, sendResponse: (response: AnalyzeResponse) => void) => {
-      const request = message as Partial<AnalyzeRequest> | null;
-      if (request?.type === 'analyze') {
-        void handleAnalyze(request as AnalyzeRequest).then(sendResponse);
-      }
+    (message: unknown, sender: unknown, sendResponse: (response: AnalyzeResponse) => void) => {
+      // L'expéditeur d'abord. `runtime.onMessage` ne reçoit que les contextes de cette extension —
+      // le manifeste ne déclare pas `externally_connectable` — mais le vérifier est plus court que
+      // de le redémontrer à chaque relecture, et survivra à un manifeste qui changerait.
+      const fromThisExtension = (sender as { id?: string } | null)?.id === browser.runtime.id;
+
+      // Puis la forme. Le champ `origin` décide seul d'une écriture persistante dans le carnet de
+      // contacts : il se valide, il ne se suppose pas. `handleAnalyze` ne voit plus que du validé.
+      const request = fromThisExtension ? parseAnalyzeRequest(message) : null;
+      if (request !== null) void handleAnalyze(request).then(sendResponse);
+
       // Toujours `true` : la réponse est asynchrone, et le canal doit rester ouvert le temps du
       // parsing. Un `false` le refermerait avant que `sendResponse` ne soit appelé.
       return true;
