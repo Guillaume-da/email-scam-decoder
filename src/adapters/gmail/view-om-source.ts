@@ -1,10 +1,12 @@
-import { unwrapViewOm } from '../../core/message-source/unwrap-view-om';
+import { readCached, throttle, writeCached } from '../cache/raw-cache';
 import { binaryStringToBytes, bytesToBinaryString } from '../../core/parsing/bytes';
 import { MessageAccessError } from '../../types/message-source';
 import type { MessageSource, RawMessage } from '../../types/message-source';
-import { findOpenMessage } from './dom-probe';
+import type { OpenMessage } from '../../types/webmail-adapter';
+import type { GmailTarget } from './dom-probe';
+import { GMAIL_HOST } from './dom-probe';
 import { forgetIk, resolveIk } from './ik';
-import { cacheKey, readCached, throttle, writeCached } from './raw-cache';
+import { unwrapViewOm } from './unwrap-view-om';
 
 /**
  * Option A — requête same-origin vers « Afficher l'original ».
@@ -17,27 +19,31 @@ export const VIEW_OM_SOURCE_ID = 'gmail-view-om';
 
 function buildUrl(accountIndex: string, ik: string, permMsgId: string): string {
   const params = new URLSearchParams({ ui: '2', ik, view: 'om', permmsgid: permMsgId });
-  return `https://mail.google.com/mail/u/${accountIndex}/?${params.toString()}`;
+  return `https://${GMAIL_HOST}/mail/u/${accountIndex}/?${params.toString()}`;
 }
 
-export function createViewOmSource(): MessageSource {
+/**
+ * La source reçoit le message désigné, elle ne le cherche plus elle-même.
+ *
+ * Auparavant elle relisait le DOM de son côté, après que le point de montage l'avait déjà lu : deux
+ * lectures séparées par un `await`, dans une page que Gmail réécrit en continu. Rien ne garantissait
+ * qu'elles voient le même message, et le §2.2 interdit d'attribuer à un message les preuves d'un
+ * autre.
+ */
+export function createViewOmSource(message: OpenMessage<GmailTarget>): MessageSource {
+  const target = message.locator;
+  // Une seule clé pour le cache et pour l'identité du message côté interface : deux formes
+  // finiraient par diverger, et c'est précisément une confusion de clés que l'on corrige ici.
+  const key = message.messageKey;
+
   return {
     id: VIEW_OM_SOURCE_ID,
 
     async isAvailable() {
-      return location.hostname === 'mail.google.com' && findOpenMessage() !== null;
+      return location.hostname === GMAIL_HOST;
     },
 
     async getRaw(): Promise<RawMessage> {
-      const target = findOpenMessage();
-      if (!target) {
-        throw new MessageAccessError('no-message-open', 'Aucun message ouvert dans la vue Gmail.');
-      }
-
-      // Une seule clé pour le cache et pour l'identité du message côté interface : deux formes
-      // finiraient par diverger, et c'est précisément une confusion de clés que l'on corrige ici.
-      const key = cacheKey(target.accountIndex, target.permMsgId);
-
       const timings: Record<string, number> = {};
       const clock = () => {
         const start = performance.now();

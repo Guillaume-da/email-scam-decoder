@@ -4,21 +4,14 @@
  * Gmail ne renvoie pas le RFC 822 nu : selon les cas c'est le brut directement, ou une page HTML
  * qui l'enveloppe dans un `<pre>`. Fonction pure et testable — pas de `DOMParser`, pour que le
  * moteur reste utilisable hors navigateur (CLAUDE.md, principe 6).
- */
-
-import { decodeEntities } from '../parsing/entities';
-
-/**
- * Une réponse est déjà brute si elle commence par un champ d'en-tête.
  *
- * La RFC 5322 autorise n'importe quel caractère imprimable hors deux-points dans un nom de champ,
- * `<` compris — un motif littéral prendrait donc `<pre>From: …` pour un en-tête. On s'en tient
- * aux noms réellement émis : lettre initiale, puis lettres, chiffres et tirets.
+ * Vit chez l'adaptateur et non dans `core/` : le format de cette réponse est propre à Gmail. Seule
+ * la reconnaissance d'un message RFC 822, elle, est commune à tous les webmails — voir
+ * `src/core/message-source/rfc822.ts`.
  */
-function looksLikeRfc822(text: string): boolean {
-  const firstLine = text.slice(0, 998).split(/\r?\n/, 1)[0] ?? '';
-  return /^[A-Za-z][A-Za-z0-9-]*:\s/.test(firstLine);
-}
+
+import { looksLikeRfc822 } from '../../core/message-source/rfc822';
+import { decodeEntities } from '../../core/parsing/entities';
 
 export function unwrapViewOm(response: string): string | null {
   const trimmed = response.replace(/^﻿/, '').trimStart();

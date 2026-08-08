@@ -1,4 +1,4 @@
-import { clearCache } from '../gmail/raw-cache';
+import { clearCache } from '../cache/raw-cache';
 import { clearContactBook } from './contact-book';
 import { clearPreferences } from './preferences';
 

@@ -87,7 +87,9 @@ src/
     scoring/          # agrégation findings -> RiskAssessment
     knowledge/        # catalogue pédagogique (textes FR/EN par règle)
   adapters/
+    registry.ts       # quel adaptateur pour quel hôte — le seul endroit qui choisit
     gmail/            # sélecteurs DOM, extraction ids, point d'injection
+    cache/            # cache des bruts, commun à tous les adaptateurs
   ui/                 # composants React partagés
   types/
 tests/

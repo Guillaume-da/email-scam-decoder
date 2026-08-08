@@ -4,6 +4,33 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 Versions selon [SemVer](https://semver.org/lang/fr/) — avant `1.0.0`, une version mineure peut
 changer un comportement.
 
+## Non publié
+
+Préparation de l'adaptateur par webmail annoncé au §5 de `docs/PROJET.md`. Aucune règle ne change,
+aucun webmail n'est ajouté : c'est le point de montage qui cesse de connaître Gmail.
+
+### Modifié
+
+- **Interface `WebmailAdapter`** (`src/types/webmail-adapter.ts`) et registre
+  (`src/adapters/registry.ts`). Gmail en est la seule implémentation
+  (`src/adapters/gmail/adapter.ts`). Le point de montage ne choisit plus rien : il demande
+  l'adaptateur qui reconnaît l'emplacement, et n'importe plus aucun fichier `adapters/gmail/`.
+- **Une seule lecture du DOM par message.** Le point de montage cherchait l'élément d'ancrage et la
+  source recherchait l'identifiant de son côté, séparés par un `await` dans une page que Gmail
+  réécrit en continu. Rien ne garantissait qu'elles voient le même message — le §2.2 interdit
+  d'attribuer à un message les preuves d'un autre.
+- **Clé de cache préfixée par le fournisseur** (`gmail:0:msg-f:…`). Le cache est commun à tous les
+  adaptateurs : la séparation ne peut pas reposer sur le fait que deux webmails ne choisiront jamais
+  la même forme d'identifiant. L'index passe en `raw-index-v3` et **les bruts mis en cache par la
+  0.3.0 sont effacés** au premier démarrage — leurs clés ne sont plus reconstructibles, les laisser
+  reviendrait à abandonner du courrier dans `storage.local` sans date de péremption.
+- **Ligne de confidentialité de la page d'options** : elle nommait Gmail en dur, elle nomme
+  désormais les webmails déclarés au registre, avec l'intitulé exact du menu qui montre le brut.
+- **Rangements.** `unwrap-view-om.ts` quitte `src/core/` pour `src/adapters/gmail/` (le format de la
+  réponse `view=om` est propre à Gmail) ; seule la reconnaissance d'un message RFC 822 reste commune
+  (`src/core/message-source/rfc822.ts`). `raw-cache.ts` quitte `src/adapters/gmail/` pour
+  `src/adapters/cache/`, ce qui supprime l'import de la couche stockage vers l'adaptateur Gmail.
+
 ## 0.3.0 — 2026-08-08
 
 Première version en état d'être soumise au Chrome Web Store. Aucune règle du catalogue ne change :

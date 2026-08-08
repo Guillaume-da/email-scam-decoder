@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { unwrapViewOm } from '../src/core/message-source/unwrap-view-om';
+import { unwrapViewOm } from '../src/adapters/gmail/unwrap-view-om';
 
 const SAMPLE = readFileSync(
   join(__dirname, 'fixtures/malicious/a-identity/a3-reply-to-mismatch.eml'),

@@ -3,16 +3,8 @@ import ReactDOM from 'react-dom/client';
 import { browser } from 'wxt/browser';
 import { createShadowRootUi } from 'wxt/client';
 import type { ContentScriptContext } from 'wxt/client';
-import {
-  detectInterface,
-  findOpenMessage,
-  findOpenMessageElement,
-  looksLikeMessageView,
-  probe,
-} from '../../adapters/gmail/dom-probe';
-import { warmUp, watchForErase } from '../../adapters/gmail/raw-cache';
-import { detectGmailTheme } from '../../adapters/gmail/theme';
-import { createViewOmSource } from '../../adapters/gmail/view-om-source';
+import { warmUp, watchForErase } from '../../adapters/cache/raw-cache';
+import { pickAdapter } from '../../adapters/registry';
 import {
   excludeSender,
   loadPreferences,
@@ -23,6 +15,7 @@ import { DEFAULT_LOCALE, declaredLanguages, resolveLocale } from '../../core/kno
 import { bytesToBinaryString } from '../../core/parsing/bytes';
 import { MessageAccessError } from '../../types/message-source';
 import type { AnalyzeRequest, AnalyzeResponse } from '../../types/messages';
+import type { WebmailAdapter } from '../../types/webmail-adapter';
 import { Banner } from '../../ui/Banner';
 import type { BannerState } from '../../ui/Banner';
 import { AnalysisPanel } from '../../ui/panel/AnalysisPanel';
@@ -35,12 +28,14 @@ import './style.css';
  * service worker, et affiche ce qui revient (ADR 004).
  *
  * L'interface vit dans un Shadow DOM. C'est ce qui garantit l'exigence du §8 — « aucun style qui
- * casse le rendu Gmail » — par isolation et non par prudence : ni Gmail ni la bannière ne peuvent
- * s'atteindre.
+ * casse le rendu du webmail » — par isolation et non par prudence : ni la page ni la bannière ne
+ * peuvent s'atteindre.
+ *
+ * Ce fichier ne nomme aucun webmail. Tout ce qui en dépend passe par le `WebmailAdapter` choisi au
+ * démarrage : c'est ce qui permet d'en ajouter un sans rouvrir le point de montage.
  */
 
 const LOG = '[décodeur]';
-const source = createViewOmSource();
 
 /** Borne un texte destiné à la console. Voir l'appel dans `analyze`. */
 function truncate(text: string, max: number): string {
@@ -197,11 +192,23 @@ async function analyze(rawBinary: string, messageKey: string): Promise<void> {
 }
 
 export async function startUi(ctx: ContentScriptContext): Promise<void> {
+  const found = pickAdapter();
+  if (found === null) {
+    // Ne devrait pas arriver : les `matches` du content script sont dérivés du registre. Si cela
+    // se produit quand même, les deux déclarations ont divergé, et le dire vaut mieux que de
+    // s'arrêter sans un mot.
+    console.warn(`${LOG} aucun adaptateur ne reconnaît ${location.hostname}`);
+    return;
+  }
+  // Retyper plutôt que de s'appuyer sur l'affinement : `render` est une déclaration de fonction,
+  // donc hissée, et le compilateur refuse d'y propager un affinement décidé plus haut.
+  const adapter: WebmailAdapter = found;
+
   // Première ligne de la console, avant toute autre chose : elle répond à la question qui précède
   // toutes les autres quand rien ne s'affiche — le script est-il seulement chargé ?
-  const report = probe();
+  const report = adapter.probe();
   console.info(
-    `${LOG} actif · interface ${detectInterface()} · ` +
+    `${LOG} actif · ${adapter.label} · interface ${adapter.detectInterface()} · ` +
       `sélecteur ${report.selector ?? 'aucun'} · ${report.candidates} message(s), ` +
       `${report.expanded} déplié(s)`,
   );
@@ -217,16 +224,16 @@ export async function startUi(ctx: ContentScriptContext): Promise<void> {
 
   let mountedKey: string | null = null;
   let ui: Awaited<ReturnType<typeof createShadowRootUi>> | null = null;
-  /** Les conteneurs porteurs du thème : Gmail peut changer de thème sans recharger la page. */
+  /** Les conteneurs porteurs du thème : le webmail peut en changer sans recharger la page. */
   const themedContainers = new Set<HTMLElement>();
 
   /**
    * Le volet est monté une fois, à la racine du document, et y reste.
    *
-   * La pastille, elle, est remontée à chaque message : Gmail réécrit l'en-tête du courrier et
-   * l'emporte avec lui. Le volet n'a pas ce problème — il est ancré à `body`, que Gmail ne touche
-   * pas — et le remonter à chaque message aurait un coût visible, puisqu'il perdrait au passage le
-   * signal sélectionné et la position de défilement.
+   * La pastille, elle, est remontée à chaque message : le webmail réécrit l'en-tête du courrier et
+   * l'emporte avec lui. Le volet n'a pas ce problème — il est ancré à `body`, que le webmail ne
+   * touche pas — et le remonter à chaque message aurait un coût visible, puisqu'il perdrait au
+   * passage le signal sélectionné et la position de défilement.
    */
   const dock = await createShadowRootUi(ctx, {
     name: 'email-scam-decoder-panel',
@@ -234,7 +241,7 @@ export async function startUi(ctx: ContentScriptContext): Promise<void> {
     anchor: document.body,
     append: 'last',
     onMount(container) {
-      container.setAttribute('data-theme', detectGmailTheme());
+      container.setAttribute('data-theme', adapter.detectTheme());
       themedContainers.add(container);
 
       const root = ReactDOM.createRoot(container);
@@ -248,26 +255,25 @@ export async function startUi(ctx: ContentScriptContext): Promise<void> {
   dock.mount();
 
   async function render(): Promise<void> {
-    if (detectInterface() !== 'desktop') return;
+    if (adapter.detectInterface() !== 'supported') return;
 
-    const target = findOpenMessage();
-    const anchor = findOpenMessageElement();
+    const message = adapter.findOpenMessage();
 
-    if (target === null || anchor === null) {
-      reportBlindSpot();
+    if (message === null) {
+      reportBlindSpot(adapter);
       return;
     }
 
     /**
-     * Gmail réécrit le DOM du message en permanence, et emporte la bannière avec lui.
+     * Le webmail réécrit le DOM du message en permanence, et emporte la bannière avec lui.
      *
      * Se souvenir du message monté ne suffit donc pas : il faut vérifier que ce qui a été monté est
      * toujours là. Sans cette vérification, la première réécriture de Gmail faisait disparaître la
      * bannière définitivement — le message était « déjà monté », et plus rien ne la reconstruisait.
      */
     const stillMounted = ui !== null && ui.shadowHost.isConnected;
-    if (target.permMsgId === mountedKey && stillMounted) return;
-    mountedKey = target.permMsgId;
+    if (message.messageKey === mountedKey && stillMounted) return;
+    mountedKey = message.messageKey;
 
     ui?.remove();
     setState({ status: 'loading' });
@@ -275,7 +281,7 @@ export async function startUi(ctx: ContentScriptContext): Promise<void> {
     ui = await createShadowRootUi(ctx, {
       name: 'email-scam-decoder-pill',
       position: 'inline',
-      anchor,
+      anchor: message.anchor,
       /**
        * Au-dessus du message, en frère — pas à l'intérieur, en enfant.
        *
@@ -287,7 +293,7 @@ export async function startUi(ctx: ContentScriptContext): Promise<void> {
       onMount(container) {
         // Le thème est posé sur le conteneur, à l'intérieur du Shadow DOM : une règle CSS du
         // shadow ne peut pas viser un ancêtre situé au dehors, l'hôte ne servirait à rien.
-        container.setAttribute('data-theme', detectGmailTheme());
+        container.setAttribute('data-theme', adapter.detectTheme());
         themedContainers.add(container);
 
         const root = ReactDOM.createRoot(container);
@@ -301,8 +307,8 @@ export async function startUi(ctx: ContentScriptContext): Promise<void> {
     ui.mount();
 
     try {
-      const message = await source.getRaw();
-      await analyze(bytesToBinaryString(message.raw), message.messageKey);
+      const raw = await adapter.createSource(message).getRaw();
+      await analyze(bytesToBinaryString(raw.raw), raw.messageKey);
     } catch (error) {
       if (error instanceof MessageAccessError) {
         // Échec explicite, jamais muet : sans en-têtes, on ne dit rien du message (§2.2).
@@ -316,27 +322,23 @@ export async function startUi(ctx: ContentScriptContext): Promise<void> {
 
   void render();
 
-  window.addEventListener('hashchange', () => {
-    mountedKey = null;
+  adapter.watchNavigation((reason) => {
+    if (reason === 'navigation') {
+      // Une autre vue, donc un autre message : le repère de remontage ne vaut plus rien.
+      mountedKey = null;
+    } else {
+      // Le webmail change de thème sans recharger la page : l'interface doit suivre.
+      const theme = adapter.detectTheme();
+      for (const container of themedContainers) container.setAttribute('data-theme', theme);
+    }
     void render();
   });
-
-  let pending: ReturnType<typeof setTimeout> | undefined;
-  new MutationObserver(() => {
-    clearTimeout(pending);
-    pending = setTimeout(() => {
-      // Gmail change de thème sans recharger la page : l'interface doit suivre.
-      const theme = detectGmailTheme();
-      for (const container of themedContainers) container.setAttribute('data-theme', theme);
-      void render();
-    }, 250);
-  }).observe(document.body, { childList: true, subtree: true });
 }
 
 /**
  * Un message est ouvert et la sonde ne le voit pas : le sélecteur a vieilli.
  *
- * Sans ce signalement, un changement du DOM de Gmail rend l'extension muette, et rien ne distingue
+ * Sans ce signalement, un changement du DOM du webmail rend l'extension muette, et rien ne distingue
  * ce cas d'une liste de messages où il est normal de ne rien afficher. La bannière ne peut pas
  * l'annoncer — il n'y a justement plus d'élément où l'ancrer — mais la console, si.
  *
@@ -344,16 +346,17 @@ export async function startUi(ctx: ContentScriptContext): Promise<void> {
  */
 let blindSpotReported = false;
 
-function reportBlindSpot(): void {
-  if (blindSpotReported || !looksLikeMessageView()) return;
+function reportBlindSpot(adapter: WebmailAdapter): void {
+  if (blindSpotReported || !adapter.looksLikeMessageView()) return;
   blindSpotReported = true;
 
-  const report = probe();
+  const report = adapter.probe();
   console.warn(
     `${LOG} un message semble ouvert mais aucun élément analysable n’a été trouvé — ` +
       `sélecteur retenu : ${report.selector ?? 'aucun'}, ` +
       `${report.candidates} candidat(s), ${report.expanded} déplié(s). ` +
-      'Le DOM de Gmail a probablement changé : les sélecteurs de adapters/gmail/dom-probe.ts sont à revoir.',
+      `Le DOM de ${adapter.label} a probablement changé : ` +
+      `les sélecteurs de adapters/${adapter.id}/dom-probe.ts sont à revoir.`,
   );
 }
 

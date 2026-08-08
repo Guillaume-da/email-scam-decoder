@@ -45,19 +45,19 @@ vi.mock('wxt/browser', () => ({
 
 async function fresh(): Promise<{
   erase: typeof import('../src/adapters/storage/erase');
-  cache: typeof import('../src/adapters/gmail/raw-cache');
+  cache: typeof import('../src/adapters/cache/raw-cache');
 }> {
   vi.resetModules();
   return {
     erase: await import('../src/adapters/storage/erase'),
-    cache: await import('../src/adapters/gmail/raw-cache'),
+    cache: await import('../src/adapters/cache/raw-cache'),
   };
 }
 
 /** L'état d'une extension qui a servi : du courrier en cache, un carnet, des exclusions. */
-async function seed(cache: typeof import('../src/adapters/gmail/raw-cache')): Promise<void> {
-  await cache.writeCached(cache.cacheKey('0', 'msg-f:1'), 'BRUT UN');
-  await cache.writeCached(cache.cacheKey('1', 'msg-f:2'), 'BRUT DEUX');
+async function seed(cache: typeof import('../src/adapters/cache/raw-cache')): Promise<void> {
+  await cache.writeCached(cache.cacheKey('gmail', '0', 'msg-f:1'), 'BRUT UN');
+  await cache.writeCached(cache.cacheKey('gmail', '1', 'msg-f:2'), 'BRUT DEUX');
   store.set('contact-book', {
     contacts: [{ address: 'sophie.marchand@nova-industrie.fr', messageCount: 12 }],
     domains: [{ domain: 'nova-industrie.fr', messageCount: 12 }],

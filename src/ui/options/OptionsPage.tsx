@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { describeProviders } from '../../adapters/registry';
 import {
   DEFAULT_PREFERENCES,
   includeSender,
@@ -57,7 +58,7 @@ export function OptionsPage() {
         <h1 className="text-[22px] font-bold">{strings.appName}</h1>
         <p className="mt-1 text-[14px] text-slate-600 dark:text-slate-400">{strings.options.intro}</p>
         <p className="mt-3 rounded border-l-2 border-slate-400 bg-slate-50 py-2 pl-3 text-[13px] dark:border-slate-500 dark:bg-slate-800/60">
-          {strings.options.privacy}
+          {strings.options.privacy(describeProviders(locale))}
         </p>
       </header>
 
