@@ -81,6 +81,97 @@ describe('clé de cache multi-compte', () => {
   });
 });
 
+describe('bornes du cache', () => {
+  const DAY_MS = 24 * 60 * 60 * 1000;
+
+  it('oublie un brut passé sa date de péremption', async () => {
+    const cache = await freshCache();
+    const key = cache.cacheKey('0', 'msg-f:vieux');
+    await cache.writeCached(key, 'BRUT DE LA SEMAINE DERNIÈRE');
+
+    // Vieillir l'entrée dans l'index plutôt que la date du système : le module lit `Date.now()`,
+    // le test lui ment sur l'âge de l'entrée, ce qui revient au même sans horloge factice.
+    const index = store.get('raw-index-v2') as Record<string, { at: number }>;
+    (index[key] as { at: number }).at = Date.now() - 8 * DAY_MS;
+
+    const reread = await freshCache();
+    expect(await reread.readCached(key)).toBeNull();
+  });
+
+  it('garde un brut qui n’a pas atteint sa date', async () => {
+    const cache = await freshCache();
+    const key = cache.cacheKey('0', 'msg-f:recent');
+    await cache.writeCached(key, 'BRUT D’HIER');
+
+    const index = store.get('raw-index-v2') as Record<string, { at: number }>;
+    (index[key] as { at: number }).at = Date.now() - 6 * DAY_MS;
+
+    const reread = await freshCache();
+    expect(await reread.readCached(key)).toBe('BRUT D’HIER');
+  });
+
+  it('efface les périmés à la première écriture qui suit', async () => {
+    const cache = await freshCache();
+    const vieux = cache.cacheKey('0', 'msg-f:vieux');
+    await cache.writeCached(vieux, 'BRUT PÉRIMÉ');
+    const index = store.get('raw-index-v2') as Record<string, { at: number }>;
+    (index[vieux] as { at: number }).at = Date.now() - 30 * DAY_MS;
+
+    const later = await freshCache();
+    await later.writeCached(later.cacheKey('0', 'msg-f:neuf'), 'BRUT NEUF');
+
+    expect(store.has(`raw:${vieux}`)).toBe(false);
+    expect(Object.keys(store.get('raw-index-v2') as object)).not.toContain(vieux);
+  });
+
+  it('refuse de déposer sur le disque un message trop volumineux', async () => {
+    const cache = await freshCache();
+    const key = cache.cacheKey('0', 'msg-f:enorme');
+    // Au-delà du plafond par message : le cas d'une pièce jointe de plusieurs mégaoctets.
+    await cache.writeCached(key, 'X'.repeat(600 * 1024));
+
+    expect(store.has(`raw:${key}`)).toBe(false);
+    expect(Object.keys(store.get('raw-index-v2') as object)).not.toContain(key);
+
+    // Mais l'onglet en cours le sert encore : le cache mémoire n'est pas concerné.
+    expect(await cache.readCached(key)).toHaveLength(600 * 1024);
+  });
+
+  it('tient le budget d’octets en évinçant les plus anciens', async () => {
+    const cache = await freshCache();
+    const big = 'Y'.repeat(400 * 1024);
+
+    // 12 x 400 Ko dépasse le budget total sans jamais atteindre la limite de 50 entrées :
+    // c'est exactement ce qu'un plafond en nombre ne voyait pas.
+    for (let n = 0; n < 12; n += 1) {
+      await cache.writeCached(cache.cacheKey('0', `msg-f:${n}`), big);
+    }
+
+    const index = store.get('raw-index-v2') as Record<string, { bytes: number }>;
+    const total = Object.values(index).reduce((sum, entry) => sum + entry.bytes, 0);
+    expect(total).toBeLessThanOrEqual(4 * 1024 * 1024);
+
+    // Le dernier écrit survit, le premier a été évincé.
+    expect(Object.keys(index)).toContain(cache.cacheKey('0', 'msg-f:11'));
+    expect(Object.keys(index)).not.toContain(cache.cacheKey('0', 'msg-f:0'));
+    expect(store.has(`raw:${cache.cacheKey('0', 'msg-f:0')}`)).toBe(false);
+  });
+});
+
+describe('effacement demandé par l’utilisateur', () => {
+  it('ne laisse ni brut, ni index, ni réponse du cache mémoire', async () => {
+    const cache = await freshCache();
+    await cache.writeCached(cache.cacheKey('0', 'msg-f:1'), 'BRUT UN');
+    await cache.writeCached(cache.cacheKey('1', 'msg-f:2'), 'BRUT DEUX');
+
+    await cache.clearCache();
+
+    expect([...store.keys()].filter((key) => key.startsWith('raw'))).toEqual([]);
+    // Même l'onglet qui a demandé l'effacement ne doit plus servir ces bruts.
+    expect(await cache.readCached(cache.cacheKey('0', 'msg-f:1'))).toBeNull();
+  });
+});
+
 describe('cache de la version précédente', () => {
   it('efface les bruts devenus inatteignables, et leur index avec', async () => {
     // État écrit par une version antérieure : la clé n'était que le `permmsgid`.

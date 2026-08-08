@@ -27,7 +27,48 @@ const MAX_MEMORY_ENTRIES = 10;
 /** Intervalle minimal entre deux requêtes réseau, en millisecondes. */
 const MIN_INTERVAL_MS = 400;
 
-type Index = Record<string, number>;
+/**
+ * Trois bornes, parce qu'un compte d'entrées n'en est pas une.
+ *
+ * `MAX_ENTRIES` limitait le nombre de messages, jamais leur taille : une seule pièce jointe
+ * volumineuse pouvait occuper `storage.local` à elle seule. Et rien n'expirait — un message analysé
+ * une fois restait jusqu'à ce que cinquante autres l'aient chassé, c'est-à-dire potentiellement
+ * pour toujours. Pour du courrier conservé sur le disque de quelqu'un, une date de péremption n'est
+ * pas un détail d'implémentation.
+ *
+ * Les tailles se comptent en octets du brut. `storage.local` sérialise en JSON, donc un octet haut
+ * peut en coûter deux : les plafonds ci-dessous sont pris avec cette marge, sous le quota de 10 Mo
+ * de `storage.local` — l'extension ne demande pas `unlimitedStorage` et ne le demandera pas.
+ */
+const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+const MAX_ENTRY_BYTES = 512 * 1024;
+const MAX_TOTAL_BYTES = 4 * 1024 * 1024;
+
+/** Ce que l'index retient d'un brut, sans jamais le charger : sa date et son poids. */
+type Entry = { at: number; bytes: number };
+type Index = Record<string, Entry>;
+
+/** L'index vient de `storage.local` : rien ne garantit sa forme, surtout après une mise à jour. */
+function toEntry(value: unknown): Entry | null {
+  if (typeof value !== 'object' || value === null) return null;
+  const { at, bytes } = value as Partial<Entry>;
+  if (typeof at !== 'number' || typeof bytes !== 'number') return null;
+  return { at, bytes };
+}
+
+function parseIndex(value: unknown): Index {
+  if (typeof value !== 'object' || value === null) return {};
+  const index: Index = {};
+  for (const [key, raw] of Object.entries(value as Record<string, unknown>)) {
+    const entry = toEntry(raw);
+    if (entry !== null) index[key] = entry;
+  }
+  return index;
+}
+
+function isExpired(entry: Entry, now: number): boolean {
+  return now - entry.at > MAX_AGE_MS;
+}
 
 const memory = new Map<string, string>();
 let lastFetchAt = 0;
@@ -67,8 +108,8 @@ export function cacheKey(accountIndex: string, permMsgId: string): string {
  * `permmsgid` en contient déjà un (`msg-f:1806…`). D'où l'index versionné, qui tranche sans
  * ambiguïté.
  */
-async function forgetLegacyCache(legacy: Index | undefined): Promise<void> {
-  if (legacy === undefined) return;
+async function forgetLegacyCache(legacy: unknown): Promise<void> {
+  if (typeof legacy !== 'object' || legacy === null) return;
   try {
     await browser.storage.local.remove([
       ...Object.keys(legacy).map((key) => CACHE_PREFIX + key),
@@ -84,8 +125,8 @@ function loadIndex(): Promise<Index> {
   indexPromise ??= browser.storage.local
     .get([INDEX_KEY, LEGACY_INDEX_KEY])
     .then(async (stored) => {
-      await forgetLegacyCache(stored[LEGACY_INDEX_KEY] as Index | undefined);
-      return (stored[INDEX_KEY] ?? {}) as Index;
+      await forgetLegacyCache(stored[LEGACY_INDEX_KEY]);
+      return parseIndex(stored[INDEX_KEY]);
     })
     .catch(() => ({}) as Index);
   return indexPromise;
@@ -111,7 +152,10 @@ export async function readCached(messageKey: string): Promise<string | null> {
   if (hot !== undefined) return hot;
 
   const index = await loadIndex();
-  if (!(messageKey in index)) return null;
+  const entry = index[messageKey];
+  // Une entrée périmée se comporte comme une absence. Elle sera effacée à la prochaine écriture ;
+  // la lecture est sur le chemin critique et ne fait pas le ménage.
+  if (entry === undefined || isExpired(entry, Date.now())) return null;
 
   const key = CACHE_PREFIX + messageKey;
   const stored = await browser.storage.local.get(key);
@@ -123,29 +167,78 @@ export async function readCached(messageKey: string): Promise<string | null> {
 }
 
 /**
+ * Choisit ce qui sort du cache pour respecter les trois bornes, du moins utile au plus utile.
+ *
+ * Les périmés d'abord, quel que soit leur rang : leur date est une promesse faite à l'utilisateur,
+ * pas un critère de confort. Les plus anciens ensuite, tant que le nombre ou le volume dépasse.
+ */
+function selectEvictions(index: Index, now: number): string[] {
+  const expired = Object.keys(index).filter((key) => isExpired(index[key] as Entry, now));
+  const evicted = new Set(expired);
+
+  const living = Object.entries(index)
+    .filter(([key]) => !evicted.has(key))
+    .sort((a, b) => a[1].at - b[1].at);
+
+  let count = living.length;
+  let bytes = living.reduce((total, [, entry]) => total + entry.bytes, 0);
+
+  for (const [key, entry] of living) {
+    if (count <= MAX_ENTRIES && bytes <= MAX_TOTAL_BYTES) break;
+    evicted.add(key);
+    count -= 1;
+    bytes -= entry.bytes;
+  }
+
+  return [...evicted];
+}
+
+/**
  * Persiste le brut. **À ne pas attendre** : il est déjà en mémoire et déjà retourné à l'appelant,
  * bloquer dessus ajoutait jusqu'à 237 ms au chemin critique pour aucun gain.
+ *
+ * Un message trop volumineux n'est pas mis en cache. Il reste servi par le cache mémoire pour la
+ * session en cours : le cas visé — une pièce jointe de plusieurs mégaoctets — est précisément celui
+ * qu'il ne faut pas déposer sur le disque de l'utilisateur pour une semaine.
  */
 export async function writeCached(messageKey: string, raw: string): Promise<void> {
   remember(messageKey, raw);
 
+  const now = Date.now();
   const index = await loadIndex();
-  index[messageKey] = Date.now();
 
-  const excess = Object.keys(index).length - MAX_ENTRIES;
-  const evicted =
-    excess > 0
-      ? Object.entries(index)
-          .sort((a, b) => a[1] - b[1])
-          .slice(0, excess)
-          .map(([key]) => key)
-      : [];
+  const tooBig = raw.length > MAX_ENTRY_BYTES;
+  if (!tooBig) index[messageKey] = { at: now, bytes: raw.length };
+  else delete index[messageKey]; // une version antérieure a pu le stocker sous une autre borne
+
+  const evicted = selectEvictions(index, now).filter((key) => key !== messageKey);
   for (const key of evicted) delete index[key];
 
-  await browser.storage.local.set({ [CACHE_PREFIX + messageKey]: raw, [INDEX_KEY]: index });
-  if (evicted.length > 0) {
-    await browser.storage.local.remove(evicted.map((key) => CACHE_PREFIX + key));
+  const written = tooBig ? {} : { [CACHE_PREFIX + messageKey]: raw };
+  await browser.storage.local.set({ ...written, [INDEX_KEY]: index });
+
+  const removed = tooBig ? [messageKey, ...evicted] : evicted;
+  if (removed.length > 0) {
+    await browser.storage.local.remove(removed.map((key) => CACHE_PREFIX + key));
   }
+}
+
+/**
+ * Efface tous les bruts conservés, et l'index avec.
+ *
+ * Sert au bouton d'effacement de la page d'options. Le cache mémoire est vidé aussi : laisser
+ * l'onglet ouvert servir encore un brut après un effacement demandé serait un mensonge.
+ */
+export async function clearCache(): Promise<void> {
+  memory.clear();
+  const index = await loadIndex();
+  const keys = Object.keys(index);
+  indexPromise = Promise.resolve({});
+  await browser.storage.local.remove([
+    ...keys.map((key) => CACHE_PREFIX + key),
+    INDEX_KEY,
+    LEGACY_INDEX_KEY,
+  ]);
 }
 
 /** Espace les requêtes réseau. À appeler juste avant le `fetch`. */
