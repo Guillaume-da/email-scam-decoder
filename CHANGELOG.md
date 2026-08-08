@@ -9,6 +9,14 @@ changer un comportement.
 Préparation de l'adaptateur par webmail annoncé au §5 de `docs/PROJET.md`. Aucune règle ne change,
 aucun webmail n'est ajouté : c'est le point de montage qui cesse de connaître Gmail.
 
+### Décidé
+
+- **Pas d'analyse automatique dans Outlook Web** (ADR 018). Mesuré, pas supposé : le plan de données
+  d'`outlook.live.com` n'est pas authentifié par les cookies. Toutes ses requêtes portent un jeton
+  OAuth MSAL détenu par la page ; rejouées en same-origin avec les seuls cookies, l'API REST, EWS et
+  `service.svc` répondent 401. Il n'existe aucun équivalent du `view=om` de Gmail. Reprendre le
+  jeton de la page serait usurper le client first-party de Microsoft — refusé. La cible reste Gmail.
+
 ### Modifié
 
 - **Interface `WebmailAdapter`** (`src/types/webmail-adapter.ts`) et registre
