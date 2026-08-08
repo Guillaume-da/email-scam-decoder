@@ -1,8 +1,9 @@
 name: CI
 
-# L'argument du projet est qu'on peut vérifier ce qu'il fait. « 1 125 tests passent » écrit dans un
-# README est une affirmation ; le même chiffre sur un clone propre est une preuve. C'est tout ce que
-# ce workflow apporte, et c'est suffisant.
+# L'argument du projet est qu'on peut vérifier ce qu'il fait. « les tests passent » écrit dans un
+# README est une affirmation ; la même suite rejouée sur un clone propre est une preuve. C'est tout
+# ce que ce workflow apporte, et c'est suffisant. Pas de décompte en dur ici ni dans le README : un
+# chiffre écrit à la main est faux au commit suivant, et il l'était.
 on:
   push:
     branches: [main]

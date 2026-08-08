@@ -97,7 +97,7 @@ diffèrent, et l'extension le dit en console plutôt que de rester muette.
 ## Développement
 
 ```bash
-npm test             # 1 125 tests
+npm test             # moteur, corpus et interface — le décompte exact est dans la sortie
 npm run compile      # tsc --noEmit
 npm run build:data   # régénère les données Unicode et la liste des suffixes publics
 ```
