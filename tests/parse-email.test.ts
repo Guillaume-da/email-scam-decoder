@@ -219,7 +219,7 @@ describe('liens', () => {
   it("ne prend pas l'adresse d'une image citée dans le texte pour un lien", async () => {
     /**
      * La partie texte d'un message HTML est générée automatiquement et rend les images sous la
-     * forme `illustration [https://…/illustration.png]`. Sur un reçu Stripe authentique, `C5`
+     * forme `illustration <https://…/illustration.png>`. Sur un reçu Stripe authentique, `C5`
      * signalait ainsi `stripe-images.s3.amazonaws.com` comme une destination sans rapport avec
      * l'expéditeur, alors que l'utilisateur n'a aucun lien à cliquer.
      */

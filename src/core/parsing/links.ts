@@ -156,7 +156,7 @@ export function extractLinksFromText(
    * L'adresse d'une image n'est pas une destination.
    *
    * La partie texte d'un message HTML est générée automatiquement, et elle rend les images sous la
-   * forme `illustration [https://…/illustration.png]`. Le balayage des URL nues y voyait un lien,
+   * forme `illustration <https://…/illustration.png>`. Le balayage des URL nues y voyait un lien,
    * que rien ne distingue ensuite d'une destination cliquable : `C5` signalait
    * `stripe-images.s3.amazonaws.com` comme un « domaine sans rapport avec l'expéditeur » sur un
    * reçu Stripe authentique. L'utilisateur, lui, n'a aucun lien à cliquer — il a une illustration.
