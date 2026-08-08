@@ -116,8 +116,31 @@ Deux points concrets à reprendre avant la publication publique, où le multi-co
 - `ik` est mémorisé pour la durée de la session. S'il diffère d'un compte à l'autre et que Gmail
   bascule sans recharger la page, le jeton mémorisé devient celui du mauvais compte. `forgetIk()`
   existe mais n'est appelé que sur rejet de la requête.
-- Le cache est indexé par `permmsgid` seul, sans l'index de compte. Une collision est improbable
-  mais rien ne l'empêche par construction.
+- ~~Le cache est indexé par `permmsgid` seul, sans l'index de compte. Une collision est improbable
+  mais rien ne l'empêche par construction.~~ **Clos le 2026-08-08**, voir ci-dessous.
+
+### Le cache, clos avant la publication — 2026-08-08
+
+La clé de cache porte désormais l'index de compte : `cacheKey(accountIndex, permMsgId)` dans
+`src/adapters/gmail/raw-cache.ts` est la seule à la construire, et `view-om-source.ts` l'utilise
+aussi bien pour le cache que pour le `messageKey` rendu à l'interface — deux formes auraient fini
+par diverger.
+
+Le mot « improbable » ci-dessus était trop indulgent. `permmsgid` n'est unique qu'à l'intérieur d'un
+compte : la collision n'était pas un aléa, c'était le comportement attendu de deux comptes ouverts
+côte à côte. Et elle est silencieuse par construction — brut valide, aucune erreur, simplement le
+mauvais message — donc de la même famille que le risque du fil de discussion décrit plus haut.
+
+`tests/raw-cache.test.ts` la reproduit sans compte Gmail : deux écritures sur le même `permmsgid`
+avec deux index de compte, relues à travers un module réinitialisé pour forcer le chemin persistant.
+
+L'index de cache passe à `raw-index-v2`. Les bruts écrits par les versions précédentes sont
+inatteignables — rien ne sait plus reconstruire leur clé — donc rien ne les évincerait jamais :
+`forgetLegacyCache()` les efface au premier chargement, avec leur index. Laisser dans
+`storage.local` le contenu intégral de cinquante messages sans moyen d'y revenir n'aurait été
+descriptible dans aucune politique de confidentialité.
+
+Le premier point, `ik` mémorisé et non invalidé au changement de compte, **reste ouvert**.
 
 Aucun des deux n'est bloquant pour les phases 1 à 5, qui n'utilisent qu'un compte.
 

@@ -16,7 +16,12 @@ import { browser } from 'wxt/browser';
 
 const CACHE_PREFIX = 'raw:';
 /** Index séparé `messageKey -> fetchedAt`, pour ne jamais charger les bruts afin de les trier. */
-const INDEX_KEY = 'raw-index';
+const INDEX_KEY = 'raw-index-v2';
+/**
+ * L'index d'avant l'index de compte. Il n'est plus lu, seulement effacé : voir
+ * `forgetLegacyCache`.
+ */
+const LEGACY_INDEX_KEY = 'raw-index';
 const MAX_ENTRIES = 50;
 const MAX_MEMORY_ENTRIES = 10;
 /** Intervalle minimal entre deux requêtes réseau, en millisecondes. */
@@ -35,10 +40,53 @@ let lastFetchAt = 0;
  */
 let indexPromise: Promise<Index> | null = null;
 
+/**
+ * Forme de la clé de cache, définie ici pour n'exister qu'une fois.
+ *
+ * L'index de compte en fait partie, et ce n'est pas une précaution de style : `permmsgid` n'est
+ * unique qu'à l'intérieur d'un compte. Deux comptes ouverts dans le même navigateur — le cas
+ * courant que l'ADR 001 n'avait jamais pu tester — pouvaient donc se voir répondre le brut l'un de
+ * l'autre. Le §2.2 interdit d'attribuer à un message les preuves d'un autre : ce n'est pas une
+ * analyse dégradée, c'est un faux témoignage, et rien dans l'interface ne l'aurait signalé.
+ *
+ * `readAccountIndex` ne rend que des chiffres : le `:` ne peut pas venir de là.
+ */
+export function cacheKey(accountIndex: string, permMsgId: string): string {
+  return `${accountIndex}:${permMsgId}`;
+}
+
+/**
+ * Efface le cache d'avant l'index de compte.
+ *
+ * Ses clés n'étaient que le `permmsgid` : plus rien ne sait les reconstruire, donc plus rien ne les
+ * relira ni ne les évincera. Les laisser, ce serait abandonner dans `storage.local` le contenu
+ * intégral de cinquante messages, sans date de péremption et sans moyen d'y revenir — ce qu'aucune
+ * politique de confidentialité ne pourrait décrire honnêtement.
+ *
+ * Ne pas tenter de distinguer les anciennes clés des nouvelles par la présence d'un `:` : un
+ * `permmsgid` en contient déjà un (`msg-f:1806…`). D'où l'index versionné, qui tranche sans
+ * ambiguïté.
+ */
+async function forgetLegacyCache(legacy: Index | undefined): Promise<void> {
+  if (legacy === undefined) return;
+  try {
+    await browser.storage.local.remove([
+      ...Object.keys(legacy).map((key) => CACHE_PREFIX + key),
+      LEGACY_INDEX_KEY,
+    ]);
+  } catch {
+    /* on réessaiera au prochain démarrage ; aucune analyse n'en dépend */
+  }
+}
+
 function loadIndex(): Promise<Index> {
+  // Les deux index en une lecture : le ménage de la version précédente ne coûte pas d'aller-retour.
   indexPromise ??= browser.storage.local
-    .get(INDEX_KEY)
-    .then((stored) => (stored[INDEX_KEY] ?? {}) as Index)
+    .get([INDEX_KEY, LEGACY_INDEX_KEY])
+    .then(async (stored) => {
+      await forgetLegacyCache(stored[LEGACY_INDEX_KEY] as Index | undefined);
+      return (stored[INDEX_KEY] ?? {}) as Index;
+    })
     .catch(() => ({}) as Index);
   return indexPromise;
 }

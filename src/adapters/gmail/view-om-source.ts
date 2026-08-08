@@ -4,7 +4,7 @@ import { MessageAccessError } from '../../types/message-source';
 import type { MessageSource, RawMessage } from '../../types/message-source';
 import { findOpenMessage } from './dom-probe';
 import { forgetIk, resolveIk } from './ik';
-import { readCached, throttle, writeCached } from './raw-cache';
+import { cacheKey, readCached, throttle, writeCached } from './raw-cache';
 
 /**
  * Option A — requête same-origin vers « Afficher l'original ».
@@ -34,6 +34,10 @@ export function createViewOmSource(): MessageSource {
         throw new MessageAccessError('no-message-open', 'Aucun message ouvert dans la vue Gmail.');
       }
 
+      // Une seule clé pour le cache et pour l'identité du message côté interface : deux formes
+      // finiraient par diverger, et c'est précisément une confusion de clés que l'on corrige ici.
+      const key = cacheKey(target.accountIndex, target.permMsgId);
+
       const timings: Record<string, number> = {};
       const clock = () => {
         const start = performance.now();
@@ -43,13 +47,13 @@ export function createViewOmSource(): MessageSource {
       };
 
       let stop = clock();
-      const cached = await readCached(target.permMsgId);
+      const cached = await readCached(key);
       stop('cache');
       if (cached !== null) {
         return {
           raw: binaryStringToBytes(cached),
           sourceId: VIEW_OM_SOURCE_ID,
-          messageKey: target.permMsgId,
+          messageKey: key,
           fetchedAt: Date.now(),
           timings,
         };
@@ -106,14 +110,14 @@ export function createViewOmSource(): MessageSource {
       }
 
       // Écriture non attendue : le brut est déjà en mémoire et déjà prêt à être retourné.
-      void writeCached(target.permMsgId, raw).catch((cause: unknown) => {
+      void writeCached(key, raw).catch((cause: unknown) => {
         console.warn('[décodeur] échec de mise en cache du brut', cause);
       });
 
       return {
         raw: binaryStringToBytes(raw),
         sourceId: VIEW_OM_SOURCE_ID,
-        messageKey: target.permMsgId,
+        messageKey: key,
         fetchedAt: Date.now(),
         timings,
       };
