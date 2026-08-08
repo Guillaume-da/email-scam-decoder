@@ -34,6 +34,13 @@
       "firstSeen": "2025-02-14",
       "messageCount": 63,
       "authDomain": "banque-meridien.fr"
+    },
+    {
+      "displayName": "Sophie Marchand",
+      "address": "sophie.marchand.dg@courrier-prive.net",
+      "firstSeen": "2026-08-03",
+      "messageCount": 1,
+      "authDomain": "courrier-prive.net"
     }
   ],
   "knownSenderDomains": [
