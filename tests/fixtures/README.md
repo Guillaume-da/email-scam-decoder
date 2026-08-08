@@ -76,6 +76,37 @@ Quatre fixtures ont changé de nom et de dossier, le dossier suivant la règle p
 - **Comptes de référence** : utilisateur `guillaume.dubois@nova-industrie.fr`, collègue connue
   `Sophie Marchand`. Ces valeurs sont dans `context/contacts.json`.
 
+### Anonymisation des fixtures tirées de courrier réel
+
+Les fixtures de la campagne de la phase 6 sont dérivées de messages authentiquement reçus
+(ADR [012](../../docs/adr/012-courrier-reel-premier-releve.md) à
+[015](../../docs/adr/015-preheader-et-texte-non-rendu.md)). **Anonymiser le destinataire ne suffit
+pas** — c'était l'erreur de la première passe, corrigée avant le dépôt public : l'en-tête `To:`
+était bien remplacé, mais les corps gardaient des jetons vivants.
+
+Ce qui doit être masqué dans un message réel, en plus de l'adresse du destinataire :
+
+- **les liens signés par destinataire** — routeurs de clics, `c.gle`, `*.ct.sendgrid.net`,
+  `r.sendinblue.com` ; certains sont des URL de paiement ou de facture encore valides ;
+- **les identifiants de suivi** dans les paramètres de désinscription et de compteur ;
+- **les identifiants de remise Gmail** — `X-Received`, l'`id` des `Received`, le `Message-ID`
+  quand il vient du fournisseur ;
+- **les enveloppes VERP** (`Return-Path` de la forme `3xxxx-...@*.bounces.google.com`), qui
+  encodent l'adresse du destinataire ;
+- **les données de facturation** — numéros de facture et de reçu, montants, intitulé d'abonnement,
+  derniers chiffres du moyen de paiement ;
+- **les comptes personnels cités dans le corps** — un nom d'utilisateur ou de dépôt suffit à
+  relier la fixture à quelqu'un.
+
+**Masquer en conservant longueur, classes de caractères et séparateurs.** Plusieurs règles
+raisonnent sur la forme : `F5` compte les caractères d'un segment d'URL sans séparateur, `C4` sur
+l'opacité d'un chemin de routeur. Un remplacement plus court ferait passer le test pour une
+mauvaise raison.
+
+Vérifier aussi les **commentaires du code et les ADR** : un jeton copié pour illustrer un cas y
+survit au nettoyage des fixtures. Et si le dépôt a déjà été committé, le nettoyage de l'arbre de
+travail ne suffit pas — l'historique porte encore les valeurs.
+
 ## Contrat de test
 
 `expectations.json` décrit pour chaque fixture :
