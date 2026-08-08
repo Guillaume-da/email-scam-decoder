@@ -1,6 +1,7 @@
 import type { Finding } from '../../../types/finding';
 import type { Rule } from '../../../types/rule';
 import { brandByDomain, sameBrand } from '../../knowledge/brands';
+import { sameInstitution } from '../../knowledge/institutions';
 import { registrableDomainOf } from '../../knowledge/registrable-domain';
 import { isEspDomain, isFreeHosting } from '../../knowledge/senders';
 import { effectiveTargetOf } from '../../knowledge/url';
@@ -56,6 +57,11 @@ export const c5UnrelatedLinkDomain: Rule = {
       // Deux domaines officiels du même organisme ne sont pas étrangers l'un à l'autre :
       // `dgfip.finances.gouv.fr` renvoie vers `impots.gouv.fr` à chaque avis d'imposition.
       if (sameBrand(senderDomain, domain)) continue;
+
+      // Le catalogue ne listera jamais tous les services de l'État. Un suffixe à enregistrement
+      // restreint le fait à sa place : deux domaines sous `gouv.fr` relèvent de la même
+      // institution, et aucun attaquant n'y obtient de domaine. Voir `knowledge/institutions.ts`.
+      if (sameInstitution(from.domain, domain)) continue;
 
       /**
        * Un domaine du catalogue n'est pas une destination inquiétante.

@@ -28,8 +28,8 @@ function readRaw(file: string): ArrayBuffer {
 const ALL = listEml(FIXTURES).sort();
 
 describe('parseEmail — le corpus entier', () => {
-  it('couvre 89 fixtures', () => {
-    expect(ALL).toHaveLength(89);
+  it('couvre 90 fixtures', () => {
+    expect(ALL).toHaveLength(90);
   });
 
   it.each(ALL)('%s est parsé et validé', async (file) => {

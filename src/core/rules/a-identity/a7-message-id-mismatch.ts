@@ -1,5 +1,5 @@
 import type { Rule } from '../../../types/rule';
-import { registrableDomainOf } from '../../knowledge/registrable-domain';
+import { hasKnownPublicSuffix, registrableDomainOf } from '../../knowledge/registrable-domain';
 import { domainOf } from '../../parsing/addresses';
 import { makeFinding } from '../make-finding';
 
@@ -27,6 +27,16 @@ export const a7MessageIdMismatch: Rule = {
 
     const idDomain = domainOf(email.messageId);
     if (idDomain.length === 0) return [];
+    /**
+     * Un nom d'hôte interne n'est pas un domaine, et ne diverge de rien.
+     *
+     * La DGFiP émet ses identifiants sur `…@iusyjiu253.pnma` : le nom de la machine dans son
+     * réseau. `.pnma` n'est pas un TLD, il n'y a rien à comparer au domaine de l'expéditeur, et le
+     * présenter comme un « autre domaine » laisse croire à une divergence là où il n'y a qu'une
+     * convention d'infrastructure. Ce que la règle perd — un identifiant forgé sous un TLD trop
+     * récent pour la liste publique — vaut six points, sous le premier palier.
+     */
+    if (!hasKnownPublicSuffix(idDomain)) return [];
     // Même correction que `A4` : un identifiant émis par `mail.exemple.fr` pour un expéditeur en
     // `exemple.fr` ne diverge pas — c'est le même domaine, et le dire serait faux.
     if (registrableDomainOf(idDomain) === registrableDomainOf(from.domain)) return [];

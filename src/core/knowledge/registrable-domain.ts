@@ -85,6 +85,27 @@ export function registrableDomainOf(host: string): string {
   return splitDomain(host)?.registrable ?? normalize(host);
 }
 
+/**
+ * Le nom d'hôte se termine-t-il par un suffixe public connu ?
+ *
+ * `publicSuffixOf` rend le dernier label pour un TLD inconnu, ce qui est le bon comportement pour
+ * comparer des domaines mais empêche de distinguer un domaine d'Internet d'un nom d'hôte interne.
+ * Or les deux se croisent : un `Message-ID` de la forme `…@iusyjiu253.pnma` désigne la machine
+ * qui a émis le message dans le réseau de l'expéditeur, pas un domaine enregistré quelque part.
+ * `.pnma` n'existe pas comme TLD, et le comparer au domaine de l'expéditeur n'a pas de sens.
+ */
+export function hasKnownPublicSuffix(host: string): boolean {
+  const normalized = normalize(host);
+  if (normalized.length === 0) return false;
+
+  const suffix = publicSuffixOf(normalized);
+  if (PUBLIC_SUFFIXES.has(suffix) || WILDCARD_SUFFIXES.has(suffix)) return true;
+
+  // `*.ck` : `a.b.ck` a pour suffixe `b.ck`, qui n'est pas listé — c'est son parent qui l'est.
+  const parent = suffix.split('.').slice(1).join('.');
+  return parent.length > 0 && WILDCARD_SUFFIXES.has(parent);
+}
+
 /** Deux hôtes appartiennent-ils au même domaine enregistrable ? */
 export function sameRegistrableDomain(a: string, b: string): boolean {
   if (a.length === 0 || b.length === 0) return false;

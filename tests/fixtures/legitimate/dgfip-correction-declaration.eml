@@ -1,0 +1,69 @@
+Delivered-To: guillaume.dubois@nova-industrie.fr
+Received: by 6389:e97:2s88:i58:s5:584:3u32:978b with SMTP id
+        je88fpy123985iwm; Sat, 08 Aug 2026 00:02:04 -0700 (PDT)
+X-Received: by 5542:a7n:3v94:7:u5:69c:xq21:b807 with SMTP id
+        ukjrc3j60n31r-12ziw50r8n5th26532621r8x.30.1786172524009;
+        Sat, 08 Aug 2026 00:02:04 -0700 (PDT)
+Return-Path: <ne-pas-repondre@dgfip.finances.gouv.fr>
+Received: from de5pnhf776.dgfip.finances.gouv.fr (hn6raeq083-7.dgfip.finances.gouv.fr. [422.053.08.85])
+        by mx.google.com with ESMTPS id ffacd0b85a97d-48002169296si;
+        Sat, 08 Aug 2026 00:02:03 -0700 (PDT)
+Received-SPF: pass (google.com: domain of ne-pas-repondre@dgfip.finances.gouv.fr designates 422.053.08.85 as permitted sender) client-ip=422.053.08.85;
+Authentication-Results: mx.google.com;
+       dkim=pass header.i=@dgfip.finances.gouv.fr header.s=pf2-appli header.b=W+8Hc9jm;
+       spf=pass (google.com: domain of ne-pas-repondre@dgfip.finances.gouv.fr designates 422.053.08.85 as permitted sender) smtp.mailfrom=ne-pas-repondre@dgfip.finances.gouv.fr;
+       dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=dgfip.finances.gouv.fr
+X-Fixture: synthetic-test-data-do-not-use
+From: =?UTF-8?Q?Direction_g=C3=A9n=C3=A9rale_des_Finances_publiques?=
+ <ne-pas-repondre@dgfip.finances.gouv.fr>
+To: guillaume.dubois@nova-industrie.fr
+Date: Sat, 8 Aug 2026 09:02:03 +0200 (CEST)
+Message-ID: <8267086890.859219377.3638610664928@iusyjiu253.pnma>
+Subject: =?UTF-8?Q?D=C3=A9claration_des_revenus=C2=A0:_le_service?=
+ =?UTF-8?Q?_de_correction_en_ligne_est_ouvert=C2=A0!?=
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="----=_Part_ALT_5306"
+
+------=_Part_ALT_5306
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+Déclaration des revenus : le service de correction en ligne est ouvert !
+
+Bonjour Guillaume DUBOIS,
+
+Votre avis d’impôt sur le revenu est désormais disponible, ou le sera prochainement, dans votre espace Finances publiques sur impots.gouv.fr.
+
+Vous avez constaté une erreur ? Oublié de déclarer un revenu ou une réduction d’impôt ? Vous avez besoin de corriger votre déclaration ?
+
+Rendez-vous dès aujourd’hui dans votre espace Finances publiques, à la rubrique « Accéder à la correction en ligne ». Ce service restera ouvert jusqu’au 30 novembre 2026.
+
+Pour toute information, utilisez la rubrique « Questions & réponses » du site impots.gouv.fr ou, si besoin, la messagerie sécurisée depuis votre espace Finances publiques.
+
+Nous vous remercions de votre attention.
+La Direction générale des Finances publiques
+
+------=_Part_ALT_5306
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+<html><body>
+<img height="auto" alt="Direction générale des Finances publiques" src="https://mmail.dgfip.finances.gouv.fr/icons/jevpum_KQNYX-UETX_407806_35_j7577ed3-db98-27i6-b146-58ssd9z4tvb3.png" style="border:0;display:block;outline:none;text-decoration:none;height:auto;width:100%;">
+<p>Bonjour Guillaume DUBOIS,</p>
+<p>Votre avis d’impôt sur le revenu est désormais disponible, ou le sera prochainement, dans votre espace Finances publiques sur impots.gouv.fr.</p>
+<p>Vous avez constaté une erreur ? Oublié de déclarer un revenu ou une réduction d’impôt ?</p>
+<p><a href="https://cfspart.impots.gouv.fr" target="_blank" title="https://cfspart.impots.gouv.fr">Accéder à mon espace Finances publiques</a></p>
+<p>Ce service restera ouvert jusqu’au 30 novembre 2026.</p>
+<p><a href="https://www.plus.transformation.gouv.fr/j-ai-droit-a-l-erreur/particulier" target="_blank">Retrouvez les conseils pour éviter les erreurs</a></p>
+<p>Toute l’actualité fiscale sur <a href="https://www.economie.gouv.fr/aqsmi" target="_blank">economie.gouv.fr</a></p>
+<p>Suivez-nous :
+<a href="http://fr.linkedin.com/company/direction-générale-des-finances-publiques" target="_blank" title="Visiter la page Linkedin de la DGFiP">Linkedin</a>
+<a href="https://www.instagram.com/financespubliquesfr" target="_blank" title="Visiter la page Instagram de la DGFiP">Instagram</a>
+<a href="https://www.tiktok.com/@financespubliques" target="_blank" title="Visiter la page TikTok de la DGFiP">TikTok</a>
+<a href="https://x.com/dgfip_officiel" target="_blank" title="Visiter la page X de la DGFiP">X</a>
+<a href="http://www.facebook.com/pages/Direction-générale-des-Finances-publiques/250996308359760" target="_blank" title="Visiter la page Facebook de la DGFiP">Facebook</a>
+</p>
+<p>La Direction générale des Finances publiques</p>
+</body></html>
+
+------=_Part_ALT_5306--

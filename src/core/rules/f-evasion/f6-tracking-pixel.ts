@@ -23,7 +23,20 @@ export const f6TrackingPixel: Rule = {
     const seen = new Set<string>();
 
     for (const image of email.images) {
-      const tiny = (image.width ?? 0) <= 1 && (image.height ?? 0) <= 1;
+      /**
+       * Dimension inconnue ne veut pas dire dimension nulle.
+       *
+       * `(image.width ?? 0) <= 1` faisait passer pour un pixel espion toute image dont la taille
+       * est fixée en CSS — `style="width:100%"` avec `height="auto"`, c'est-à-dire la façon
+       * normale d'écrire une bannière responsive. Le logo d'en-tête de la DGFiP, 600 pixels de
+       * large, était présenté à l'utilisateur comme une balise de surveillance.
+       *
+       * Un vrai pixel espion déclare ses deux dimensions : il doit occuper 1×1 quel que soit le
+       * client de messagerie, donc il ne peut pas s'en remettre à une feuille de style que la
+       * moitié des clients n'appliquent pas.
+       */
+      const tiny =
+        image.width !== null && image.height !== null && image.width <= 1 && image.height <= 1;
       const byPath = /\/(?:open|track|beacon|pixel|wf\/open)\b/i.test(image.src);
       if ((!tiny && !byPath) || image.isInline) continue;
 

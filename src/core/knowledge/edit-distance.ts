@@ -49,8 +49,28 @@ export function lookalikeThreshold(reference: string): number {
   return reference.length <= 6 ? 1 : 2;
 }
 
+/**
+ * En dessous de quatre caractères, la distance d'édition ne mesure plus rien.
+ *
+ * Une modification sur un mot de trois lettres en réécrit le tiers, sur un mot d'une lettre la
+ * totalité : ce n'est plus une faute de frappe qui trompe l'œil, c'est un autre mot. Le catalogue
+ * contient des domaines à label très court — `c.gle` pour Google, `edf.fr`, `sfr.fr` — et chacun
+ * devient sinon le centre d'un rayon qui contient des milliers de domaines sans rapport.
+ * C'est ainsi que `x.com` a été signalé comme imitant `c.gle` : `x` et `c` sont à distance 1.
+ *
+ * Ce que cela coûte : les sosies par faute de frappe de `edf.fr`, `sfr.fr`, `caf.fr`, `dhl.com`
+ * ne sont plus détectés par `C1`. C'est le bon côté du compromis — un label de trois lettres a
+ * trop de voisins légitimes pour que la distance d'édition y sépare quoi que ce soit. La marque
+ * écrite en toutes lettres dans un domaine composé (`edf-facture-impayee.icu`) reste couverte,
+ * elle passe par la recherche du nom comme mot du label.
+ */
+const MIN_COMPARABLE_LENGTH = 4;
+
 export function isLookalike(candidate: string, reference: string): boolean {
   if (candidate === reference) return false;
+  if (candidate.length < MIN_COMPARABLE_LENGTH || reference.length < MIN_COMPARABLE_LENGTH) {
+    return false;
+  }
   // Deux chaînes de longueurs très différentes ne se confondent pas à l'œil.
   if (Math.abs(candidate.length - reference.length) > lookalikeThreshold(reference)) return false;
   return damerauLevenshtein(candidate, reference) <= lookalikeThreshold(reference);

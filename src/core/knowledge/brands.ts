@@ -45,6 +45,23 @@ export const BRANDS: readonly Brand[] = [
   { name: 'Netflix', domains: ['netflix.com'], aliases: ['netflix'] },
   { name: 'LinkedIn', domains: ['linkedin.com'], aliases: ['linkedin'] },
   { name: 'GitHub', domains: ['github.com'], aliases: ['github'] },
+  /**
+   * Réseaux sociaux — présents pour deux raisons distinctes.
+   *
+   * Ce sont de vraies cibles d'hameçonnage : « votre compte Instagram va être supprimé » est un
+   * gabarit courant. Mais ils entrent surtout ici parce que leur *absence* coûtait cher : presque
+   * tout pied de page institutionnel ou commercial renvoie vers ces profils, et `C5` comptait
+   * chacun comme une « destination sans rapport avec l'expéditeur ». Un courrier de la DGFiP
+   * sortait en `Danger` sur ses seuls liens de pied de page.
+   *
+   * Alias volontairement restreints au nom historique : `x` seul, en alias, déclencherait `A1`
+   * sur tout nom affiché contenant la lettre.
+   */
+  { name: 'X', domains: ['x.com', 'twitter.com'], aliases: ['twitter'] },
+  { name: 'Facebook', domains: ['facebook.com', 'fb.com'], aliases: ['facebook'] },
+  { name: 'Instagram', domains: ['instagram.com'], aliases: ['instagram'] },
+  { name: 'TikTok', domains: ['tiktok.com'], aliases: ['tiktok'] },
+  { name: 'YouTube', domains: ['youtube.com', 'youtu.be'], aliases: ['youtube'] },
   {
     name: 'La Poste',
     domains: ['laposte.fr', 'laposte.net', 'colissimo.fr'],

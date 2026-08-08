@@ -1644,6 +1644,47 @@
         "max": "aucun"
       },
       "notes": "Phase 1 : windows-1252, souvent declare a tort comme ISO-8859-1. Les octets 0x97 (tiret cadratin) et 0x92 (apostrophe typographique) n'existent pas en latin-1 : ils distinguent les deux tables et cassent un decodeur qui les confond."
+    },
+    {
+      "file": "legitimate/dgfip-correction-declaration.eml",
+      "primaryRule": null,
+      "expectedRules": [],
+      "forbiddenRules": [
+        "A1",
+        "A2",
+        "A3",
+        "A4",
+        "A5",
+        "A6",
+        "A7",
+        "B1",
+        "B2",
+        "B3",
+        "B5",
+        "C1",
+        "C3",
+        "C4",
+        "C5",
+        "C7",
+        "C8",
+        "C9",
+        "C11",
+        "C13",
+        "C15",
+        "H1",
+        "H2",
+        "H7",
+        "E2",
+        "E5",
+        "F1",
+        "F4",
+        "F5",
+        "F6"
+      ],
+      "expectedLevel": {
+        "max": "aucun"
+      },
+      "notes": "Message authentique de la DGFiP, releve en usage reel : Danger, six signaux, score 82. Quatre causes independantes. C1 comparait le label x de x.com au label c de c.gle et concluait a une imitation de Google : sous quatre caracteres la distance d'edition ne mesure plus rien. C5 signalait economie.gouv.fr et transformation.gouv.fr comme etrangers a l'expediteur, gouv.fr etant un suffixe public : d'ou la notion de suffixe a enregistrement restreint. C5 signalait aussi les liens de pied de page vers les reseaux sociaux, absents du catalogue de marques. A7 comparait un nom d'hote interne, iusyjiu253.pnma, a un domaine. F6 prenait le logo d'en-tete en width:100% pour un pixel espion, faute de distinguer dimension inconnue et dimension nulle."
     }
   ]
 }

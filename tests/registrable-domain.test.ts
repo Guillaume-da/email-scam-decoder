@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { sameInstitution } from '../src/core/knowledge/institutions';
 import {
+  hasKnownPublicSuffix,
   publicSuffixOf,
   registrableDomainOf,
   sameRegistrableDomain,
@@ -62,6 +64,43 @@ describe('splitDomain', () => {
   it("n'invente pas de domaine enregistrable pour un suffixe seul", () => {
     expect(splitDomain('co.uk')?.subdomain).toBe('');
     expect(splitDomain('co.uk')?.registrable).toBe('co.uk');
+  });
+});
+
+describe('hasKnownPublicSuffix', () => {
+  it('reconnaît un domaine d’Internet', () => {
+    expect(hasKnownPublicSuffix('exemple.fr')).toBe(true);
+    expect(hasKnownPublicSuffix('dgfip.finances.gouv.fr')).toBe(true);
+    expect(hasKnownPublicSuffix('news.bbc.co.uk')).toBe(true);
+  });
+
+  it('rejette un nom d’hôte interne — le cas de A7', () => {
+    // Le Message-ID de la DGFiP est émis sur le nom de la machine, pas sur un domaine.
+    expect(hasKnownPublicSuffix('iusyjiu253.pnma')).toBe(false);
+    expect(hasKnownPublicSuffix('mail-01.local')).toBe(false);
+    expect(hasKnownPublicSuffix('')).toBe(false);
+  });
+
+  it('suit les jokers de la liste publique', () => {
+    expect(hasKnownPublicSuffix('exemple.quelquechose.ck')).toBe(true);
+  });
+});
+
+describe('sameInstitution', () => {
+  it('rapproche deux services de l’État sous un suffixe restreint', () => {
+    expect(sameInstitution('dgfip.finances.gouv.fr', 'economie.gouv.fr')).toBe(true);
+    expect(sameInstitution('dgfip.finances.gouv.fr', 'transformation.gouv.fr')).toBe(true);
+  });
+
+  it('ne rapproche rien sous un suffixe ouvert', () => {
+    // `.fr` s'achète : deux domaines qui le partagent n'ont aucun lien.
+    expect(sameInstitution('exemple.fr', 'autre-chose.fr')).toBe(false);
+    expect(sameInstitution('exemple.com', 'autre-chose.com')).toBe(false);
+  });
+
+  it('ne se laisse pas prendre à une imitation du suffixe', () => {
+    expect(sameInstitution('dgfip.finances.gouv.fr', 'impots-gouv.fr')).toBe(false);
+    expect(sameInstitution('dgfip.finances.gouv.fr', 'gouv-fr.com')).toBe(false);
   });
 });
 
