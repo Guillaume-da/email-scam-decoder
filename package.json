@@ -12,6 +12,7 @@
     "postinstall": "wxt prepare",
     "build:data": "tsx scripts/build-public-suffix.ts && tsx scripts/build-confusables.ts",
     "build:icons": "tsx scripts/build-icons.ts",
+    "build:screenshots": "tsx scripts/build-screenshots.ts",
     "compile": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest"

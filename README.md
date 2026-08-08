@@ -17,19 +17,38 @@ et son contenu ne va nulle part ailleurs — voir [Confidentialité](#confidenti
 ## Ce qu'elle fait
 
 Une pastille s'ajoute dans l'en-tête du message ouvert : un niveau, un décompte, un lien vers
-l'analyse. Le détail vit dans un **volet latéral**, au bord de la fenêtre — le message reste
-lisible pendant qu'on lit le diagnostic. Le volet liste les signaux et détaille celui qu'on
-sélectionne, en quatre blocs : ce qui a été détecté (les valeurs réelles), la combine, ce que
-cherche l'attaquant, et une action concrète. Un onglet technique donne les résultats
-SPF/DKIM/DMARC, les contributions au score et le détail des liens. Le volet s'ouvre de lui-même à
-partir du niveau `Suspect` ; en dessous, la pastille suffit. Voir
-[`docs/adr/016-volet-lateral.md`](docs/adr/016-volet-lateral.md).
+l'analyse.
+
+![Pastille au niveau Danger, huit signaux, avec un lien « Voir l'analyse »](docs/screenshots/pastille.png)
+
+Le détail vit dans un **volet latéral**, au bord de la fenêtre — le message reste lisible pendant
+qu'on lit le diagnostic. Le volet liste les signaux et détaille celui qu'on sélectionne, en quatre
+blocs : ce qui a été détecté (les valeurs réelles), la combine, ce que cherche l'attaquant, et une
+action concrète. Un onglet technique donne les résultats SPF/DKIM/DMARC, les contributions au score
+et le détail des liens. Le volet s'ouvre de lui-même à partir du niveau `Suspect` ; en dessous, la
+pastille suffit. Voir [`docs/adr/016-volet-lateral.md`](docs/adr/016-volet-lateral.md).
+
+<img src="docs/screenshots/volet.png" alt="Volet latéral : verdict Danger, liste des huit signaux, et le détail du signal sélectionné avec ses preuves" width="436">
+
+Le niveau le plus bas ne dit pas que le message est sûr — il dit ce qui a été fait, et rien de plus.
+
+![Pastille au niveau le plus bas : « Aucun signal détecté »](docs/screenshots/aucun-signal.png)
 
 **56 règles** réparties en huit catégories : usurpation de l'expéditeur, authentification technique,
 domaines et liens, pièces jointes, ingénierie sociale, évasion des filtres, contexte relationnel,
 caractères trompeurs. La page d'options contient le glossaire complet, consultable hors contexte —
 il en annonce **59**, et les deux chiffres sont justes : 56 règles actives, plus `C10` et `C14`
 prévues et `E10` écartée, que le glossaire liste pour ne pas laisser croire à un oubli.
+
+<img src="docs/screenshots/glossaire.png" alt="Glossaire de la page d'options : recherche, compte de combines, et les fiches A1 à A3 détaillées" width="860">
+
+> Ces captures sont **produites par le projet**, pas retouchées : `npm run build:screenshots` fait
+> passer une fixture du corpus au moteur et rend l'interface réelle avec la feuille de style du
+> paquet. Les valeurs affichées — niveau, signaux, preuves — sortent de `analyzeEmail`. Si une règle
+> change d'avis, l'image change avec elle.
+>
+> Elles montrent l'interface **hors de Gmail**, sur fond neutre. Dans l'usage réel, la pastille
+> s'insère dans l'en-tête du message et le volet se fixe au bord de la fenêtre.
 
 ### Ce qu'elle ne fait jamais
 

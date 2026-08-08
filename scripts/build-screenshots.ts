@@ -1,0 +1,277 @@
+/**
+ * Rend l'interface en images, à partir d'une vraie fixture passée au vrai moteur.
+ *
+ *   npm run build          # les feuilles de style construites sont nécessaires
+ *   npm run build:screenshots
+ *
+ * Pourquoi passer par le moteur plutôt que par des données écrites à la main : une capture qui
+ * illustre un produit doit montrer ce que le produit produit. Les valeurs affichées — score,
+ * signaux, preuves — sortent ici de `analyzeEmail`, sur un message du corpus. Si une règle change
+ * d'avis, l'image change avec elle.
+ *
+ * Le rendu se fait dans un vrai Shadow DOM, avec la feuille de style du paquet et le nom d'hôte de
+ * production : c'est le seul moyen que les sélecteurs `:host(...)` s'appliquent comme dans Gmail.
+ */
+
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { analyzeEmail } from '../src/core/engine';
+import { EXPLANATIONS } from '../src/core/knowledge/explanations';
+import type { Explanation } from '../src/core/knowledge/explanations';
+import { LOCALES } from '../src/core/knowledge/locale';
+import type { Locale } from '../src/core/knowledge/locale';
+import { parseEmail } from '../src/core/parsing/parse-email';
+import { catalogEntry } from '../src/core/rules/registry';
+import type { AssessmentSummary, ParseSummary } from '../src/types/messages';
+import type { ParsedEmail } from '../src/types/parsed-email';
+import { Banner } from '../src/ui/Banner';
+import { Glossary } from '../src/ui/options/Glossary';
+import { AnalysisPanel } from '../src/ui/panel/AnalysisPanel';
+
+const ROOT = join(import.meta.dirname, '..');
+const OUTPUT_DIR = join(ROOT, 'docs/screenshots');
+const BUILD_DIR = join(ROOT, '.output/chrome-mv3');
+const WORK_DIR = join(ROOT, '.output/screenshots');
+
+/** Chromium de Playwright, déjà présent sur la machine. Aucune dépendance ajoutée au projet. */
+const CHROME = join(
+  process.env['HOME'] ?? '',
+  '.cache/ms-playwright/chromium-1234/chrome-linux64/chrome',
+);
+
+/**
+ * Reprend `summarize` et `summarizeAssessment` du service worker.
+ *
+ * Dupliqué plutôt qu'importé : `src/entrypoints/background/index.ts` est un point d'entrée WXT,
+ * qui appelle `defineBackground` au chargement du module. Les types font le garde-fou — une
+ * divergence de forme ne compile pas.
+ */
+function summarize(email: ParsedEmail, parseMs: number): ParseSummary {
+  return {
+    subject: email.subject,
+    fromDisplay: email.from?.display ?? null,
+    fromAddress: email.from?.address ?? null,
+    fromDomain: email.from?.domain ?? null,
+    replyToDomains: email.replyTo.map((address) => address.domain),
+    auth: {
+      spf: email.auth.spf.verdict,
+      dkim: email.auth.dkim.verdict,
+      dkimDomain: email.auth.dkim.domain,
+      dmarc: email.auth.dmarc.verdict,
+      arcCount: email.auth.arc.length,
+    },
+    counts: {
+      headers: email.headers.length,
+      received: email.received.length,
+      links: email.links.length,
+      hiddenLinks: email.links.filter((link) => !link.isVisible).length,
+      attachments: email.attachments.length,
+      images: email.images.length,
+    },
+    parseMs,
+  };
+}
+
+function explanationsFor(ruleId: string): Readonly<Record<Locale, Explanation>> | null {
+  const entries = LOCALES.map((locale) => [locale, EXPLANATIONS[locale][ruleId]] as const);
+  if (entries.some(([, explanation]) => explanation === undefined)) return null;
+  return Object.fromEntries(entries) as Record<Locale, Explanation>;
+}
+
+function summarizeAssessment(outcome: ReturnType<typeof analyzeEmail>): AssessmentSummary {
+  return {
+    level: outcome.level,
+    excluded: outcome.excluded,
+    limits: outcome.limits,
+    score: outcome.score,
+    hasCritical: outcome.hasCritical,
+    byCategory: outcome.byCategory,
+    findings: outcome.findings.map((finding) => ({
+      ruleId: finding.ruleId,
+      label: catalogEntry(finding.ruleId)?.label ?? { fr: finding.ruleId, en: finding.ruleId },
+      explanation: explanationsFor(finding.ruleId),
+      category: finding.category,
+      surface: finding.surface,
+      severity: finding.severity,
+      isCritical: finding.isCritical === true,
+      evidence: finding.evidence,
+    })),
+    failedRules: outcome.failedRules,
+    analysisMs: outcome.analysisMs,
+  };
+}
+
+async function analyzeFixture(
+  relative: string,
+): Promise<{ summary: ParseSummary; assessment: AssessmentSummary }> {
+  const raw = readFileSync(join(ROOT, 'tests/fixtures', relative));
+  const email = await parseEmail(new Uint8Array(raw));
+  // Contexte vierge : aucun carnet appris, aucune exclusion. Les captures montrent donc ce que
+  // voit une installation neuve, jamais un état personnel.
+  const outcome = analyzeEmail(email, {
+    userAddress: 'guillaume.dubois@nova-industrie.fr',
+    userDomain: 'nova-industrie.fr',
+    knownContacts: [],
+    knownSenderDomains: [],
+    excludedAddresses: [],
+    excludedDomains: [],
+  });
+  return { summary: summarize(email, 12), assessment: summarizeAssessment(outcome) };
+}
+
+function readCss(name: string): string {
+  const path = join(BUILD_DIR, name);
+  if (!existsSync(path)) {
+    throw new Error(`${path} manquant — lancer \`npm run build\` d'abord.`);
+  }
+  return readFileSync(path, 'utf8');
+}
+
+/**
+ * Page qui monte le balisage dans un Shadow DOM, sous le nom d'hôte de production.
+ *
+ * `bare` sert la page d'options, qui n'est pas dans un Shadow DOM dans l'extension non plus.
+ */
+function page(options: {
+  host: string;
+  css: string;
+  markup: string;
+  width: number;
+  background: string;
+  bare?: boolean;
+  /** Le volet est ancre a la fenetre : toute marge autour de lui serait du vide. */
+  flush?: boolean;
+}): string {
+  const body = options.bare
+    ? `<div id="root">${options.markup}</div><style>${options.css}</style>`
+    : `<${options.host} id="host"></${options.host}>
+<script>
+  const host = document.getElementById('host');
+  const shadow = host.attachShadow({ mode: 'open' });
+  shadow.innerHTML = ${JSON.stringify(`<style>${options.css}</style>${options.markup}`)};
+</script>`;
+
+  return `<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<style>
+  body { margin: 0; background: ${options.background}; font-family: Roboto, Arial, sans-serif; }
+  #wrap { width: ${options.width}px; padding: ${options.flush === true ? 0 : 24}px; box-sizing: border-box; }
+</style></head>
+<body><div id="wrap">${body}</div></body></html>`;
+}
+
+function shoot(name: string, html: string, size: string): void {
+  const htmlPath = join(WORK_DIR, `${name}.html`);
+  writeFileSync(htmlPath, html, 'utf8');
+  execFileSync(
+    CHROME,
+    [
+      '--headless',
+      '--no-sandbox',
+      '--disable-gpu',
+      '--hide-scrollbars',
+      '--force-device-scale-factor=2',
+      `--window-size=${size}`,
+      `--screenshot=${join(OUTPUT_DIR, `${name}.png`)}`,
+      `file://${htmlPath}`,
+    ],
+    { stdio: 'pipe' },
+  );
+  console.log(`écrit docs/screenshots/${name}.png`);
+}
+
+async function main(): Promise<void> {
+  mkdirSync(OUTPUT_DIR, { recursive: true });
+  mkdirSync(WORK_DIR, { recursive: true });
+
+  const contentCss = readCss('content-scripts/content.css');
+  const optionsCssName = readdirSync(join(BUILD_DIR, 'assets')).find((f) => f.endsWith('.css'));
+  if (optionsCssName === undefined) throw new Error('feuille de style des options introuvable');
+  const optionsCss = readCss(join('assets', optionsCssName));
+
+  // Un scénario du corpus : hameçonnage fiscal, plusieurs signaux, niveau élevé.
+  const scenario = await analyzeFixture('malicious/scenarios/scenario-03-impots-remboursement.eml');
+
+  shoot(
+    'pastille',
+    page({
+      host: 'email-scam-decoder-pill',
+      css: contentCss,
+      width: 560,
+      background: '#ffffff',
+      markup: renderToStaticMarkup(
+        createElement(Banner, {
+          state: { status: 'ready', ...scenario },
+          locale: 'fr',
+          open: false,
+          // Sans `onToggle`, la pastille n'est plus un bouton et perd son lien « Voir l'analyse ».
+          onToggle: () => undefined,
+        }),
+      ),
+    }),
+    '604,104',
+  );
+
+  shoot(
+    'volet',
+    page({
+      host: 'email-scam-decoder-panel',
+      css: contentCss,
+      width: 436,
+      background: '#f6f8fc',
+      flush: true,
+      markup: renderToStaticMarkup(
+        createElement(AnalysisPanel, { ...scenario, locale: 'fr', onClose: () => undefined }),
+      ),
+    }),
+    '436,1180',
+  );
+
+  shoot(
+    'glossaire',
+    page({
+      host: 'div',
+      bare: true,
+      css: optionsCss,
+      width: 860,
+      background: '#ffffff',
+      markup: renderToStaticMarkup(createElement(Glossary, { locale: 'fr' })),
+    }),
+    '860,1120',
+  );
+
+  // Le niveau le plus bas, sur un message légitime : ce que l'extension refuse d'affirmer.
+  const legitime = await analyzeFixture('legitimate/interne-collegue.eml');
+  shoot(
+    'aucun-signal',
+    page({
+      host: 'email-scam-decoder-pill',
+      css: contentCss,
+      width: 560,
+      background: '#ffffff',
+      markup: renderToStaticMarkup(
+        createElement(Banner, {
+          state: { status: 'ready', ...legitime },
+          locale: 'fr',
+          open: false,
+          onToggle: () => undefined,
+        }),
+      ),
+    }),
+    '604,104',
+  );
+
+  console.log(
+    `\nniveau du scénario : ${scenario.assessment.level} · ` +
+      `${scenario.assessment.findings.length} signaux · score ${scenario.assessment.score}`,
+  );
+  console.log(
+    `message légitime   : ${legitime.assessment.level} · ` +
+      `${legitime.assessment.findings.length} signaux`,
+  );
+}
+
+await main();

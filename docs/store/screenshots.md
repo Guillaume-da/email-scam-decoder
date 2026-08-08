@@ -4,9 +4,14 @@ Le store accepte de une à cinq captures, en **1280 × 800** ou **640 × 400**, 
 24 bits, sans transparence. Une seule est obligatoire ; en dessous de trois, la fiche paraît vide.
 Le 1280 × 800 est le bon choix — c'est le format affiché en grand.
 
-Ces captures ne peuvent pas être produites depuis le dépôt : elles demandent Gmail ouvert dans un
-vrai navigateur, avec un vrai message. Ce document décrit exactement quoi montrer et comment
-obtenir chaque cas.
+**Ne pas confondre avec les captures du README.** `npm run build:screenshots` produit déjà quatre
+images de l'interface réelle, rendues hors de Gmail sur fond neutre
+([`docs/screenshots/`](../screenshots/)). Elles conviennent au dépôt, **pas à la fiche du store** :
+celle-ci doit montrer l'extension en situation, dans Gmail, sinon elle ne répond pas à la question
+que se pose l'utilisateur — « à quoi ça ressemble chez moi ». Les captures du store demandent donc
+Gmail ouvert dans un vrai navigateur, avec un vrai message.
+
+Ce document décrit exactement quoi montrer et comment obtenir chaque cas.
 
 ## Avant de commencer
 
