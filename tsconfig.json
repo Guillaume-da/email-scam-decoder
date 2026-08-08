@@ -10,5 +10,6 @@
     "jsx": "react-jsx",
     "types": ["vitest/globals"]
   },
-  "include": ["src", "tests", "scripts", "*.config.ts"]
+  "//": "`.wxt/wxt.d.ts` porte les types de l'environnement de build — `import.meta.env` entre autres. Il est déclaré par le tsconfig de WXT, mais cet `include` remplace le sien au lieu de s'y ajouter : sans cette ligne, il sort du programme.",
+  "include": ["src", "tests", "scripts", "*.config.ts", ".wxt/wxt.d.ts"]
 }

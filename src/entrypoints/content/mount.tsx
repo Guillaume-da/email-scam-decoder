@@ -42,6 +42,11 @@ import './style.css';
 const LOG = '[décodeur]';
 const source = createViewOmSource();
 
+/** Borne un texte destiné à la console. Voir l'appel dans `analyze`. */
+function truncate(text: string, max: number): string {
+  return text.length <= max ? text : `${text.slice(0, max)}…`;
+}
+
 /**
  * Micro-store.
  *
@@ -167,7 +172,10 @@ async function analyze(rawBinary: string, messageKey: string): Promise<void> {
   }
   if (response.type === 'parse-error') {
     setState({ status: 'unavailable', reason: 'Le message n’a pas pu être lu.' });
-    console.warn(`${LOG} message illisible : ${response.message}`);
+    // Tronqué : la raison vient du parseur MIME, et ses messages d'erreur citent volontiers
+    // l'en-tête fautif. Utile pour un signalement, mais un signalement se colle dans un ticket
+    // public — on garde de quoi identifier la panne, pas de quoi recopier le message.
+    console.warn(`${LOG} message illisible : ${truncate(response.message, 120)}`);
     return;
   }
 
@@ -177,10 +185,15 @@ async function analyze(rawBinary: string, messageKey: string): Promise<void> {
       response.assessment.findings.length > 0 &&
       AUTO_OPEN_LEVELS.has(response.assessment.level),
   );
-  console.info(
-    `${LOG} ${response.assessment.level} · score ${response.assessment.score} · ` +
-      `${response.assessment.findings.map((finding) => finding.ruleId).join(',') || 'aucun signal'}`,
-  );
+  // Trace de développement seulement. Elle ne porte aucun contenu de message, mais elle écrit une
+  // ligne par message ouvert : sur une session de travail, la console garde la trace de ce qui a
+  // été lu et de son verdict. Ce n'est pas ce qu'on laisse tourner chez les gens.
+  if (import.meta.env.DEV) {
+    console.info(
+      `${LOG} ${response.assessment.level} · score ${response.assessment.score} · ` +
+        `${response.assessment.findings.map((finding) => finding.ruleId).join(',') || 'aucun signal'}`,
+    );
+  }
 }
 
 export async function startUi(ctx: ContentScriptContext): Promise<void> {

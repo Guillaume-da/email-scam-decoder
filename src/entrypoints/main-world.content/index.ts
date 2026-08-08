@@ -31,9 +31,17 @@ export default defineContentScript({
   runAt: 'document_start',
 
   main() {
-    // Témoin d'injection. Ce script emprunte un chemin différent du script isolé : s'il parle et
-    // que l'autre se tait, l'injection fonctionne et c'est le script isolé qui échoue.
-    console.info('[décodeur:page] pont monde page actif');
+    // Témoin d'injection, en développement seulement. Ce script emprunte un chemin différent du
+    // script isolé : s'il parle et que l'autre se tait, l'injection fonctionne et c'est le script
+    // isolé qui échoue.
+    //
+    // Il se tait en production parce qu'il est le seul du projet à écrire dans la console de Gmail
+    // elle-même, où n'importe quel script de la page le lit. Annoncer sa présence n'apprend rien à
+    // l'utilisateur et renseigne tout le monde. Le script isolé, lui, parle toujours : c'est celui
+    // que la page d'aide demande de consulter.
+    if (import.meta.env.DEV) {
+      console.info('[décodeur:page] pont monde page actif');
+    }
 
     window.addEventListener('message', (event) => {
       if (event.source !== window) return;

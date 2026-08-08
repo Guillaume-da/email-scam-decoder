@@ -31,6 +31,11 @@ Trois causes, dans l'ordre de fréquence.
    `[décodeur]` qui dit ce qui n'a pas été trouvé. C'est l'information utile à joindre à un
    signalement.
 
+   L'extension n'écrit que quatre lignes dans la console, et aucune ne contient de contenu de
+   message : qu'elle est active et quel sélecteur elle a retenu, qu'un message semble ouvert sans
+   élément analysable, qu'un message n'a pas pu être lu, et qu'une mise en cache a échoué. Elle ne
+   journalise pas les messages que vous ouvrez ni les verdicts qu'elle rend.
+
 ### « En-têtes indisponibles, message non analysé »
 
 L'extension n'a pas pu récupérer le message brut auprès de Gmail. Sans les en-têtes, la moitié des
