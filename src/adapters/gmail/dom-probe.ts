@@ -9,6 +9,12 @@
  * `Delivered-To` du message brut en phase 1, ce qui supprime une dépendance au DOM.
  */
 
+import type { ProbeReport } from '../../types/webmail-adapter';
+
+/** Le seul hôte que cet adaptateur reconnaît. Déclaré ici, employé par le registre et par l'URL. */
+export const GMAIL_HOST = 'mail.google.com';
+
+/** Ce dont `view=om` a besoin pour aller chercher le brut. Le `locator` de l'adaptateur Gmail. */
 export type GmailTarget = {
   /** Identifiant permanent du message ouvert, tel qu'attendu par `view=om`. */
   permMsgId: string;
@@ -57,13 +63,6 @@ const MESSAGE_SELECTORS = ['[data-message-id]', '[data-legacy-message-id]'] as c
 /** Marqueurs du corps d'un message déplié. `.a3s` est le plus stable, `.ii` son enveloppe. */
 const BODY_SELECTORS = ['.a3s', '.ii'] as const;
 
-/** Ce que la sonde a vu, pour qu'un sélecteur périmé se diagnostique au lieu de se deviner. */
-export type ProbeReport = {
-  selector: string | null;
-  candidates: number;
-  expanded: number;
-};
-
 export function probe(root: ParentNode = document): ProbeReport {
   for (const selector of MESSAGE_SELECTORS) {
     const candidates = Array.from(root.querySelectorAll<HTMLElement>(selector));
@@ -107,16 +106,6 @@ export function looksLikeMessageView(hash: string = location.hash): boolean {
   // mais aussi `#search/facture/…` ou `#label/Perso/…`. Ne reconnaître que la première laissait
   // les autres sans diagnostic — précisément les vues où l'on cherche pourquoi rien ne s'affiche.
   return /\/[A-Za-z0-9._-]{10,}$/.test(hash);
-}
-
-export function findOpenMessage(root: ParentNode = document): GmailTarget | null {
-  const target = findOpenMessageElement(root);
-  if (!target) return null;
-
-  const permMsgId = readPermMsgId(target);
-  if (!permMsgId) return null;
-
-  return { permMsgId, accountIndex: readAccountIndex() };
 }
 
 /**

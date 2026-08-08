@@ -42,7 +42,7 @@ Exemple type de ce que l'extension doit produire :
 - **Zod** pour valider les structures parsées.
 - `chrome.storage.local` pour les préférences, la liste d'exclusion et le carnet de contacts appris.
 - **Aucune dépendance lourde** côté content script : le bundle injecté doit rester léger.
-- Cible v1 : **Gmail web** uniquement (`mail.google.com`). L'architecture doit prévoir un adaptateur par webmail pour ajouter Outlook Web plus tard.
+- Cible : **Gmail web** uniquement (`mail.google.com`). L'architecture passe par un adaptateur par webmail (`WebmailAdapter`, `src/adapters/registry.ts`), mais Outlook Web n'en aura pas : son plan de données n'est pas authentifié par les cookies, il exige un jeton OAuth que seule sa page détient. Mesuré et tranché en **ADR 018**.
 
 ---
 
@@ -87,7 +87,9 @@ src/
     scoring/          # agrégation findings -> RiskAssessment
     knowledge/        # catalogue pédagogique (textes FR/EN par règle)
   adapters/
+    registry.ts       # quel adaptateur pour quel hôte — le seul endroit qui choisit
     gmail/            # sélecteurs DOM, extraction ids, point d'injection
+    cache/            # cache des bruts, commun à tous les adaptateurs
   ui/                 # composants React partagés
   types/
 tests/

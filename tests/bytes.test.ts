@@ -7,7 +7,7 @@ import {
   previewHeaders,
 } from '../src/core/parsing/bytes';
 import { parseEmail } from '../src/core/parsing/parse-email';
-import { unwrapViewOm } from '../src/core/message-source/unwrap-view-om';
+import { unwrapViewOm } from '../src/adapters/gmail/unwrap-view-om';
 
 const LATIN1 = join(__dirname, 'fixtures/parsing/charset-iso-8859-1.eml');
 

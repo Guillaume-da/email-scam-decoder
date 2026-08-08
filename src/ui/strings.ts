@@ -130,7 +130,14 @@ export type Strings = {
     searchPlaceholder: string;
     noMatch: string;
     ruleCount: (shown: number, total: number) => string;
-    privacy: string;
+    /**
+     * La promesse réseau, nommant les webmails pris en charge.
+     *
+     * Paramétrée et non figée : cette page vit hors de tout webmail, la phrase doit donc décrire le
+     * registre entier. Elle codait « Gmail » en dur, ce qui la rendait fausse le jour où un second
+     * adaptateur arrive — et c'est la ligne sur laquelle repose la confiance de l'utilisateur.
+     */
+    privacy: (providers: string) => string;
     /** Effacement des données locales — la contrepartie concrète de la ligne `privacy`. */
     eraseSection: string;
     eraseIntro: string;
@@ -261,8 +268,8 @@ const FR: Strings = {
     noMatch: 'Aucune combine ne correspond à cette recherche.',
     ruleCount: (shown, total) =>
       shown === total ? `${total} combines` : `${shown} combines sur ${total}`,
-    privacy:
-      'Analyse entièrement locale : aucun contenu de message ne quitte ce navigateur, et aucun serveur tiers n’est contacté. La seule requête émise va à Gmail lui-même — celle que votre navigateur fait déjà quand vous cliquez sur « Afficher l’original ».',
+    privacy: (providers) =>
+      `Analyse entièrement locale : aucun contenu de message ne quitte ce navigateur, et aucun serveur tiers n’est contacté. La seule requête émise va au webmail lui-même — celle que votre navigateur fait déjà quand vous affichez l’original du message : ${providers}.`,
     eraseSection: 'Effacer les données locales',
     eraseIntro:
       'Efface tout ce que l’extension conserve sur cet ordinateur : le cache des messages récemment analysés, le carnet des expéditeurs déjà vus, vos exclusions et la langue choisie. Rien n’est envoyé nulle part — il n’y a rien à effacer ailleurs.',
@@ -392,8 +399,8 @@ const EN: Strings = {
     searchPlaceholder: 'keyword, rule identifier…',
     noMatch: 'No technique matches this search.',
     ruleCount: (shown, total) => (shown === total ? `${total} techniques` : `${shown} of ${total}`),
-    privacy:
-      'Fully local analysis: no message content leaves this browser, and no third-party server is contacted. The only request made goes to Gmail itself — the one your browser already makes when you click “Show original”.',
+    privacy: (providers) =>
+      `Fully local analysis: no message content leaves this browser, and no third-party server is contacted. The only request made goes to the webmail itself — the one your browser already makes when you view the original of the message: ${providers}.`,
     eraseSection: 'Erase local data',
     eraseIntro:
       'Erases everything the extension keeps on this computer: the cache of recently analysed messages, the book of senders already seen, your exclusions and the chosen language. Nothing is sent anywhere — there is nothing to erase elsewhere.',
