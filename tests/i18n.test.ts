@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_LOCALE, LOCALES, isLocale, isLocalePreference, resolveLocale } from '../src/core/knowledge/locale';
 import { CATALOG, CATEGORY_LABELS, STATUS_LABELS } from '../src/core/rules/catalog';
@@ -88,6 +90,45 @@ describe('textes de l’interface', () => {
     expect(LEVEL_TEXTS['aucun']?.en.label).toBe('No signal detected');
     for (const locale of LOCALES) {
       expect(LEVEL_TEXTS['aucun']?.[locale].caption.length).toBeGreaterThan(20);
+    }
+  });
+});
+
+/**
+ * `_locales/` est la seule entorse à l'ADR 009, et elle a exactement le défaut que l'ADR
+ * reprochait à `chrome.i18n` : un `messages.json` est opaque au compilateur. Deux sources
+ * nommeraient l'extension, et rien ne les empêcherait de diverger. D'où ce test.
+ *
+ * La limite de 132 caractères est celle du champ `description` du manifeste, reprise par la fiche
+ * du Chrome Web Store comme description courte.
+ */
+describe('manifeste bilingue', () => {
+  const DESCRIPTION_MAX = 132;
+
+  type Messages = Record<string, { message: string }>;
+
+  function messagesFor(locale: string): Messages {
+    const path = join(import.meta.dirname, '../src/public/_locales', locale, 'messages.json');
+    return JSON.parse(readFileSync(path, 'utf8')) as Messages;
+  }
+
+  it.each(LOCALES)('%s nomme l’extension comme l’interface la nomme', (locale) => {
+    expect(messagesFor(locale)['extName']?.message).toBe(STRINGS[locale].appName);
+  });
+
+  it.each(LOCALES)('%s tient la description dans la limite du manifeste', (locale) => {
+    const description = messagesFor(locale)['extDescription']?.message ?? '';
+    expect(description.trim().length).toBeGreaterThan(0);
+    expect(description.length).toBeLessThanOrEqual(DESCRIPTION_MAX);
+  });
+
+  it('ne promet jamais la sûreté d’un message dans la description', () => {
+    // §2.2 jusque dans la fiche du store : c'est le premier texte que lit un utilisateur.
+    for (const locale of LOCALES) {
+      const description = messagesFor(locale)['extDescription']?.message.toLowerCase() ?? '';
+      for (const forbidden of ['sûr', 'sécurisé', 'safe', 'secure', 'protège', 'protects']) {
+        expect(description, `${locale} promet « ${forbidden} »`).not.toContain(forbidden);
+      }
     }
   });
 });

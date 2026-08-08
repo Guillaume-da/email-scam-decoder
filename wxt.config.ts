@@ -32,9 +32,20 @@ export default defineConfig({
     },
   }),
   manifest: {
-    name: "Décodeur d'arnaques par e-mail",
-    description:
-      "Explique les techniques de fraude détectées dans l'e-mail ouvert. Analyse 100 % locale.",
+    /**
+     * Nom et description passent par `_locales/`, seuls textes du projet à le faire.
+     *
+     * L'ADR 009 avait écarté `chrome.i18n` pour les textes de l'interface — les fiches sont
+     * relues par des tests, le glossaire les parcourt, un `messages.json` serait opaque aux deux.
+     * Rien de cela ne vaut pour deux chaînes que Chrome lit lui-même dans le manifeste : il n'y a
+     * pas d'autre mécanisme, et l'ADR le notait « à reconsidérer avant publication ».
+     *
+     * Les valeurs restent alignées sur `STRINGS.<langue>.appName` ; `tests/i18n.test.ts` refuse la
+     * divergence.
+     */
+    default_locale: 'fr',
+    name: '__MSG_extName__',
+    description: '__MSG_extDescription__',
     // Le brut est récupéré par une requête same-origin vers « Afficher l'original ».
     // Voir docs/adr/001-acces-message.md.
     host_permissions: ['https://mail.google.com/*'],

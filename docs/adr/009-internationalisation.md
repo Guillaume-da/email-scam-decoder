@@ -47,6 +47,26 @@ lecteur bilingue doit pouvoir choisir — d'où la préférence `auto | fr | en`
   `_locales/`, donc `chrome.i18n`, pour deux chaînes visibles uniquement dans le gestionnaire
   d'extensions. À reconsidérer avant publication, pas avant.
 
+## Reconsidéré à la publication — 2026-08-08
+
+Le moment est venu, et la conclusion s'inverse pour ces deux chaînes-là seulement.
+
+Ce que l'ADR reproche à `messages.json` — être opaque au compilateur et aux tests — ne vaut que
+contre un mécanisme *concurrent* de celui des fiches. Or le nom et la description du manifeste ne
+sont pas lus par le projet : ils sont lus par Chrome, avant tout code. `_locales/` n'y est pas une
+alternative discutable, c'est le seul mécanisme existant. Et la fiche du Chrome Web Store en fait
+la première phrase que voit un utilisateur anglophone.
+
+- `src/public/_locales/{fr,en}/messages.json` déclarent `extName` et `extDescription`.
+  `wxt.config.ts` porte `default_locale: 'fr'` et les renvois `__MSG_*`.
+- La divergence des deux sources est le seul risque réel, et il est testé :
+  `tests/i18n.test.ts` (« manifeste bilingue ») exige `extName === STRINGS[langue].appName`,
+  la description non vide et sous 132 caractères, et lui applique le §2.2 — une description qui
+  promettrait « sûr », « sécurisé », *safe* ou *secure* fait échouer la suite.
+- **Rien d'autre ne bascule.** Aucun composant, aucune fiche pédagogique, aucun lexique n'appelle
+  `chrome.i18n` ; le réglage `auto | fr | en` et `resolveLocale` restent la seule autorité sur la
+  langue de l'interface. La décision principale de cet ADR tient.
+
 ## Alternative écartée
 
 **`chrome.i18n` pour l'interface, données TypeScript pour les fiches.** Deux mécanismes pour un même

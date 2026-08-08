@@ -1,0 +1,10 @@
+{
+  "extName": {
+    "message": "Décodeur d’arnaques par e-mail",
+    "description": "Nom de l’extension. Doit rester identique à STRINGS.fr.appName — tests/i18n.test.ts le vérifie."
+  },
+  "extDescription": {
+    "message": "Explique les techniques de fraude détectées dans l’e-mail ouvert. Analyse locale, aucun serveur tiers.",
+    "description": "Description courte affichée dans le gestionnaire d’extensions et sur la fiche du store."
+  }
+}

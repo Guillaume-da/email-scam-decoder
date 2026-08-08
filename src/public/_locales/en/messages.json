@@ -1,0 +1,10 @@
+{
+  "extName": {
+    "message": "Email scam decoder",
+    "description": "Extension name. Must match STRINGS.en.appName — tests/i18n.test.ts enforces it."
+  },
+  "extDescription": {
+    "message": "Explains the fraud techniques found in the email you have open. Local analysis, no third-party server.",
+    "description": "Short description shown in the extensions manager and on the store listing."
+  }
+}
