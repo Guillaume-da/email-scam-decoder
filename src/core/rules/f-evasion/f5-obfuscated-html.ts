@@ -14,8 +14,8 @@ const DATA_URI = /data:[^;,]*;base64,[A-Za-z0-9+/=\s]+/g;
 /**
  * Les URL, jetons compris.
  *
- * Une adresse de suivi porte des jetons opaques de plusieurs centaines de caractères :
- * `https://c.gle/QZFnp4vs2kw…` en aligne cent trente sans un seul séparateur. Cherchés dans le HTML
+ * Une adresse de suivi porte des jetons opaques de plusieurs centaines de caractères : le
+ * raccourcisseur de Google en aligne plus de cinq cents sans un seul séparateur. Cherchés dans le HTML
  * brut, ils ont exactement la forme d'un bloc encodé — et une notification Google Maps se voyait
  * ainsi reprocher de « cacher du contenu au filtre ». Une URL n'est pas un bloc obfusqué : c'est
  * une adresse, que les règles de la catégorie C examinent pour ce qu'elle est.
