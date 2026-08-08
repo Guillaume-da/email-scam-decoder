@@ -25,6 +25,7 @@ import { MessageAccessError } from '../../types/message-source';
 import type { AnalyzeRequest, AnalyzeResponse } from '../../types/messages';
 import { Banner } from '../../ui/Banner';
 import type { BannerState } from '../../ui/Banner';
+import { AnalysisPanel } from '../../ui/panel/AnalysisPanel';
 import './style.css';
 
 /**
@@ -69,7 +70,33 @@ function setLocale(next: Locale): void {
   for (const listener of localeListeners) listener(next);
 }
 
-/** Ce que la bannière propose : marquer l'expéditeur comme légitime, puis se taire (§7). */
+/**
+ * Le volet est-il ouvert ? Troisième valeur partagée, pour la même raison que les deux autres.
+ *
+ * La pastille et le volet vivent dans deux racines React distinctes — l'une dans l'en-tête du
+ * message, l'autre au bord de la fenêtre (ADR 016) — et doivent pourtant s'accorder : la pastille
+ * annonce l'état du volet, le volet se referme sur la pastille. Un état hors des deux arbres est
+ * ce qui les tient ensemble sans les coupler.
+ */
+const openListeners = new Set<(open: boolean) => void>();
+let panelOpen = false;
+
+function setPanelOpen(next: boolean): void {
+  panelOpen = next;
+  for (const listener of openListeners) listener(next);
+}
+
+/**
+ * Le volet s'ouvre seul à partir de `suspect`.
+ *
+ * En dessous, il attend d'être demandé. Un panneau qui s'ouvre sur chaque message finit par être
+ * refermé sans être lu, et emporte avec lui les messages qui méritaient un regard ; à `suspect`,
+ * le §7 considère que plusieurs techniques connues sont réunies, ce qui vaut d'interrompre la
+ * lecture. En dessous, la pastille suffit à dire qu'il y a quelque chose à voir.
+ */
+const AUTO_OPEN_LEVELS: ReadonlySet<string> = new Set(['suspect', 'danger']);
+
+/** Ce que l'interface propose : marquer l'expéditeur comme légitime, puis se taire (§7). */
 async function markLegitimate(address: string): Promise<void> {
   await excludeSender('address', address);
   if (currentState.status === 'ready') {
@@ -78,25 +105,50 @@ async function markLegitimate(address: string): Promise<void> {
       assessment: { ...currentState.assessment, excluded: true, findings: [] },
     });
   }
+  // Le message n'est plus analysé : il n'y a plus rien à détailler.
+  setPanelOpen(false);
 }
 
-function App() {
+/** Abonnement commun aux deux racines : état de l'analyse, langue, ouverture du volet. */
+function useAnalysis(): { state: BannerState; locale: Locale; open: boolean } {
   const [state, setLocal] = useState<BannerState>(currentState);
   const [locale, setLocalLocale] = useState<Locale>(currentLocale);
+  const [open, setLocalOpen] = useState<boolean>(panelOpen);
 
   useEffect(() => {
     listeners.add(setLocal);
     localeListeners.add(setLocalLocale);
+    openListeners.add(setLocalOpen);
     return () => {
       listeners.delete(setLocal);
       localeListeners.delete(setLocalLocale);
+      openListeners.delete(setLocalOpen);
     };
   }, []);
 
+  return { state, locale, open };
+}
+
+/** Racine 1 — la pastille, dans l'en-tête du message. */
+function PillApp() {
+  const { state, locale, open } = useAnalysis();
+
   return (
-    <Banner
-      state={state}
+    <Banner state={state} locale={locale} open={open} onToggle={() => setPanelOpen(!panelOpen)} />
+  );
+}
+
+/** Racine 2 — le volet, au bord de la fenêtre. Rien à l'écran tant qu'il n'y a rien à détailler. */
+function PanelApp() {
+  const { state, locale, open } = useAnalysis();
+  if (!open || state.status !== 'ready' || state.assessment.excluded) return null;
+
+  return (
+    <AnalysisPanel
+      summary={state.summary}
+      assessment={state.assessment}
       locale={locale}
+      onClose={() => setPanelOpen(false)}
       onMarkLegitimate={(address) => void markLegitimate(address)}
     />
   );
@@ -120,6 +172,11 @@ async function analyze(rawBinary: string, messageKey: string): Promise<void> {
   }
 
   setState({ status: 'ready', summary: response.summary, assessment: response.assessment });
+  setPanelOpen(
+    !response.assessment.excluded &&
+      response.assessment.findings.length > 0 &&
+      AUTO_OPEN_LEVELS.has(response.assessment.level),
+  );
   console.info(
     `${LOG} ${response.assessment.level} · score ${response.assessment.score} · ` +
       `${response.assessment.findings.map((finding) => finding.ruleId).join(',') || 'aucun signal'}`,
@@ -144,8 +201,35 @@ export async function startUi(ctx: ContentScriptContext): Promise<void> {
 
   let mountedKey: string | null = null;
   let ui: Awaited<ReturnType<typeof createShadowRootUi>> | null = null;
-  /** Le conteneur porteur du thème : Gmail peut changer de thème sans recharger la page. */
-  let themedContainer: HTMLElement | null = null;
+  /** Les conteneurs porteurs du thème : Gmail peut changer de thème sans recharger la page. */
+  const themedContainers = new Set<HTMLElement>();
+
+  /**
+   * Le volet est monté une fois, à la racine du document, et y reste.
+   *
+   * La pastille, elle, est remontée à chaque message : Gmail réécrit l'en-tête du courrier et
+   * l'emporte avec lui. Le volet n'a pas ce problème — il est ancré à `body`, que Gmail ne touche
+   * pas — et le remonter à chaque message aurait un coût visible, puisqu'il perdrait au passage le
+   * signal sélectionné et la position de défilement.
+   */
+  const dock = await createShadowRootUi(ctx, {
+    name: 'decodeur-arnaques-volet',
+    position: 'inline',
+    anchor: document.body,
+    append: 'last',
+    onMount(container) {
+      container.setAttribute('data-theme', detectGmailTheme());
+      themedContainers.add(container);
+
+      const root = ReactDOM.createRoot(container);
+      root.render(<PanelApp />);
+      return root;
+    },
+    onRemove(root) {
+      root?.unmount();
+    },
+  });
+  dock.mount();
 
   async function render(): Promise<void> {
     if (detectInterface() !== 'desktop') return;
@@ -188,10 +272,10 @@ export async function startUi(ctx: ContentScriptContext): Promise<void> {
         // Le thème est posé sur le conteneur, à l'intérieur du Shadow DOM : une règle CSS du
         // shadow ne peut pas viser un ancêtre situé au dehors, l'hôte ne servirait à rien.
         container.setAttribute('data-theme', detectGmailTheme());
-        themedContainer = container;
+        themedContainers.add(container);
 
         const root = ReactDOM.createRoot(container);
-        root.render(<App />);
+        root.render(<PillApp />);
         return root;
       },
       onRemove(root) {
@@ -225,8 +309,9 @@ export async function startUi(ctx: ContentScriptContext): Promise<void> {
   new MutationObserver(() => {
     clearTimeout(pending);
     pending = setTimeout(() => {
-      // Gmail change de thème sans recharger la page : la bannière doit suivre.
-      themedContainer?.setAttribute('data-theme', detectGmailTheme());
+      // Gmail change de thème sans recharger la page : l'interface doit suivre.
+      const theme = detectGmailTheme();
+      for (const container of themedContainers) container.setAttribute('data-theme', theme);
       void render();
     }, 250);
   }).observe(document.body, { childList: true, subtree: true });

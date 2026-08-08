@@ -1,8 +1,5 @@
-import { useId, useState } from 'react';
 import type { Locale } from '../core/knowledge/locale';
 import type { AssessmentSummary, ParseSummary } from '../types/messages';
-import { FindingCard } from './FindingCard';
-import { TechnicalDetails } from './TechnicalDetails';
 import { styleFor, textFor } from './levels';
 import { stringsFor } from './strings';
 
@@ -10,7 +7,7 @@ import { stringsFor } from './strings';
  * État de l'analyse, du point de vue de l'interface.
  *
  * `loading` existe parce que la récupération du message brut coûte ~250 ms de réseau, mesurés en
- * phase 0. La bannière ne peut pas attendre ce délai pour apparaître : elle se monte tout de suite
+ * phase 0. L'interface ne peut pas attendre ce délai pour apparaître : elle se monte tout de suite
  * dans un état neutre, puis se remplit. Voir ADR 001.
  */
 export type BannerState =
@@ -21,19 +18,28 @@ export type BannerState =
 export type BannerProps = {
   state: BannerState;
   locale: Locale;
-  /** Marque l'expéditeur comme légitime (§7). Absent tant qu'aucune adresse n'est connue. */
-  onMarkLegitimate?: (address: string) => void;
+  /** Le volet est-il ouvert ? La pastille est son bouton, elle doit le dire. */
+  open?: boolean;
+  /** Ouvre ou ferme le volet. Absent : la pastille n'est plus un bouton, juste un état. */
+  onToggle?: () => void;
 };
 
-export function Banner({ state, locale, onMarkLegitimate }: BannerProps) {
-  const [expanded, setExpanded] = useState(false);
-  const panelId = useId();
+/**
+ * La pastille, dans l'en-tête du message.
+ *
+ * C'est tout ce qui reste dans le fil du courrier : une ligne qui dit qu'il y a quelque chose à
+ * lire, et où le lire. Le diagnostic lui-même vit dans le volet (ADR 016).
+ *
+ * Elle garde les états transitoires — analyse en cours, en-têtes indisponibles, expéditeur exclu —
+ * parce qu'aucun d'eux ne justifie d'ouvrir un volet : il n'y aurait rien à y détailler.
+ */
+export function Banner({ state, locale, open = false, onToggle }: BannerProps) {
   const strings = stringsFor(locale);
 
   if (state.status === 'loading') {
     return (
       <Shell locale={locale} live>
-        <span className="text-[13px] text-slate-600 dark:text-slate-300">
+        <span className="text-[13px] text-quill-700 dark:text-quill-300">
           {strings.banner.analyzing}
         </span>
       </Shell>
@@ -46,7 +52,7 @@ export function Banner({ state, locale, onMarkLegitimate }: BannerProps) {
       <Shell locale={locale} live>
         <div className="text-[13px]">
           <p className="font-medium">{strings.banner.unavailableTitle}</p>
-          <p className="text-slate-600 dark:text-slate-300">
+          <p className="text-quill-700 dark:text-quill-300">
             {state.reason} {strings.banner.unavailableSuffix}
           </p>
         </div>
@@ -54,7 +60,7 @@ export function Banner({ state, locale, onMarkLegitimate }: BannerProps) {
     );
   }
 
-  const { assessment, summary } = state;
+  const { assessment } = state;
 
   /**
    * Exclu : on ne dit **pas** « aucun signal détecté ».
@@ -67,97 +73,55 @@ export function Banner({ state, locale, onMarkLegitimate }: BannerProps) {
       <Shell locale={locale}>
         <div className="text-[13px]">
           <p className="font-medium">{strings.banner.excludedTitle}</p>
-          <p className="text-slate-600 dark:text-slate-300">{strings.banner.excludedBody}</p>
+          <p className="text-quill-700 dark:text-quill-300">{strings.banner.excludedBody}</p>
         </div>
       </Shell>
     );
   }
 
-  const style = styleFor(assessment.level);
+  const level = styleFor(assessment.level);
   const text = textFor(assessment.level, locale);
-  const critical = assessment.findings.filter((finding) => finding.isCritical).length;
-  const sender = summary.fromAddress;
+  const label = strings.panel.pillLabel(text.label, assessment.findings.length);
+
+  if (onToggle === undefined) {
+    // Le §2.3 veut qu'aucune action ne soit proposée à vide : sans commande de volet, pas de bouton.
+    return (
+      <Shell locale={locale}>
+        <span className="flex items-center gap-3 text-[13.5px] font-medium">
+          <Dot className={level.dot} />
+          {label}
+        </span>
+      </Shell>
+    );
+  }
 
   return (
-    // La marge verticale vient de l'hôte, pas d'ici : la cumuler doublerait l'espace autour.
-    <section className={`rounded-lg border ${style.banner}`} aria-label={strings.banner.region}>
-      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 px-2.5 py-1.5">
-        <span
-          className={`rounded px-2 py-0.5 text-[12px] font-bold uppercase tracking-wide ${style.chip}`}
-        >
-          {text.label}
-        </span>
-
-        {/*
-          Sans signal, le décompte répéterait le niveau : « AUCUN SIGNAL DÉTECTÉ · aucun signal ».
-          La pastille dit déjà ce qu'il y a à dire ; il ne reste que la précision qui compte, à
-          savoir que l'absence de signal ne vaut pas quitus (§2.2).
-        */}
-        <span className="text-[13px]">
-          {assessment.findings.length > 0 && (
-            <span>{strings.banner.count(assessment.findings.length, critical)}</span>
-          )}
-          {text.caption.length > 0 && (
-            <span className="text-slate-600 dark:text-slate-300">
-              {assessment.findings.length > 0 ? ' · ' : ''}
-              {text.caption}
-            </span>
-          )}
-        </span>
-
-        {assessment.findings.length > 0 && (
-          <button
-            type="button"
-            onClick={() => setExpanded((open) => !open)}
-            aria-expanded={expanded}
-            aria-controls={panelId}
-            className="ml-auto rounded border border-current/30 px-2 py-1 text-[12.5px] font-medium outline-offset-2 hover:bg-black/5 dark:hover:bg-white/10"
-          >
-            {expanded ? strings.banner.collapse : strings.banner.expand}
-          </button>
-        )}
-      </div>
-
-      {expanded && (
-        <div id={panelId} className="border-t border-current/20 px-3 pb-3">
-          {/*
-            « Ce message est légitime » (§7), en tête de panneau.
-            Il était placé après les explications, pour qu'on décide après avoir lu. À l'usage,
-            cela obligeait à parcourir tout le détail pour écarter un message qu'on avait déjà
-            reconnu — et c'est justement sur ceux-là qu'on ne lit pas le détail. L'exclusion reste
-            réversible depuis la page d'options.
-          */}
-          {onMarkLegitimate !== undefined && sender !== null && (
-            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 pt-2.5">
-              <button
-                type="button"
-                onClick={() => onMarkLegitimate(sender)}
-                className="rounded border border-current/30 px-2 py-1 text-[12.5px] font-medium outline-offset-2 hover:bg-black/5 dark:hover:bg-white/10"
-              >
-                {strings.banner.markLegitimate}
-              </button>
-              <span className="text-[12px] text-slate-600 dark:text-slate-300">
-                {strings.banner.markLegitimateHint}
-              </span>
-            </div>
-          )}
-
-          {assessment.findings.map((finding) => (
-            <FindingCard
-              key={`${finding.ruleId}-${finding.evidence[0]?.value ?? ''}`}
-              finding={finding}
-              locale={locale}
-            />
-          ))}
-
-          <TechnicalDetails summary={summary} assessment={assessment} locale={locale} />
-        </div>
-      )}
-    </section>
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-expanded={open}
+      className="flex w-fit items-center gap-3 rounded-xl border border-sand-300 bg-white px-4 py-2.5 text-left shadow-[0_1px_2px_rgba(28,27,25,0.05)] outline-offset-2 hover:border-sand-400 dark:border-night-300 dark:bg-night-50 dark:hover:border-night-400"
+    >
+      <Dot className={level.dot} />
+      <span className="text-[13.5px] font-medium">{label}</span>
+      <span className="font-mono text-[11.5px] text-advice-label dark:text-sand-300">
+        {open ? strings.banner.collapse : strings.panel.open}
+      </span>
+    </button>
   );
 }
 
-/** Coquille commune aux états transitoires : même gabarit, pour éviter que la page ne saute. */
+/** Le point de niveau, avec son halo. Décoratif : le libellé qui suit porte l'information. */
+function Dot({ className }: { className: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`h-2 w-2 shrink-0 rounded-full ring-4 ring-black/5 dark:ring-white/10 ${className}`}
+    />
+  );
+}
+
+/** Coquille commune aux états qui n'ouvrent pas de volet : même gabarit, pour éviter les sauts. */
 function Shell({
   locale,
   live,
@@ -169,7 +133,7 @@ function Shell({
 }) {
   return (
     <section
-      className={`rounded-lg border px-2.5 py-1.5 ${styleFor('aucun').banner}`}
+      className="w-fit max-w-full rounded-xl border border-sand-300 bg-white px-4 py-2.5 dark:border-night-300 dark:bg-night-50"
       aria-label={stringsFor(locale).banner.region}
       {...(live === true ? { 'aria-live': 'polite' as const } : {})}
     >

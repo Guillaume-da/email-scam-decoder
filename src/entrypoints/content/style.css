@@ -5,21 +5,17 @@
 /*
  * Styles de l'interface injectée.
  *
- * Chargés dans un Shadow DOM (voir index.tsx) : aucune de ces règles ne peut atteindre le rendu de
- * Gmail, et aucune feuille de style de Gmail ne peut atteindre la bannière. C'est l'exigence du §8
+ * Chargés dans un Shadow DOM (voir mount.tsx) : aucune de ces règles ne peut atteindre le rendu de
+ * Gmail, et aucune feuille de style de Gmail ne peut atteindre l'interface. C'est l'exigence du §8
  * — « aucun style qui casse le rendu Gmail » — obtenue par isolation plutôt que par prudence.
+ *
+ * Deux hôtes, et non un seul, depuis le passage au volet latéral (ADR 016) : la pastille vit dans
+ * l'en-tête du message, le volet vit au bord de la fenêtre. Ils n'ont pas les mêmes besoins de
+ * mise en page, d'où les deux classes de racine ci-dessous.
  */
 
-/*
- * La boîte de la bannière, imposée et non héritée.
- *
- * Injectée dans Gmail, elle héritait de sa typographie et se laissait étirer par ses conteneurs :
- * hauteur anormale et grands espaces blancs, signalés au premier essai réel. `contain` coupe le
- * lien de mise en page avec la page hôte ; le reste fixe ce qui, sinon, viendrait de Gmail.
- */
 :host {
   display: block;
-  margin: 8px 0;
   padding: 0;
   font-family:
     system-ui,
@@ -30,25 +26,58 @@
   font-size: 13px;
   line-height: 1.5;
   text-align: left;
+}
+
+/*
+ * La pastille : sa boîte est imposée, jamais héritée.
+ *
+ * Injectée dans l'en-tête du message, elle se laissait étirer par les conteneurs en flex de Gmail
+ * — hauteur anormale et grands espaces blancs, signalés au premier essai réel. `contain` coupe le
+ * lien de mise en page avec la page hôte.
+ */
+:host(decodeur-arnaques) {
+  margin: 8px 0;
   contain: layout style;
+}
+
+/*
+ * Le volet, lui, ne peut pas être « contenu ».
+ *
+ * `contain: layout` fait de l'élément un bloc conteneur pour ses descendants en `position: fixed` :
+ * le volet se serait ancré à la pastille au lieu du bord de la fenêtre. C'est la raison pour
+ * laquelle les deux racines existent séparément, et non un simple choix d'organisation — un seul
+ * hôte ne peut pas être à la fois confiné et ancré à la fenêtre.
+ */
+:host(decodeur-arnaques-volet) {
+  contain: style;
 }
 
 /*
  * Couleur de texte imposée, jamais héritée.
  *
  * `color` traverse la frontière du Shadow DOM : un élément sans classe de couleur héritait de
- * Gmail. Sur un Gmail sombre, cela donnait du texte clair sur le fond clair de la bannière —
+ * Gmail. Sur un Gmail sombre, cela donnait du texte clair sur le fond clair de l'interface —
  * illisible, et invisible en test puisque le rendu en chaîne ne calcule aucune couleur.
  *
  * Le thème est mesuré sur Gmail et posé en attribut par le montage, plutôt que déduit de
  * `prefers-color-scheme` : Gmail a son propre réglage, indépendant du système.
  */
 [data-theme] {
-  color: #0f172a;
+  color: #1c1b19;
   color-scheme: light;
 }
 
 [data-theme='dark'] {
-  color: #f1f5f9;
+  color: #f4f2ee;
   color-scheme: dark;
+}
+
+/*
+ * Le disque « Voir le lien complet » des preuves.
+ *
+ * `list-style: none` seul ne suffit pas dans WebKit, qui dessine le triangle par un pseudo-élément
+ * propriétaire.
+ */
+.dc-summary::-webkit-details-marker {
+  display: none;
 }

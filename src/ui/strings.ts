@@ -34,6 +34,49 @@ export type Strings = {
     undo: string;
   };
 
+  /**
+   * Le volet latéral (ADR 016).
+   *
+   * Distinct de `banner` : la pastille et le volet ne disent pas la même chose. La pastille annonce
+   * qu'il y a quelque chose à lire, le volet le donne à lire.
+   */
+  panel: {
+    /** Étiquette du volet pour les lecteurs d'écran. */
+    region: string;
+    /** Sur-titre de l'en-tête sombre. */
+    kicker: string;
+    close: string;
+    /** Étiquette de l'échelle de risque, lue par un lecteur d'écran. */
+    meter: (rungs: number, total: number) => string;
+    /** Liste des signaux, pour les lecteurs d'écran. */
+    signals: string;
+    /** Invite affichée dans le détail tant qu'aucun signal n'est sélectionné. */
+    pick: string;
+    /** Titres des quatre blocs du détail, en capitales. */
+    evidence: string;
+    technique: string;
+    goal: string;
+    advice: string;
+    context: string;
+    /** Le lien complet, replié sous la preuve. */
+    fullLink: string;
+    /** Ligne de pied de volet. */
+    privacy: string;
+    /** Pastille repliée : « Message suspect · 3 signaux ». */
+    pillLabel: (level: string, total: number) => string;
+    open: string;
+    /** Le message ne porte aucun signal : le volet n'a rien à détailler. */
+    emptyTitle: string;
+    emptyBody: string;
+  };
+
+  /** Les trois tons de la liste des signaux. Voir `ui/severity.ts`. */
+  severity: {
+    alert: string;
+    warn: string;
+    info: string;
+  };
+
   finding: {
     technique: string;
     goal: string;
@@ -115,6 +158,34 @@ const FR: Strings = {
     excludedBody:
       'Ce message n’a pas été analysé, à votre demande. L’exclusion se retire dans les options.',
     undo: 'Annuler',
+  },
+
+  panel: {
+    region: 'Analyse du message',
+    kicker: 'ANALYSE DU MESSAGE',
+    close: 'Fermer le volet',
+    meter: (rungs, total) => `Niveau de risque ${rungs} sur ${total}`,
+    signals: 'Signaux détectés',
+    pick: 'Choisissez un signal pour en lire le détail.',
+    evidence: 'PREUVE',
+    technique: 'LA COMBINE',
+    goal: 'CE QU’IL CHERCHE',
+    advice: 'À FAIRE',
+    context: 'CONTEXTE',
+    fullLink: 'Voir la valeur complète',
+    privacy: 'Analyse locale · aucun contenu transmis',
+    pillLabel: (level, total) =>
+      total === 0 ? level : `${level} · ${total === 1 ? '1 signal' : `${total} signaux`}`,
+    open: 'Voir l’analyse',
+    emptyTitle: 'Aucun signal détecté',
+    emptyBody:
+      'Cela ne garantit pas la légitimité de ce message : l’extension n’a trouvé aucune des combines qu’elle sait reconnaître, ce qui n’est pas la même chose.',
+  },
+
+  severity: {
+    alert: 'ÉLEVÉ',
+    warn: 'MOYEN',
+    info: 'INFO',
   },
 
   finding: {
@@ -210,6 +281,34 @@ const EN: Strings = {
     excludedBody:
       'This message was not analysed, at your request. The exclusion can be removed in the options.',
     undo: 'Undo',
+  },
+
+  panel: {
+    region: 'Message analysis',
+    kicker: 'MESSAGE ANALYSIS',
+    close: 'Close the panel',
+    meter: (rungs, total) => `Risk level ${rungs} of ${total}`,
+    signals: 'Detected signals',
+    pick: 'Pick a signal to read its details.',
+    evidence: 'EVIDENCE',
+    technique: 'THE TECHNIQUE',
+    goal: 'WHAT THEY ARE AFTER',
+    advice: 'WHAT TO DO',
+    context: 'CONTEXT',
+    fullLink: 'Show the full value',
+    privacy: 'Local analysis · nothing transmitted',
+    pillLabel: (level, total) =>
+      total === 0 ? level : `${level} · ${total === 1 ? '1 signal' : `${total} signals`}`,
+    open: 'Show the analysis',
+    emptyTitle: 'No signal detected',
+    emptyBody:
+      'This does not establish that the message is genuine: the extension found none of the techniques it knows how to recognise, which is not the same thing.',
+  },
+
+  severity: {
+    alert: 'HIGH',
+    warn: 'MEDIUM',
+    info: 'INFO',
   },
 
   finding: {

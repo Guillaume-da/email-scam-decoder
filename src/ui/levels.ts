@@ -19,7 +19,28 @@ export type LevelStyle = {
   chip: string;
   /** Symbole textuel, doublé d'un libellé lisible par un lecteur d'écran. */
   symbol: string;
+  /**
+   * Classe de couleur du mot du niveau, sur l'encre de l'en-tête du volet.
+   *
+   * L'en-tête est sombre dans les deux thèmes : cette couleur ne se décline donc pas, et c'est
+   * voulu — le seul endroit de l'interface qui ne bouge pas est celui qui annonce le verdict.
+   */
+  word: string;
+  /** Couleur du point de la pastille repliée, thème clair et sombre confondus. */
+  dot: string;
+  /**
+   * Barreaux allumés sur l'échelle de risque, sur `LEVEL_RUNGS`.
+   *
+   * La maquette montre « 3/6 ». Six crans supposeraient six niveaux ; le moteur en a quatre, dont
+   * le premier est l'absence de signal. L'échelle en compte donc trois, et `aucun` n'en allume
+   * aucun : afficher un barreau pour un message sans signal laisserait entendre un risque
+   * résiduel que rien ne mesure.
+   */
+  rungs: number;
 };
+
+/** Hauteur de l'échelle de risque : prudence, suspect, danger. */
+export const LEVEL_RUNGS = 3;
 
 export type LevelText = {
   label: string;
@@ -30,27 +51,39 @@ export type LevelText = {
 export const LEVEL_STYLES: Readonly<Record<string, LevelStyle>> = {
   aucun: {
     banner:
-      'border-slate-300 bg-slate-50 text-slate-800 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100',
-    chip: 'bg-slate-200 text-slate-800 dark:bg-slate-700 dark:text-slate-100',
+      'border-sand-300 bg-sand-50 text-ink dark:border-night-300 dark:bg-night-50 dark:text-sand-100',
+    chip: 'bg-sand-200 text-quill-800 dark:bg-night-300 dark:text-sand-100',
     symbol: '•',
+    word: 'text-level-none',
+    dot: 'bg-quill-100',
+    rungs: 0,
   },
   prudence: {
     banner:
-      'border-amber-300 bg-amber-50 text-amber-950 dark:border-amber-500/60 dark:bg-amber-950/40 dark:text-amber-50',
-    chip: 'bg-amber-200 text-amber-950 dark:bg-amber-500/30 dark:text-amber-50',
+      'border-warn-line bg-warn-bg text-ink dark:border-night-300 dark:bg-night-50 dark:text-sand-100',
+    chip: 'bg-warn-line text-warn-text dark:bg-night-300 dark:text-warn-dot',
     symbol: '!',
+    word: 'text-level-caution',
+    dot: 'bg-warn-dot',
+    rungs: 1,
   },
   suspect: {
     banner:
-      'border-orange-400 bg-orange-50 text-orange-950 dark:border-orange-500/60 dark:bg-orange-950/40 dark:text-orange-50',
-    chip: 'bg-orange-300 text-orange-950 dark:bg-orange-500/30 dark:text-orange-50',
+      'border-alert-line bg-alert-bg text-ink dark:border-night-300 dark:bg-night-50 dark:text-sand-100',
+    chip: 'bg-alert-line text-alert-text dark:bg-night-300 dark:text-level-suspect',
     symbol: '!!',
+    word: 'text-level-suspect',
+    dot: 'bg-alert-dot',
+    rungs: 2,
   },
   danger: {
     banner:
-      'border-red-400 bg-red-50 text-red-950 dark:border-red-500/60 dark:bg-red-950/40 dark:text-red-50',
-    chip: 'bg-red-300 text-red-950 dark:bg-red-500/30 dark:text-red-50',
+      'border-alert-dot bg-alert-bg text-ink dark:border-alert-dot dark:bg-night-50 dark:text-sand-100',
+    chip: 'bg-alert-dot text-white dark:bg-alert-dot dark:text-white',
     symbol: '!!!',
+    word: 'text-level-danger',
+    dot: 'bg-alert-dot',
+    rungs: 3,
   },
 };
 

@@ -6,7 +6,9 @@ import type { Locale } from '../src/core/knowledge/locale';
 import { CATALOG } from '../src/core/rules/catalog';
 import { Banner } from '../src/ui/Banner';
 import type { BannerState } from '../src/ui/Banner';
+import { textFor } from '../src/ui/levels';
 import { Glossary } from '../src/ui/options/Glossary';
+import { AnalysisPanel } from '../src/ui/panel/AnalysisPanel';
 import { stringsFor } from '../src/ui/strings';
 import type { AssessmentSummary, FindingSummary, ParseSummary } from '../src/types/messages';
 
@@ -65,13 +67,17 @@ const ready = (over: Partial<AssessmentSummary> = {}): BannerState => ({
   assessment: assessment(over),
 });
 
-describe.each(LOCALES)('bannière — %s', (locale: Locale) => {
+const noop = () => undefined;
+
+describe.each(LOCALES)('pastille — %s', (locale: Locale) => {
   const strings = stringsFor(locale);
 
-  it('affiche le niveau et le décompte dans la langue demandée', () => {
-    const html = renderToStaticMarkup(<Banner state={ready()} locale={locale} />);
-    expect(html).toContain(strings.banner.count(1, 1));
-    expect(html).toContain(strings.banner.expand);
+  it('annonce le niveau, le décompte et où lire la suite', () => {
+    const html = renderToStaticMarkup(
+      <Banner state={ready()} locale={locale} onToggle={noop} />,
+    );
+    expect(html).toContain(strings.panel.pillLabel(textFor('danger', locale).label, 1));
+    expect(html).toContain(strings.panel.open);
   });
 
   it('annonce l’attente sans rien affirmer', () => {
@@ -89,7 +95,11 @@ describe.each(LOCALES)('bannière — %s', (locale: Locale) => {
 
   it('distingue un expéditeur exclu d’un message sans signal', () => {
     const html = renderToStaticMarkup(
-      <Banner state={ready({ excluded: true, findings: [], level: 'aucun' })} locale={locale} />,
+      <Banner
+        state={ready({ excluded: true, findings: [], level: 'aucun' })}
+        locale={locale}
+        onToggle={noop}
+      />,
     );
     expect(html).toContain(strings.banner.excludedTitle);
     // Le point qui compte : on ne dit pas « aucun signal détecté » sur un message non analysé.
@@ -97,23 +107,74 @@ describe.each(LOCALES)('bannière — %s', (locale: Locale) => {
   });
 });
 
-describe('bannière — cloisonnement des langues', () => {
+describe('pastille — cloisonnement des langues', () => {
   it('ne laisse fuir aucune phrase française dans le rendu anglais', () => {
-    const html = renderToStaticMarkup(<Banner state={ready()} locale="en" />);
+    const html = renderToStaticMarkup(<Banner state={ready()} locale="en" onToggle={noop} />);
     for (const french of [
-      stringsFor('fr').banner.expand,
+      stringsFor('fr').panel.open,
       stringsFor('fr').banner.analyzing,
-      stringsFor('fr').banner.markLegitimate,
       'Aucun signal détecté',
     ]) {
       expect(html, `« ${french} » apparaît en anglais`).not.toContain(french);
     }
   });
 
+  it('n’est un bouton que si l’appelant sait ouvrir le volet', () => {
+    // Le §2.3 veut qu'aucune action ne soit proposée à vide.
+    const html = renderToStaticMarkup(<Banner state={ready()} locale="fr" />);
+    expect(html).not.toContain(stringsFor('fr').panel.open);
+    expect(html).not.toContain('<button');
+  });
+});
+
+describe.each(LOCALES)('volet d’analyse — %s', (locale: Locale) => {
+  const strings = stringsFor(locale);
+
+  const panel = (over: Partial<AssessmentSummary> = {}, handler = true) =>
+    renderToStaticMarkup(
+      <AnalysisPanel
+        summary={SUMMARY}
+        assessment={assessment(over)}
+        locale={locale}
+        onClose={noop}
+        {...(handler ? { onMarkLegitimate: noop } : {})}
+      />,
+    );
+
+  it('donne le verdict, les preuves et les quatre blocs', () => {
+    const html = panel();
+    expect(html).toContain(textFor('danger', locale).label);
+    expect(html).toContain(strings.banner.count(1, 1));
+    // Les valeurs réelles avant les explications : c'est l'ordre imposé par le §8.
+    expect(html).toContain(strings.panel.evidence);
+    expect(html).toContain(FINDING.evidence[0]?.value ?? '');
+    expect(html).toContain(strings.panel.technique);
+    expect(html).toContain(strings.panel.goal);
+    expect(html).toContain(strings.panel.advice);
+    expect(html).toContain(EXPLANATIONS[locale]['E5']?.advice ?? '');
+  });
+
+  it('nomme le ton de chaque signal, sans compter sur la couleur seule', () => {
+    // Un point orange ne dit rien à un lecteur d'écran, ni à un daltonisme rouge-vert.
+    expect(panel()).toContain(strings.severity.alert);
+  });
+
+  it('sans signal, dit ce qui a été fait et non ce qui est vrai', () => {
+    const html = panel({ findings: [], level: 'aucun', score: 0, hasCritical: false });
+    expect(html).toContain(strings.panel.emptyTitle);
+    expect(html).toContain(strings.panel.emptyBody);
+  });
+
+  it('ne propose aucune action destructive', () => {
+    // Principe 3 : l'extension informe. La maquette proposait « Supprimer » ; il n'y en a pas.
+    const html = panel().toLowerCase();
+    for (const destructive of ['supprimer', 'delete', 'bloquer', 'block']) {
+      expect(html, `« ${destructive} » proposé par le volet`).not.toContain(`>${destructive}`);
+    }
+  });
+
   it('n’offre le bouton d’exclusion que si l’appelant le gère', () => {
-    // L'exclusion est une action, et le §2.3 veut qu'aucune action ne soit proposée à vide.
-    const withoutHandler = renderToStaticMarkup(<Banner state={ready()} locale="fr" />);
-    expect(withoutHandler).not.toContain(stringsFor('fr').banner.markLegitimate);
+    expect(panel({}, false)).not.toContain(strings.banner.markLegitimate);
   });
 });
 
