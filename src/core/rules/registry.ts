@@ -63,9 +63,9 @@ export { CATALOG, CATALOG_IDS, RETIRED_RULE_IDS, catalogEntry } from './catalog'
 /**
  * Registre des règles implémentées.
  *
- * Catégories A à H. Seules `C10` (TLD à risque) et `C14` (QR code) restent au catalogue avec le
- * statut `planned` — la seconde parce que décoder un QR code exigerait une requête réseau que le
- * §2.1 interdit, voir ADR 003. `E10` est écartée de la v1.
+ * Catégories A à H. Seule `C14` (QR code) reste au catalogue avec le statut `planned` — décoder un
+ * QR code exigerait une requête réseau que le §2.1 interdit, voir ADR 003. `E10` est écartée de la
+ * v1. `C10` était `planned` avec elle jusqu'à l'ADR 020 ; elle est implémentée plus bas.
  *
  * Les identifiants `C2`, `F2`, `F3` et `D2` n'entreront jamais ici : l'addendum catégorie H les
  * absorbe. Voir docs/adr/002-identifiants-categorie-h.md.
