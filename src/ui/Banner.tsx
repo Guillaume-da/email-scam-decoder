@@ -100,7 +100,7 @@ export function Banner({ state, locale, open = false, onToggle }: BannerProps) {
       type="button"
       onClick={onToggle}
       aria-expanded={open}
-      className="ml-[80px] flex w-fit items-center gap-3 rounded-xl border border-sand-300 bg-white px-4 py-2.5 text-left shadow-[0_1px_2px_rgba(28,27,25,0.05)] outline-offset-2 hover:border-sand-400 dark:border-night-300 dark:bg-night-50 dark:hover:border-night-400"
+      className="ml-[70px] flex w-fit items-center gap-3 rounded-xl border border-sand-300 bg-white px-4 py-2.5 text-left shadow-[0_1px_2px_rgba(28,27,25,0.05)] outline-offset-2 hover:border-sand-400 dark:border-night-300 dark:bg-night-50 dark:hover:border-night-400"
     >
       <Dot className={level.dot} />
       <span className="text-[13.5px] font-medium">{label}</span>
