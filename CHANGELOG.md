@@ -4,7 +4,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 Versions selon [SemVer](https://semver.org/lang/fr/) — avant `1.0.0`, une version mineure peut
 changer un comportement.
 
-## Non publié
+## 0.4.0 — 2026-08-08
 
 Préparation de l'adaptateur par webmail annoncé au §5 de `docs/PROJET.md`. Aucune règle ne change,
 aucun webmail n'est ajouté : c'est le point de montage qui cesse de connaître Gmail.
