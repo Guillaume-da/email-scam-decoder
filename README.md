@@ -128,15 +128,17 @@ Aucune permission d'accès aux onglets, à l'historique, ni au réseau tiers.
   une image). La seconde exigerait une requête réseau, que le principe de localité interdit.
 - `E10` (qualité de langue) est écartée : le critère produit des biais et beaucoup de faux positifs.
 
-**Ce que le calibrage ne garantit pas.** Les poids tiennent sur 91 messages, dont 27 légitimes, en
+**Ce que le calibrage ne garantit pas.** Les poids tiennent sur 93 messages, dont 28 légitimes, en
 grande majorité synthétiques. La campagne anti-faux-positifs de la phase 6 a déjà fait tomber cinq
 règles sur du courrier légitime réaliste — un avis d'imposition authentique sortait en `Danger`.
 La campagne sur du **vrai** courrier est en cours, et chaque message relevé en corrige d'autres :
 une notification de la DGFiP sortait en `Danger` avec six signaux, un reçu Stripe en `Suspect`
-avec quatre. C'est elle qui décidera si ces poids survivent. La procédure est décrite dans
-[`docs/adr/011-durcissement.md`](docs/adr/011-durcissement.md), les relevés dans
-[`docs/adr/012-courrier-reel-premier-releve.md`](docs/adr/012-courrier-reel-premier-releve.md) et
-[`docs/adr/013-courrier-reel-deuxieme-releve.md`](docs/adr/013-courrier-reel-deuxieme-releve.md).
+avec quatre, une lettre d'assureur en `Suspect` sur sa mention légale. C'est elle qui décidera si
+ces poids survivent. La procédure est décrite dans
+[`docs/adr/011-durcissement.md`](docs/adr/011-durcissement.md), les relevés dans les ADR
+[012](docs/adr/012-courrier-reel-premier-releve.md),
+[013](docs/adr/013-courrier-reel-deuxieme-releve.md) et
+[014](docs/adr/014-c4-routeur-opaque.md).
 
 Un exemple de limite assumée : un message frauduleux authentifié sur son propre domaine jetable, qui
 ne fait qu'annoncer un remboursement, est lexicalement indiscernable d'un vrai courrier d'assureur.
