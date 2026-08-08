@@ -25,8 +25,13 @@ prétend doit lire ce lien, et une extension qui explique que l'authentification
 lire les en-têtes que Gmail n'affiche pas.
 
 Seul le message ouvert est **analysé**, et seulement sur `https://mail.google.com`. L'extension ne
-parcourt pas votre boîte, ne lit pas les messages fermés, n'accède à aucun autre onglet, à aucun
-autre site, et à aucun fichier de votre ordinateur.
+parcourt pas votre boîte, ne lit pas les messages fermés, n'accède à aucun autre onglet ni à aucun
+autre site.
+
+Elle lit un **fichier de votre ordinateur** dans un seul cas, et seulement celui que vous lui
+donnez : la page d'options permet de déposer un message enregistré (`.eml`) pour l'examiner. Rien
+n'est parcouru, rien n'est ouvert de sa propre initiative, et le fichier déposé n'est **pas
+conservé** — il disparaît avec l'onglet.
 
 Une précision, parce qu'elle est vérifiable dans le code et que la passer sous silence serait
 malhonnête : pour retrouver le jeton de session de Gmail, l'extension peut avoir à parcourir le
@@ -55,6 +60,9 @@ sous silence :
 
 Dire « aucune requête réseau » serait plus court, et faux.
 
+Un message que vous déposez vous-même dans la page d'options n'émet, lui, **aucune requête** : il est
+déjà sur votre machine, l'extension n'a rien à demander à personne pour le lire.
+
 ## Ce qui est conservé sur votre machine
 
 Tout est stocké via `storage.local`, l'espace local de l'extension, sur votre ordinateur.
@@ -67,6 +75,12 @@ délibérément écarté : une liste d'expéditeurs est une liste de vos corresp
 | Carnet de contacts appris | Pour chaque correspondant : adresse, nom affiché, domaine d'authentification, date de première apparition, nombre de messages reçus | 500 correspondants et 500 domaines, les moins vus sont oubliés en premier |
 | Expéditeurs exclus | Les expéditeurs que vous avez vous-même marqués comme légitimes | 500, les plus anciennes exclusions sont oubliées au-delà |
 | Préférences | La langue choisie | aucune |
+
+Un message que vous déposez vous-même **n'entre dans aucune de ces quatre lignes**. Il n'est pas mis
+en cache — le cache existe pour éviter une requête réseau, et il n'y en a pas ici — et il n'alimente
+pas le carnet de contacts : on dépose en général un message dont on se méfie, et en enregistrer
+l'expéditeur comme correspondant connu reviendrait à faire taire l'extension sur le message suivant
+du même auteur.
 
 Deux précisions que la sobriété du tableau pourrait masquer :
 
@@ -98,14 +112,19 @@ Deux précisions que la sobriété du tableau pourrait masquer :
 | `storage` | Conserver localement le cache, le carnet, les exclusions et la langue. |
 
 L'extension ne demande **pas** l'accès à vos onglets, à votre historique, à vos favoris, à vos
-téléchargements, ni à d'autres sites.
+téléchargements, ni à d'autres sites. Le dépôt d'un fichier `.eml` ne demande aucune permission non
+plus : c'est vous qui remettez le fichier, comme dans n'importe quel formulaire d'envoi de fichier.
 
 ## Ce que l'extension ne fait jamais
 
 Elle n'agit pas sur votre courrier : aucune suppression, aucun blocage, aucun déplacement, aucune
-réponse automatique, aucun signalement. Elle n'affiche rien en dehors de Gmail. Et elle n'affirme
-jamais qu'un message est sûr — au mieux qu'aucun signal connu n'a été détecté, ce qui n'est pas la
-même chose.
+réponse automatique, aucun signalement. Elle n'affiche rien en dehors de Gmail et de sa propre page
+d'options. Et elle n'affirme jamais qu'un message est sûr — au mieux qu'aucun signal connu n'a été
+détecté, ce qui n'est pas la même chose.
+
+Elle **ne surveille aucune autre boîte**. Le dépôt d'un `.eml` est un examen ponctuel sur un fichier
+que vous avez enregistré vous-même ; il ne donne accès à aucun compte, et il ne faut pas le lire
+comme une protection de la boîte d'où le fichier vient.
 
 ## Vendre, partager, entraîner
 
@@ -119,7 +138,7 @@ Le code source est public, et c'est le seul argument qui vaille sur une page com
 points d'entrée pour le lire :
 
 - `src/adapters/gmail/view-om-source.ts` — l'unique appel réseau du projet ;
-- `src/adapters/gmail/raw-cache.ts` et `src/adapters/storage/` — tout ce qui est écrit sur disque.
+- `src/adapters/cache/raw-cache.ts` et `src/adapters/storage/` — tout ce qui est écrit sur disque.
 
 ## Modifications
 

@@ -26,7 +26,7 @@ rien ; une déclaration trop étroite coûte un refus et une reprise du dossier.
 
 | Catégorie | Cochée | Ce qui la justifie |
 |---|---|---|
-| Communications personnelles | **oui** | Le contenu du message ouvert est lu, et jusqu'à 50 messages bruts sont conservés localement — `src/adapters/gmail/raw-cache.ts`. |
+| Communications personnelles | **oui** | Le contenu du message ouvert est lu, et jusqu'à 50 messages bruts sont conservés localement — `src/adapters/cache/raw-cache.ts`. Un fichier `.eml` déposé par l'utilisateur dans la page d'options est lu de la même façon, mais **jamais conservé** — `src/ui/options/EmlImport.tsx`. |
 | Informations personnelles identifiables | **oui** | Le carnet appris retient les adresses et noms affichés des correspondants — `src/adapters/storage/contact-book.ts`. |
 | Informations d'authentification | non | Aucun mot de passe, aucun jeton d'utilisateur n'est lu ni conservé. Le jeton `ik` de Gmail est un identifiant de session de page, jamais stocké, utilisé le temps d'une requête. |
 | Informations financières | non | — |

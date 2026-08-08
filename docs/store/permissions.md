@@ -21,7 +21,7 @@ expéditeurs que l'utilisateur a lui-même marqués comme légitimes, et la lang
 Tout passe par storage.local. storage.sync est délibérément écarté : il ferait transiter ces données
 par les serveurs du navigateur, et une liste d'expéditeurs est une liste de correspondants.
 
-Fichiers concernés : src/adapters/gmail/raw-cache.ts, src/adapters/storage/contact-book.ts,
+Fichiers concernés : src/adapters/cache/raw-cache.ts, src/adapters/storage/contact-book.ts,
 src/adapters/storage/preferences.ts.
 ```
 
@@ -65,3 +65,11 @@ Note technique : `host_permissions` n'est pas strictement indispensable, la requ
 same-origin depuis un content script déjà injecté sur ce domaine. Le retirer ne réduirait aucun
 avertissement — la clause `content_scripts` produit déjà le même — et le garder est la déclaration
 honnête de ce que fait le code.
+
+## Le dépôt d'un fichier `.eml` ne demande aucune permission
+
+La page d'options accepte un message enregistré, pour l'examiner avec les mêmes règles. C'est un
+`<input type="file">` : le fichier est remis par l'utilisateur, comme dans n'importe quel formulaire
+d'envoi. Aucune permission `downloads`, aucun accès au système de fichiers, aucun hôte supplémentaire
+— et rien n'est conservé, contrairement au cache des messages Gmail. Voir
+`docs/adr/019-import-eml-manuel.md`.

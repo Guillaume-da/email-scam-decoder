@@ -82,7 +82,15 @@ raisonnement complet est public, dans docs/adr/001-acces-message.md.
   runtime.sendMessage, à l'intérieur de l'extension.
 - Le code source complet est public, et la politique de confidentialité désigne nommément les
   fichiers à lire pour la vérifier.
+- Sans compte Gmail, l'extension se teste entièrement depuis sa page d'options : elle accepte un
+  fichier .eml déposé, et l'analyse avec exactement les mêmes règles. Des messages d'exemple
+  complets se trouvent dans tests/fixtures/ du dépôt public.
 ```
+
+**Ce dernier point vaut d'être lu comme une facilité offerte au relecteur** : la fonction principale
+est démontrable sans ouvrir de boîte Gmail ni créer de compte. Elle n'ajoute aucune permission — un
+`<input type="file">`, le fichier remis par l'utilisateur — et le fichier déposé n'est pas conservé,
+contrairement au cache décrit ci-dessous.
 
 ## 4. Sur le stockage local de courrier
 
