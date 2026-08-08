@@ -98,6 +98,9 @@ export async function parseEmail(raw: string | ArrayBuffer | Uint8Array): Promis
   const bodyText = parsed.text ?? '';
   const bodyHtml = parsed.html ?? null;
   const rawFrom = rawValueOf(headers, 'from');
+  // Les images sont extraites d'abord : la partie texte cite leurs adresses, et le balayage des
+  // URL nues doit savoir les reconnaître pour ne pas les compter comme des liens.
+  const images = extractImages(bodyHtml);
 
   const email: ParsedEmail = {
     headers,
@@ -125,9 +128,9 @@ export async function parseEmail(raw: string | ArrayBuffer | Uint8Array): Promis
     bodyText,
     bodyHtml,
 
-    links: extractLinks(bodyHtml, bodyText),
+    links: extractLinks(bodyHtml, bodyText, images),
     attachments: toAttachments(parsed.attachments ?? []),
-    images: extractImages(bodyHtml),
+    images,
   };
 
   return parsedEmailSchema.parse(email) as ParsedEmail;

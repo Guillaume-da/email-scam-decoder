@@ -1,4 +1,4 @@
-import type { ExtractedLink } from '../../types/parsed-email';
+import type { ExtractedLink, ImageMeta } from '../../types/parsed-email';
 import { decodeEntities } from './entities';
 
 /**
@@ -146,8 +146,25 @@ export function extractLinksFromHtml(html: string): ExtractedLink[] {
  * la bannière. On ne retient donc que les URL absentes du HTML — celles d'un message sans partie
  * HTML, ou d'un texte qui en dit plus.
  */
-export function extractLinksFromText(text: string, known: ExtractedLink[]): ExtractedLink[] {
+export function extractLinksFromText(
+  text: string,
+  known: ExtractedLink[],
+  imageSources: readonly string[] = [],
+): ExtractedLink[] {
   const seen = new Set(known.map((link) => link.href));
+  /**
+   * L'adresse d'une image n'est pas une destination.
+   *
+   * La partie texte d'un message HTML est générée automatiquement, et elle rend les images sous la
+   * forme `illustration [https://…/illustration.png]`. Le balayage des URL nues y voyait un lien,
+   * que rien ne distingue ensuite d'une destination cliquable : `C5` signalait
+   * `stripe-images.s3.amazonaws.com` comme un « domaine sans rapport avec l'expéditeur » sur un
+   * reçu Stripe authentique. L'utilisateur, lui, n'a aucun lien à cliquer — il a une illustration.
+   *
+   * Les images ont leur propre traitement, `F6` pour le pixel espion et `F4` pour le message tout
+   * en image, et c'est là que leur domaine doit être jugé.
+   */
+  for (const source of imageSources) seen.add(source.trim());
   const links: ExtractedLink[] = [];
 
   for (const match of text.matchAll(BARE_URL)) {
@@ -168,7 +185,12 @@ export function extractLinksFromText(text: string, known: ExtractedLink[]): Extr
   return links;
 }
 
-export function extractLinks(html: string | null, text: string): ExtractedLink[] {
+export function extractLinks(
+  html: string | null,
+  text: string,
+  images: readonly ImageMeta[] = [],
+): ExtractedLink[] {
   const fromHtml = html === null ? [] : extractLinksFromHtml(html);
-  return [...fromHtml, ...extractLinksFromText(text, fromHtml)];
+  const sources = images.map((image) => image.src);
+  return [...fromHtml, ...extractLinksFromText(text, fromHtml, sources)];
 }

@@ -886,27 +886,25 @@
       "file": "legitimate/marketing-decoratif.eml",
       "primaryRule": null,
       "expectedRules": [
-        "H6",
-        "A7"
+        "H6"
       ],
       "forbiddenRules": [
         "H1",
         "H2",
         "H3",
         "H4",
-        "H5"
+        "H5",
+        "A7"
       ],
       "expectedLevel": {
         "max": "prudence"
       },
-      "notes": "CONTRE-EXEMPLE POUR H6 : les alphanumeriques mathematiques sont massivement utilises en objet par du marketing parfaitement legitime. Expediteur connu, auth alignee -> H6 doit rester au niveau 'info' et ne jamais faire basculer le message au-dela de 'prudence'. A4 retiree en phase 6 : l enveloppe est un sous-domaine du domaine de l expediteur, ce qui est la configuration alignee et non une divergence."
+      "notes": "CONTRE-EXEMPLE POUR H6 : les alphanumeriques mathematiques sont massivement utilises en objet par du marketing parfaitement legitime. Expediteur connu, auth alignee -> H6 doit rester au niveau 'info' et ne jamais faire basculer le message au-dela de 'prudence'. A4 retiree en phase 6 : l enveloppe est un sous-domaine du domaine de l expediteur, ce qui est la configuration alignee et non une divergence. A7 retiree des attentes : le Message-ID est emis sur sendgrid.net, domaine d ESP — la regle consulte desormais cette liste, comme C5 le faisait deja."
     },
     {
       "file": "legitimate/marketing-carte-cadeau.eml",
       "primaryRule": null,
-      "expectedRules": [
-        "A7"
-      ],
+      "expectedRules": [],
       "forbiddenRules": [
         "A1",
         "A2",
@@ -929,12 +927,13 @@
         "D3",
         "E2",
         "E5",
-        "E4"
+        "E4",
+        "A7"
       ],
       "expectedLevel": {
         "max": "prudence"
       },
-      "notes": "Promotion commerciale ordinaire autour d'une carte cadeau. E4 ne doit pas se declencher sur la seule mention : il lui faut la demande des codes, qui n'a pas d'equivalent legitime. A4 retiree en phase 6 : l enveloppe est un sous-domaine du domaine de l expediteur, ce qui est la configuration alignee et non une divergence."
+      "notes": "Promotion commerciale ordinaire autour d'une carte cadeau. E4 ne doit pas se declencher sur la seule mention : il lui faut la demande des codes, qui n'a pas d'equivalent legitime. A4 retiree en phase 6 : l enveloppe est un sous-domaine du domaine de l expediteur, ce qui est la configuration alignee et non une divergence. A7 retiree des attentes : le Message-ID est emis sur sendgrid.net, domaine d ESP — la regle consulte desormais cette liste, comme C5 le faisait deja."
     },
     {
       "file": "legitimate/message-tout-grec.eml",
@@ -987,7 +986,6 @@
       "file": "legitimate/newsletter-sendgrid.eml",
       "primaryRule": null,
       "expectedRules": [
-        "A7",
         "C7",
         "F6"
       ],
@@ -1012,12 +1010,13 @@
         "H4",
         "D3",
         "E2",
-        "E5"
+        "E5",
+        "A7"
       ],
       "expectedLevel": {
         "max": "prudence"
       },
-      "notes": "FIXTURE ANTI-FAUX-POSITIFS LA PLUS IMPORTANTE. Return-Path et Message-ID sur le domaine de l'ESP, click-tracking avec URL imbriquee, pixel de suivi : structurellement identique a c7-open-redirect.eml. La liste d'ESP connus doit neutraliser A4/A7 et abaisser fortement C7. Doit rester sous 'suspect'. A4 retiree en phase 6 : l enveloppe est un sous-domaine du domaine de l expediteur, ce qui est la configuration alignee et non une divergence."
+      "notes": "FIXTURE ANTI-FAUX-POSITIFS LA PLUS IMPORTANTE. Return-Path et Message-ID sur le domaine de l'ESP, click-tracking avec URL imbriquee, pixel de suivi : structurellement identique a c7-open-redirect.eml. La liste d'ESP connus doit neutraliser A4/A7 et abaisser fortement C7. Doit rester sous 'suspect'. A4 retiree en phase 6 : l enveloppe est un sous-domaine du domaine de l expediteur, ce qui est la configuration alignee et non une divergence. A7 retiree des attentes : le Message-ID est emis sur sendgrid.net, domaine d ESP — la regle consulte desormais cette liste, comme C5 le faisait deja."
     },
     {
       "file": "legitimate/newsletter-banque-images.eml",
@@ -1685,6 +1684,51 @@
         "max": "aucun"
       },
       "notes": "Message authentique de la DGFiP, releve en usage reel : Danger, six signaux, score 82. Quatre causes independantes. C1 comparait le label x de x.com au label c de c.gle et concluait a une imitation de Google : sous quatre caracteres la distance d'edition ne mesure plus rien. C5 signalait economie.gouv.fr et transformation.gouv.fr comme etrangers a l'expediteur, gouv.fr etant un suffixe public : d'ou la notion de suffixe a enregistrement restreint. C5 signalait aussi les liens de pied de page vers les reseaux sociaux, absents du catalogue de marques. A7 comparait un nom d'hote interne, iusyjiu253.pnma, a un domaine. F6 prenait le logo d'en-tete en width:100% pour un pixel espion, faute de distinguer dimension inconnue et dimension nulle."
+    },
+    {
+      "file": "legitimate/stripe-recu-anthropic.eml",
+      "primaryRule": null,
+      "expectedRules": [],
+      "forbiddenRules": [
+        "A1",
+        "A2",
+        "A3",
+        "A4",
+        "A5",
+        "A6",
+        "A7",
+        "B1",
+        "B2",
+        "B3",
+        "B5",
+        "C1",
+        "C3",
+        "C4",
+        "C5",
+        "C6",
+        "C7",
+        "C8",
+        "C9",
+        "C11",
+        "C13",
+        "C15",
+        "H1",
+        "H2",
+        "H7",
+        "D1",
+        "D3",
+        "H4",
+        "E2",
+        "E5",
+        "F1",
+        "F4",
+        "F5",
+        "F6"
+      ],
+      "expectedLevel": {
+        "max": "aucun"
+      },
+      "notes": "Recu Stripe authentique pour un abonnement Anthropic, releve en usage reel : Suspect, quatre signaux, score 69. C7 signalait 58.email.stripe.com contenant pay.stripe.com — meme domaine enregistrable des deux cotes, donc rien de deguise. C5 signalait stripe.com, absent du catalogue de marques alors que Stripe encaisse pour une part considerable du commerce en ligne. C5 signalait aussi l adresse d une image : la partie texte generee rend les images sous la forme illustration [https://.../illustration.png] et le balayage des URL nues y voyait un lien. A7 signalait email.amazonses.com, qui figure pourtant dans la liste des ESP que la regle ne consultait pas."
     }
   ]
 }

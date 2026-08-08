@@ -1,0 +1,89 @@
+Delivered-To: guillaume.dubois@nova-industrie.fr
+X-Received: by 6896:g35:067b:26m5:d6:30r:181m:x0k1 with SMTP id
+        ud17tu48kb092-949j3577rzskg499596191j.66.9230070115353;
+        Sat, 01 Aug 2026 12:56:40 -0700 (PDT)
+Return-Path: <3606095rkyz48w0y-j33a5302-35ki-1f2u-2bv5-g7uknsqi1xps-140651@bounce.mail.anthropic.com>
+Received: from s44-401.smtp-out.amazonses.com (s44-401.smtp-out.amazonses.com. [98.754.71.017])
+        by mx.google.com with ESMTPS id ih14td91wq152-891k8372eutjz;
+        Sat, 01 Aug 2026 12:56:40 -0700 (PDT)
+Received-SPF: pass (google.com: domain of 3606095rkyz48w0y-j33a5302-35ki-1f2u-2bv5-g7uknsqi1xps-140651@bounce.mail.anthropic.com designates 98.754.71.017 as permitted sender) client-ip=98.754.71.017;
+Authentication-Results: mx.google.com;
+       dkim=pass header.i=@mail.anthropic.com header.s=dtg0gumxvvrpi4hfgxqhdukucaudjqsk header.b=miIUSCWP;
+       dkim=pass header.i=@amazonses.com header.s=370c1mki5rg1q4ws3xstb9kmbzmpbecv header.b=XzNT10gl;
+       spf=pass (google.com: domain of 3606095rkyz48w0y-j33a5302-35ki-1f2u-2bv5-g7uknsqi1xps-140651@bounce.mail.anthropic.com designates 98.754.71.017 as permitted sender) smtp.mailfrom=3606095rkyz48w0y-j33a5302-35ki-1f2u-2bv5-g7uknsqi1xps-140651@bounce.mail.anthropic.com;
+       dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=mail.anthropic.com
+X-Fixture: synthetic-test-data-do-not-use
+Date: Sat, 1 Aug 2026 19:56:40 +0000
+From: "Anthropic, PBC" <invoice+statements@mail.anthropic.com>
+Reply-To: "Anthropic, PBC" <support@anthropic.com>
+To: guillaume.dubois@nova-industrie.fr
+Message-ID: <3606095rkyz48w0y-j33a5302-35ki-1f2u-2bv5-g7uknsqi1xps-140651@email.amazonses.com>
+Subject: Your receipt from Anthropic, PBC #0890-2677-6085
+Mime-Version: 1.0
+X-Stripe-EID: fz_fz0gfesfy0rvhfczs8pxnwhe4agvqp
+X-SES-Outgoing: 2026.08.01-98.754.71.017
+Content-Type: multipart/mixed; boundary="----=_Part_MIX_2463"
+
+------=_Part_MIX_2463
+Content-Type: multipart/alternative; boundary="----=_Part_ALT_2463"
+
+------=_Part_ALT_2463
+Content-Type: text/plain; charset="UTF-8"
+Content-Transfer-Encoding: 8bit
+
+Anthropic, PBC  (https://www.anthropic.com/)
+
+Anthropic, PBC
+
+Receipt from Anthropic, PBC EUR 42.00 Paid August 1, 2026 (invoice illustration [https://stripe-images.s3.amazonaws.com/emails/invoices_invoice_illustration.png]) Download invoice (https://pay.stripe.com/invoice/tmdp_0MNmH8SwMSvSWiin/live_CSRpvQ4jDNM8XGzPgzhGvfQNkxM9YW0HuszFD6AjmeVupY5pq15qD3GnuXv3GNchcizXDYATMNV2FgH7QHz8MX244715qEkzkJ/pdf?s=em) Download receipt (https://dashboard.stripe.com/receipts/invoices/YWkFQZbXKhBmP8H4HuDQBSsNBCYuZKHfYeUxgRjx5r511sZuRuVqjJJejuqkHbRfgWuPGZBPBhtDxiZLRcm8KsswTkgCHjHx0nCXYHjPT1BMparUZcDQtAJnbCY/pdf?s=em) Receipt number 0890-2677-6085 Invoice number PGNZNRQ1-2124 Payment method - 0000
+
+Receipt #0890-2677-6085 Aug 1-Sep 1, 2026 Offre Atelier Qty 1 EUR 35.00 Adjustment for previous period Qty 1 -EUR 0.00 Subtotal EUR 35.00 Total excluding tax EUR 35.00 VAT - France (20%) EUR 7.00 Total EUR 42.00 Amount paid EUR 42.00 Questions? Visit our support site (https://support.anthropic.com/).
+
+Powered by    stripe logo (https://stripe.com)
+
+------=_Part_ALT_2463
+Content-Type: text/html; charset="UTF-8"
+Content-Transfer-Encoding: 8bit
+
+<html><body>
+<table><tbody><tr><td>
+<a href="https://www.anthropic.com/" style="color: #625afa; font-weight: bold; text-decoration: none;">Anthropic, PBC</a>
+</td></tr>
+<tr><td>
+<h1>Receipt from Anthropic, PBC</h1>
+<p>EUR 42.00 Paid August 1, 2026</p>
+<img src="https://stripe-images.s3.amazonaws.com/emails/invoices_invoice_illustration.png" width="94" height="91" style="border: 0; margin: 0 auto; padding: 0; display: block; border-radius: 8px;" alt="invoice illustration">
+</td></tr>
+<tr><td>
+<a href="https://58.email.stripe.com/CL0/https:%2F%2Fpay.stripe.com%2Finvoice%2Ftmdp_0MNmH8SwMSvSWiin%2Flive_TZXhvP5gLEN3MTaChjrTfeGVvhL2WG0RtzpHM5HquwWzdT4cr79jX2YvdRu8NQgrbrxRDPRYCEN7DbS6RTh5XE0133LuNGQZBr%2Fpdf%3Fs=em/1/3606095rkyz48w0y-j33a5302-35ki-1f2u-2bv5-g7uknsqi1xps-140651/6fp4-gKunh90pgjDgi2xJaPSx8-ndhQcJPFEGgb4Ehd=452" style="color: #625afa; text-decoration: none;">Download invoice</a>
+<a href="https://58.email.stripe.com/CL0/https:%2F%2Fdashboard.stripe.com%2Freceipts%2Finvoices%2FCJjFDYjLVcRcL9P8RgKHQEqSNSCzFXEbCaTfvGbk38762xFiHqbHYNya_skrPpNtLJTxVy3cdC1L-fpAzgtryWYiwachXFE90iBfmy1k9Lh2UpfiRgjHGE6_2aL%2Fpdf%3Fs=em/1/3606095rkyz48w0y-j33a5302-35ki-1f2u-2bv5-g7uknsqi1xps-140651/R1sbXEuEvZTJNZ7VgPJ2qP-Jx-1ZP2qDRD8132CWM1K=452" style="color: #625afa; text-decoration: none;">Download receipt</a>
+</td></tr>
+<tr><td>
+<p>Receipt number 0890-2677-6085<br>Invoice number PGNZNRQ1-2124<br>Payment method - 0000</p>
+<p>Offre Atelier, Qty 1, EUR 35.00. Adjustment for previous period, Qty 1, -EUR 0.00.
+Subtotal EUR 35.00. VAT - France (20%) EUR 7.00. Total EUR 42.00. Amount paid EUR 42.00.</p>
+<p>Questions? <a href="https://support.anthropic.com/" style="color: #625afa; text-decoration: none;">Visit our support site</a>.</p>
+</td></tr>
+<tr><td>
+Powered by <a href="https://58.email.stripe.com/CL0/https:%2F%2Fstripe.com/1/3606095rkyz48w0y-j33a5302-35ki-1f2u-2bv5-g7uknsqi1xps-140651/PyV84V3AxgNgdJ274cRbvKKQvc4bNZEDFGM6imfSfQW=452" style="text-decoration: none;">stripe</a>
+</td></tr>
+</tbody></table>
+</body></html>
+
+------=_Part_ALT_2463--
+
+------=_Part_MIX_2463
+Content-Type: application/pdf; name="Invoice-FIXTURE-0001.pdf"
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="Invoice-FIXTURE-0001.pdf"
+
+JVBERi0xLjQKJSBmaXh0dXJlIHN0dWIsIG5vdCBhIHJlYWwgZG9jdW1lbnQKJSVFT0YK
+
+------=_Part_MIX_2463
+Content-Type: application/pdf; name="Receipt-0000-0000-0000.pdf"
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="Receipt-0000-0000-0000.pdf"
+
+JVBERi0xLjQKJSBmaXh0dXJlIHN0dWIsIG5vdCBhIHJlYWwgZG9jdW1lbnQKJSVFT0YK
+
+------=_Part_MIX_2463--

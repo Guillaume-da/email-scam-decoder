@@ -1,6 +1,6 @@
 # Corpus de fixtures — extension anti-phishing
 
-90 messages `.eml` servant de base de test au moteur de règles. Synthétiques, à l'exception
+91 messages `.eml` servant de base de test au moteur de règles. Synthétiques, à l'exception
 de quelques messages authentiques relevés en usage réel puis anonymisés — voir les ADR 011 et 012.
 À déposer dans `tests/fixtures/`.
 
@@ -18,7 +18,7 @@ malicious/
   h-charset/     12 fixtures   caractères trompeurs (voir addendum catégorie H)
   scenarios/      5 fixtures   attaques complètes réalistes (multi-signaux)
 parsing/          5 fixtures   quoted-printable, base64, MIME imbriqué, charsets hérités
-legitimate/      26 fixtures   suite anti-faux-positifs
+legitimate/      27 fixtures   suite anti-faux-positifs
 context/
   contacts.json                carnet de contacts et domaines connus
 expectations.json              attentes de détection par fixture

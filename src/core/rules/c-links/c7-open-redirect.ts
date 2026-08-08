@@ -34,6 +34,17 @@ export const c7OpenRedirect: Rule = {
       if (hiddenHost == null) continue;
 
       /**
+       * Un routeur qui renvoie chez lui n'encode rien : il compte les clics.
+       *
+       * `58.email.stripe.com/CL0/https:%2F%2Fpay.stripe.com%2F…` a bien une URL dans une autre,
+       * mais les deux sont sous `stripe.com`. Il n'y a pas de domaine rassurant en façade et de
+       * destination cachée derrière : c'est le même opérateur des deux côtés, et l'annoncer
+       * apprend une méfiance sans objet. La règle ne parle que lorsque les deux domaines
+       * enregistrables diffèrent — c'est précisément ce que la combine exige.
+       */
+      if (registrableDomainOf(visibleHost ?? '') === registrableDomainOf(hiddenHost)) continue;
+
+      /**
        * Un routeur, un signal — pas un par lien.
        *
        * Une lettre qui trace ses liens les trace tous : signaler chaque lien facturait dix fois le

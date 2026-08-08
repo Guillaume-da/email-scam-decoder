@@ -42,6 +42,16 @@ export const BRANDS: readonly Brand[] = [
     aliases: ['google', 'gmail'],
   },
   { name: 'Amazon', domains: ['amazon.fr', 'amazon.com'], aliases: ['amazon'] },
+  /**
+   * Stripe encaisse pour une part considérable du commerce en ligne, et signe ses reçus depuis ses
+   * propres domaines : un message d'Anthropic renvoie vers `pay.stripe.com`, un message de
+   * n'importe quel éditeur de logiciel aussi. Sans entrée au catalogue, `C5` traite chacun de ces
+   * reçus comme un lien menant « chez quelqu'un d'autre ».
+   *
+   * C'est par ailleurs une marque massivement imitée — la fausse facture avec son bouton de
+   * paiement est un gabarit courant — donc `C1`, `C3` et `B3` y gagnent aussi.
+   */
+  { name: 'Stripe', domains: ['stripe.com'], aliases: ['stripe'] },
   { name: 'Netflix', domains: ['netflix.com'], aliases: ['netflix'] },
   { name: 'LinkedIn', domains: ['linkedin.com'], aliases: ['linkedin'] },
   { name: 'GitHub', domains: ['github.com'], aliases: ['github'] },

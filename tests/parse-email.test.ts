@@ -28,8 +28,8 @@ function readRaw(file: string): ArrayBuffer {
 const ALL = listEml(FIXTURES).sort();
 
 describe('parseEmail — le corpus entier', () => {
-  it('couvre 90 fixtures', () => {
-    expect(ALL).toHaveLength(90);
+  it('couvre 91 fixtures', () => {
+    expect(ALL).toHaveLength(91);
   });
 
   it.each(ALL)('%s est parsé et validé', async (file) => {
@@ -214,6 +214,23 @@ describe('liens', () => {
     // La fixture masque du texte ; si elle contient un lien masqué, il doit être marqué.
     const hidden = email.links.filter((link) => !link.isVisible);
     expect(hidden.every((link) => link.source === 'html')).toBe(true);
+  });
+
+  it("ne prend pas l'adresse d'une image citée dans le texte pour un lien", async () => {
+    /**
+     * La partie texte d'un message HTML est générée automatiquement et rend les images sous la
+     * forme `illustration [https://…/illustration.png]`. Sur un reçu Stripe authentique, `C5`
+     * signalait ainsi `stripe-images.s3.amazonaws.com` comme une destination sans rapport avec
+     * l'expéditeur, alors que l'utilisateur n'a aucun lien à cliquer.
+     */
+    const email = await parseEmail(readRaw('legitimate/stripe-recu-anthropic.eml'));
+    expect(email.images.some((image) => image.src.includes('amazonaws.com'))).toBe(true);
+    expect(email.links.some((link) => link.href.includes('amazonaws.com'))).toBe(false);
+  });
+
+  it("garde une URL du texte qui n'est pas une image", async () => {
+    const email = await parseEmail(readRaw('legitimate/stripe-recu-anthropic.eml'));
+    expect(email.links.some((link) => link.href.includes('pay.stripe.com'))).toBe(true);
   });
 
   it('rend null le domaine des schémas sans hôte', async () => {

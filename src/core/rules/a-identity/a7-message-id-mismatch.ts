@@ -1,5 +1,6 @@
 import type { Rule } from '../../../types/rule';
 import { hasKnownPublicSuffix, registrableDomainOf } from '../../knowledge/registrable-domain';
+import { isEspDomain } from '../../knowledge/senders';
 import { domainOf } from '../../parsing/addresses';
 import { makeFinding } from '../make-finding';
 
@@ -37,6 +38,15 @@ export const a7MessageIdMismatch: Rule = {
      * récent pour la liste publique — vaut six points, sous le premier palier.
      */
     if (!hasKnownPublicSuffix(idDomain)) return [];
+
+    /**
+     * Un identifiant émis par un prestataire d'envoi est le cas nominal, pas une divergence.
+     *
+     * Anthropic facture par Stripe, qui expédie par Amazon SES : le `Message-ID` porte
+     * `email.amazonses.com`. C'est exactement ce que la liste des ESP décrit — et la règle ne la
+     * consultait pas, alors que `C5` s'en sert depuis toujours pour la même raison.
+     */
+    if (isEspDomain(registrableDomainOf(idDomain))) return [];
     // Même correction que `A4` : un identifiant émis par `mail.exemple.fr` pour un expéditeur en
     // `exemple.fr` ne diverge pas — c'est le même domaine, et le dire serait faux.
     if (registrableDomainOf(idDomain) === registrableDomainOf(from.domain)) return [];
