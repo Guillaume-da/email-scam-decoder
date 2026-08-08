@@ -34,11 +34,27 @@ export type RawMessage = {
   timings?: Record<string, number>;
 };
 
+/**
+ * Taille maximale d'un brut, quelle que soit la source.
+ *
+ * Ce n'est pas une borne d'analyse — celles-là vivent dans `src/core/limits.ts` et bornent ce que
+ * les **règles** voient. Celle-ci borne ce qui entre : le brut est converti en chaîne binaire, un
+ * caractère par octet, puis sérialisé en JSON par `runtime.sendMessage`. Un message de plusieurs
+ * dizaines de mégaoctets — une pièce jointe suffit — coûte trois fois sa taille en mémoire et fige
+ * l'onglet avant que le moteur ne voie quoi que ce soit.
+ *
+ * Le dépôt de fichier appliquait déjà ce plafond ; le chemin webmail, non. Il n'y avait aucune
+ * raison à cette dissymétrie, sinon qu'un fichier vient de l'utilisateur et qu'un message vient de
+ * n'importe qui — ce qui plaide dans l'autre sens.
+ */
+export const MAX_RAW_BYTES = 10 * 1024 * 1024;
+
 export type MessageAccessReason =
   | 'no-message-open'
   | 'identifiers-unavailable'
   | 'request-failed'
   | 'unexpected-response'
+  | 'message-too-large'
   | 'source-unavailable';
 
 /**

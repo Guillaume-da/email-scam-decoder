@@ -1,6 +1,6 @@
 import { readCached, throttle, writeCached } from '../cache/raw-cache';
 import { binaryStringToBytes, bytesToBinaryString } from '../../core/parsing/bytes';
-import { MessageAccessError } from '../../types/message-source';
+import { MAX_RAW_BYTES, MessageAccessError } from '../../types/message-source';
 import type { MessageSource, RawMessage } from '../../types/message-source';
 import type { OpenMessage } from '../../types/webmail-adapter';
 import type { GmailTarget } from './dom-probe';
@@ -20,6 +20,21 @@ export const VIEW_OM_SOURCE_ID = 'gmail-view-om';
 function buildUrl(accountIndex: string, ik: string, permMsgId: string): string {
   const params = new URLSearchParams({ ui: '2', ik, view: 'om', permmsgid: permMsgId });
   return `https://${GMAIL_HOST}/mail/u/${accountIndex}/?${params.toString()}`;
+}
+
+/**
+ * Le message dépasse le plafond commun aux sources.
+ *
+ * Refusé, et **dit** : le §2.2 interdit de présenter en « aucun signal détecté » un message qu'on
+ * n'a pas lu. L'interface affiche la même bannière que pour des en-têtes indisponibles, avec sa
+ * propre phrase.
+ */
+function tooLarge(bytes: number): MessageAccessError {
+  const megabytes = Math.round(MAX_RAW_BYTES / (1024 * 1024));
+  return new MessageAccessError(
+    'message-too-large',
+    `Le message pèse ${Math.round(bytes / (1024 * 1024))} Mo, au-delà du plafond de ${megabytes} Mo.`,
+  );
 }
 
 /**
@@ -100,9 +115,20 @@ export function createViewOmSource(message: OpenMessage<GmailTarget>): MessageSo
         );
       }
 
+      // Annoncée avant d'être lue, quand Gmail l'annonce : refuser sur l'en-tête évite de charger
+      // en mémoire ce qu'on a déjà décidé de ne pas analyser.
+      const announced = Number(response.headers.get('content-length'));
+      if (Number.isFinite(announced) && announced > MAX_RAW_BYTES) {
+        throw tooLarge(announced);
+      }
+
       // Lu en octets, jamais en texte : `response.text()` décoderait en UTF-8 et détruirait
       // définitivement un corps `8bit` en ISO-8859-1 ou windows-1252. Voir core/parsing/bytes.ts.
-      const body = bytesToBinaryString(await response.arrayBuffer());
+      const buffer = await response.arrayBuffer();
+      // Et vérifiée après lecture : l'en-tête peut manquer, ou mentir.
+      if (buffer.byteLength > MAX_RAW_BYTES) throw tooLarge(buffer.byteLength);
+
+      const body = bytesToBinaryString(buffer);
       stop('fetch');
 
       stop = clock();

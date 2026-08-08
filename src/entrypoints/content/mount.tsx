@@ -369,6 +369,8 @@ function reasonToSentence(error: MessageAccessError): string {
       return 'La récupération du message brut a échoué.';
     case 'unexpected-response':
       return 'La réponse reçue n’avait pas le format attendu.';
+    case 'message-too-large':
+      return 'Le message est trop volumineux pour être analysé.';
     default:
       return 'Le message brut n’est pas accessible.';
   }

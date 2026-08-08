@@ -10,6 +10,7 @@
  */
 
 import { bytesToBinaryString } from '../parsing/bytes';
+import { MAX_RAW_BYTES } from '../../types/message-source';
 import { looksLikeRfc822 } from './rfc822';
 
 /**
@@ -18,8 +19,12 @@ import { looksLikeRfc822 } from './rfc822';
  * Le brut voyage en chaîne binaire dans `runtime.sendMessage`, qui sérialise en JSON : au-delà, la
  * page se fige avant que le moteur ne voie quoi que ce soit. L'analyse, elle, a ses propres bornes
  * (`MAX_ANALYZED_CHARS`, `src/core/limits.ts`) et n'a pas besoin de celle-ci.
+ *
+ * Le plafond est commun à toutes les sources — voir `MAX_RAW_BYTES`. Il vivait ici seul, ce qui
+ * laissait le chemin webmail sans aucune borne : un fichier déposé était refusé, le même message
+ * reçu dans la boîte ne l'était pas.
  */
-export const MAX_IMPORT_BYTES = 10 * 1024 * 1024;
+export const MAX_IMPORT_BYTES = MAX_RAW_BYTES;
 
 export type ImportRejection = 'empty' | 'too-large' | 'not-a-message';
 
