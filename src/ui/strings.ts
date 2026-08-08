@@ -253,7 +253,7 @@ const FR: Strings = {
     ruleCount: (shown, total) =>
       shown === total ? `${total} combines` : `${shown} combines sur ${total}`,
     privacy:
-      'Analyse entièrement locale : aucun contenu de message ne quitte ce navigateur, et l’extension n’émet aucune requête réseau.',
+      'Analyse entièrement locale : aucun contenu de message ne quitte ce navigateur, et aucun serveur tiers n’est contacté. La seule requête émise va à Gmail lui-même — celle que votre navigateur fait déjà quand vous cliquez sur « Afficher l’original ».',
   },
 };
 
@@ -375,7 +375,7 @@ const EN: Strings = {
     noMatch: 'No technique matches this search.',
     ruleCount: (shown, total) => (shown === total ? `${total} techniques` : `${shown} of ${total}`),
     privacy:
-      'Fully local analysis: no message content leaves this browser, and the extension makes no network request.',
+      'Fully local analysis: no message content leaves this browser, and no third-party server is contacted. The only request made goes to Gmail itself — the one your browser already makes when you click “Show original”.',
   },
 };
 

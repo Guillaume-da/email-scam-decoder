@@ -7,8 +7,10 @@ spam ; ce que personne ne fait, c'est montrer *quelle* combine est employée, av
 réelles du message — le nom affiché face à l'adresse réelle, le texte du lien face à sa destination,
 le caractère cyrillique qui se fait passer pour un `a`.
 
-L'analyse est **entièrement locale**. Aucun contenu de message ne quitte le navigateur, et
-l'extension n'émet aucune requête réseau au moment de l'analyse.
+L'analyse est **entièrement locale**. Aucun contenu de message ne quitte le navigateur, et aucun
+serveur tiers n'est contacté. L'extension émet une seule requête, vers Gmail lui-même : celle que le
+navigateur fait déjà quand on clique « Afficher l'original ». Elle sert à récupérer le message brut,
+et son contenu ne va nulle part ailleurs — voir [Confidentialité](#confidentialité).
 
 ---
 
@@ -100,11 +102,16 @@ sécurité annuelle. Le raisonnement complet est dans
 ## Confidentialité
 
 - Aucune donnée d'e-mail ne quitte le navigateur, à aucun moment.
-- Aucune requête réseau n'est émise pendant l'analyse.
+- Aucun serveur tiers n'est contacté, ni pendant l'analyse ni en dehors. **Une** requête réseau est
+  émise, et une seule : vers `mail.google.com`, en same-origin, pour lire le message brut que Gmail
+  n'expose pas dans son DOM. C'est la requête que le navigateur fait déjà quand on clique
+  « Afficher l'original » ; elle n'envoie rien d'autre que l'identifiant du message ouvert et les
+  cookies de la session en cours. Dire « aucune requête réseau » serait plus court et faux.
 - Ce qui est stocké localement, via `storage.local` et jamais `storage.sync` : le carnet de
   contacts appris (adresse, nom affiché, domaine d'authentification, nombre de messages), les
   expéditeurs que vous avez marqués comme légitimes, la langue choisie, et un cache des messages
-  bruts récemment analysés (50 au maximum).
+  bruts récemment analysés — jusqu'à 50, contenu complet, en-têtes, corps et pièces jointes.
+  Le détail est dans [`PRIVACY.md`](PRIVACY.md).
 - `storage.sync` est écarté délibérément : il relaie les données par les serveurs du navigateur, et
   une liste d'expéditeurs est une liste de correspondants.
 - Tout se supprime en désinstallant l'extension. Les exclusions se retirent une par une depuis la
