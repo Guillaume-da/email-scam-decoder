@@ -1,0 +1,78 @@
+# Journal des versions
+
+Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
+Versions selon [SemVer](https://semver.org/lang/fr/) — avant `1.0.0`, une version mineure peut
+changer un comportement.
+
+## 0.3.0 — 2026-08-08
+
+Première version en état d'être soumise au Chrome Web Store. Aucune règle du catalogue ne change :
+tout ce qui suit relève de l'emballage et de deux corrections d'honnêteté.
+
+### Ajouté
+
+- **Icônes** 16, 32, 48 et 128. Le manifeste n'en avait aucune ; Chrome affichait la pièce de
+  puzzle grise et le store refuse une soumission sans 128 × 128. La source est un SVG versionné,
+  rasterisé par `npm run build:icons`, et les PNG sont committés — la construction de l'extension ne
+  doit dépendre ni du réseau ni d'un binaire natif.
+- **Nom et description du manifeste en anglais**, par `_locales/`. Un test refuse la divergence avec
+  les libellés de l'interface, la description au-delà de 132 caractères, et toute promesse de
+  sûreté.
+- **Politique de confidentialité** en français et en anglais, page d'aide, licence MIT.
+- **Dossier de soumission** au Chrome Web Store dans `docs/store/`.
+- **`tests/raw-cache.test.ts`** — le cache des bruts n'était couvert par aucun test.
+
+### Corrigé
+
+- **Deux comptes Gmail pouvaient se voir répondre le brut l'un de l'autre.** `permmsgid` n'est
+  unique qu'à l'intérieur d'un compte, et la clé de cache ne portait que lui. Le défaut était
+  silencieux par construction : brut valide, aucune erreur, simplement pas le bon message — donc une
+  analyse attribuant à un message les preuves d'un autre. La clé porte désormais l'index de compte.
+  Risque laissé ouvert par l'ADR 001 faute d'un second compte ; il se teste sans compte du tout.
+- **La page d'options affirmait que l'extension n'émettait aucune requête réseau.** C'était faux :
+  la lecture du message brut passe par une requête vers Gmail. La formulation dit maintenant ce qui
+  est vrai et ce qui compte — aucun serveur tiers, une seule requête, vers Gmail lui-même.
+
+### Changé
+
+- L'index du cache des bruts passe à `raw-index-v2`. Les entrées écrites par les versions
+  précédentes sont inatteignables, donc jamais évincées : elles sont effacées au premier chargement
+  plutôt qu'abandonnées dans `storage.local`.
+- L'ADR 009 est rouvert pour le seul couple nom + description du manifeste. Le reste de l'interface
+  n'utilise toujours pas `chrome.i18n`.
+
+### Décidé
+
+- [ADR 017](docs/adr/017-publication-publique-sur-option-a.md) — publier en public sur l'option A,
+  avec son critère de bascule vers l'option B. Revient sur l'engagement de l'ADR 001.
+
+## 0.2.0 — 2026-08-08
+
+Entrée rétrospective, écrite en 0.3.0 : le journal n'existait pas encore.
+
+### Ajouté
+
+- **Le volet latéral remplace la bannière** ([ADR 016](docs/adr/016-volet-lateral.md)). La bannière
+  s'insérait au-dessus du courrier et le repoussait hors de l'écran ; le volet laisse le message
+  lisible pendant qu'on lit le diagnostic. Une pastille dans l'en-tête annonce le niveau et le
+  décompte, le volet porte le détail, un signal à la fois.
+
+### Corrigé
+
+Campagne anti-faux-positifs sur du courrier réel, phase 6 — un avis d'imposition authentique
+sortait en `Danger` :
+
+- cinq faux positifs sur une notification authentique de la DGFiP
+  ([ADR 012](docs/adr/012-courrier-reel-premier-releve.md)) ;
+- quatre faux positifs sur un reçu Stripe authentique
+  ([ADR 013](docs/adr/013-courrier-reel-deuxieme-releve.md)) ;
+- `C4` affirmait connaître une destination qu'elle ignorait
+  ([ADR 014](docs/adr/014-c4-routeur-opaque.md)) ;
+- le CSS d'un gabarit comptait comme du texte affiché
+  ([ADR 015](docs/adr/015-preheader-et-texte-non-rendu.md)).
+
+## Avant 0.2.0
+
+Phases 0 à 6 du découpage de [`docs/PROJET.md`](docs/PROJET.md) : accès au message brut, parsing,
+moteur de règles et catégories A à H, interface, options et glossaire, internationalisation FR/EN,
+durcissement. Les décisions sont documentées une par une dans [`docs/adr/`](docs/adr/).
