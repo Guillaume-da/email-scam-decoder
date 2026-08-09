@@ -28,6 +28,7 @@ import { catalogEntry } from '../src/core/rules/registry';
 import type { AssessmentSummary, ParseSummary } from '../src/types/messages';
 import type { ParsedEmail } from '../src/types/parsed-email';
 import { Banner } from '../src/ui/Banner';
+import { TechnicalDetails } from '../src/ui/TechnicalDetails';
 import { Glossary } from '../src/ui/options/Glossary';
 import { AnalysisPanel } from '../src/ui/panel/AnalysisPanel';
 
@@ -154,6 +155,17 @@ function page(options: {
   bare?: boolean;
   /** Le volet est ancre a la fenetre : toute marge autour de lui serait du vide. */
   flush?: boolean;
+  /**
+   * Cadre dans lequel le composant est place, aux dimensions CSS de la capture.
+   *
+   * `center` centre sur les deux axes — c'est ce que demandent la pastille et le bloc technique.
+   * `right` colle le composant au bord droit et le laisse deborder vers le bas : le volet est
+   * ancre a la fenetre dans Gmail, et il est plus haut que la capture.
+   *
+   * Les dimensions sont en pixels CSS, pas en pixels de l'image : une capture rendue en 640 x 400
+   * a un facteur d'echelle de 2 sort en 1280 x 800, avec un contenu deux fois plus grand.
+   */
+  frame?: { align: 'center' | 'right'; width: number; height: number };
 }): string {
   const body = options.bare
     ? `<div id="root">${options.markup}</div><style>${options.css}</style>`
@@ -164,16 +176,30 @@ function page(options: {
   shadow.innerHTML = ${JSON.stringify(`<style>${options.css}</style>${options.markup}`)};
 </script>`;
 
+  const frame = options.frame;
+  const wrap =
+    frame === undefined
+      ? `#wrap { width: ${options.width}px; padding: ${options.flush === true ? 0 : 24}px; box-sizing: border-box; }`
+      : `#frame { width: ${frame.width}px; height: ${frame.height}px; overflow: hidden; display: flex;
+       align-items: ${frame.align === 'right' ? 'flex-start' : 'center'};
+       justify-content: ${frame.align === 'right' ? 'flex-end' : 'center'}; }
+     #wrap { width: ${options.width}px; box-sizing: border-box; }`;
+
+  const framed =
+    options.frame === undefined
+      ? `<div id="wrap">${body}</div>`
+      : `<div id="frame"><div id="wrap">${body}</div></div>`;
+
   return `<!doctype html>
 <html lang="fr"><head><meta charset="utf-8">
 <style>
   body { margin: 0; background: ${options.background}; font-family: Roboto, Arial, sans-serif; }
-  #wrap { width: ${options.width}px; padding: ${options.flush === true ? 0 : 24}px; box-sizing: border-box; }
+  ${wrap}
 </style></head>
-<body><div id="wrap">${body}</div></body></html>`;
+<body>${framed}</body></html>`;
 }
 
-function shoot(name: string, html: string, size: string, target?: 'store'): void {
+function shoot(name: string, html: string, size: string, target?: 'store', scale?: number): void {
   const htmlPath = join(WORK_DIR, `${name}.html`);
   const dir = target === 'store' ? STORE_DIR : OUTPUT_DIR;
   writeFileSync(htmlPath, html, 'utf8');
@@ -184,7 +210,7 @@ function shoot(name: string, html: string, size: string, target?: 'store'): void
       '--no-sandbox',
       '--disable-gpu',
       '--hide-scrollbars',
-      `--force-device-scale-factor=${target === 'store' ? 1 : 2}`,
+      `--force-device-scale-factor=${scale ?? (target === 'store' ? 1 : 2)}`,
       `--window-size=${size}`,
       `--screenshot=${join(dir, `${name}.png`)}`,
       `file://${htmlPath}`,
@@ -273,6 +299,93 @@ async function main(): Promise<void> {
       ),
     }),
     '604,104',
+  );
+
+  // ------------------------------------------------------------------------------------------
+  // Les captures de la fiche du store, toutes en 1280 x 800 exactement.
+  //
+  // Meme moteur, memes composants, meme feuille de style que le paquet livre : seul le cadre
+  // change. `docs/store/screenshots.md` dit pourquoi elles sont rendues hors de Gmail.
+  // ------------------------------------------------------------------------------------------
+
+  // La pastille est large et courte : dans 1280 x 800 rendus a l'echelle 1, elle se perd. Rendue
+  // dans un cadre CSS de 640 x 400 a un facteur d'echelle de 2, elle sort au meme format d'image
+  // en occupant deux fois plus de place. C'est le meme composant, pas un agrandissement d'image.
+  shoot(
+    '01-pastille',
+    page({
+      host: 'email-scam-decoder-pill',
+      css: contentCss,
+      width: 420,
+      background: '#ffffff',
+      frame: { align: 'center', width: 640, height: 400 },
+      markup: renderToStaticMarkup(
+        createElement(Banner, {
+          state: { status: 'ready', ...scenario },
+          locale: 'fr',
+          open: false,
+          onToggle: () => undefined,
+        }),
+      ),
+    }),
+    '640,400',
+    'store',
+    2,
+  );
+
+  shoot(
+    '02-volet',
+    page({
+      host: 'email-scam-decoder-panel',
+      css: contentCss,
+      width: 436,
+      background: '#f6f8fc',
+      frame: { align: 'right', width: 1280, height: 800 },
+      markup: renderToStaticMarkup(
+        createElement(AnalysisPanel, { ...scenario, locale: 'fr', onClose: () => undefined }),
+      ),
+    }),
+    '1280,800',
+    'store',
+  );
+
+  // L'authentification en echec est plus parlante qu'une authentification qui passe : le bloc
+  // montre alors ce qu'il sert a montrer. `b3` casse DMARC sur une marque usurpee.
+  const authFail = await analyzeFixture('malicious/b-auth/b3-dmarc-fail-brand.eml');
+  shoot(
+    '03-technique',
+    page({
+      host: 'email-scam-decoder-panel',
+      css: contentCss,
+      width: 560,
+      background: '#ffffff',
+      frame: { align: 'center', width: 640, height: 400 },
+      markup: renderToStaticMarkup(
+        createElement(TechnicalDetails, { ...authFail, locale: 'fr', defaultOpen: true }),
+      ),
+    }),
+    '640,400',
+    'store',
+    2,
+  );
+
+  // Le volet plutot que la pastille : c'est lui qui porte la phrase que cette capture existe pour
+  // montrer — « cela ne garantit pas la legitimite de ce message ». La pastille se contente de
+  // « Aucun signal detecte », ce qui, seul, se lit comme un satisfecit.
+  shoot(
+    '05-aucun-signal',
+    page({
+      host: 'email-scam-decoder-panel',
+      css: contentCss,
+      width: 436,
+      background: '#f6f8fc',
+      frame: { align: 'right', width: 1280, height: 800 },
+      markup: renderToStaticMarkup(
+        createElement(AnalysisPanel, { ...legitime, locale: 'fr', onClose: () => undefined }),
+      ),
+    }),
+    '1280,800',
+    'store',
   );
 
   // Capture 4 de `docs/store/screenshots.md`, au format exigé par le store. Même composant, mêmes

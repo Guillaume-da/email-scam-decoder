@@ -34,7 +34,9 @@ par GitHub Pages (`docs/_config.yml` exclut `store/`) : c'est un document de tra
       `gh api -X POST repos/Guillaume-da/email-scam-decoder/pages -f 'source[branch]=main' -f 'source[path]=/docs'`
 - [ ] **Vérifier la politique en navigation privée** :
       `https://guillaume-da.github.io/email-scam-decoder/privacy`
-- [ ] **Prendre les captures d'écran** — voir [`screenshots.md`](screenshots.md)
+- [x] **Captures d'écran** — les cinq sont produites par `npm run build:screenshots`, en 1280 × 800,
+      dans [`screenshots/`](screenshots/). Elles sont rendues hors de Gmail ;
+      [`screenshots.md`](screenshots.md) dit pourquoi et ce que ça coûte
 - [ ] **Compte développeur** Chrome Web Store, frais d'inscription unique
 - [ ] **Adresse de contact vérifiée** dans le tableau de bord — obligatoire depuis 2024
 

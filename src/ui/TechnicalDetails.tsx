@@ -17,10 +17,17 @@ export function TechnicalDetails({
   summary,
   assessment,
   locale,
+  defaultOpen = false,
 }: {
   summary: ParseSummary;
   assessment: AssessmentSummary;
   locale: Locale;
+  /**
+   * Déplie le bloc au premier rendu. N'existe que pour les captures
+   * (`scripts/build-screenshots.ts`) : sur une image fixe, un bloc replié ne montre rien de ce
+   * qu'il contient. Le volet ne le passe pas — le §2.4 veut le jargon disponible, jamais en premier.
+   */
+  defaultOpen?: boolean;
 }) {
   const { technical } = stringsFor(locale);
   const { rows: labels, none } = technical;
@@ -53,7 +60,7 @@ export function TechnicalDetails({
   ];
 
   return (
-    <details className="mt-3 border-t border-slate-200 pt-3 dark:border-slate-700">
+    <details open={defaultOpen} className="mt-3 border-t border-slate-200 pt-3 dark:border-slate-700">
       <summary className="cursor-pointer text-[13px] font-medium text-slate-600 outline-offset-2 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white">
         {technical.summary}
       </summary>
