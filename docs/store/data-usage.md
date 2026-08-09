@@ -63,18 +63,23 @@ aucun de ces usages n'est matériellement possible.
 - Je n'utilise ni ne transfère les données utilisateur pour déterminer une solvabilité ou à des fins
   de prêt.
 
-## URL de la politique de confidentialité
+## Les trois URL du formulaire
 
-```
-https://guillaume-da.github.io/email-scam-decoder/privacy
-```
+| Champ | URL |
+|---|---|
+| Politique de confidentialité | `https://guillaume-da.github.io/email-scam-decoder/privacy/` |
+| Site web de l'extension | `https://guillaume-da.github.io/email-scam-decoder/` |
+| Assistance | `https://github.com/Guillaume-da/email-scam-decoder/issues` |
 
-**Cette URL n'existera qu'une fois le dépôt passé en public.** GitHub Pages ne sert pas un site
-depuis un dépôt privé sans compte payant, et le dépôt est privé pour l'instant. C'est le dernier
-verrou avant la soumission.
+Le dépôt est public et Pages est actif depuis le 9 août 2026 ; les deux premières répondent 200,
+la version anglaise de la politique aussi (`/privacy-en/`).
 
-Vérifier ensuite qu'elle s'ouvre **en navigation privée**, sans authentification. Une politique
-derrière une connexion vaut une politique absente.
+La barre oblique finale n'est pas décorative : chaque page déclare son `permalink` dans son en-tête
+YAML, et c'est cette forme-là qui est servie.
+
+Vérifier tout de même qu'elles s'ouvrent **en navigation privée**, sans authentification : une
+politique derrière une connexion vaut une politique absente, et c'est le genre de chose qu'on ne
+voit pas depuis un navigateur déjà connecté à GitHub.
 
 ## Fonction unique
 
