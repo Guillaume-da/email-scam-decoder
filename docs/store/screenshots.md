@@ -76,8 +76,8 @@ sur quoi elle repose.
 
 ## Capture 4 — Le glossaire *(aucun message nécessaire)*
 
-**Ce qu'elle montre :** le versant pédagogique, et qu'on peut consulter les 56 techniques hors de
-tout message.
+**Ce qu'elle montre :** le versant pédagogique, et qu'on peut consulter tout le catalogue hors de
+tout message. Ne pas réécrire le compte à la main ici : le glossaire l'affiche depuis `CATALOG`.
 
 - Page d'options, section glossaire, avec une recherche saisie pour montrer le filtrage.
 - Se prend directement sur `chrome-extension://<id>/options.html`, sans Gmail.

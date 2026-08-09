@@ -277,6 +277,10 @@ async function main(): Promise<void> {
 
   // Capture 4 de `docs/store/screenshots.md`, au format exigé par le store. Même composant, mêmes
   // fiches, même feuille de style que la page d'options du paquet ; seul le cadre change.
+  //
+  // La recherche est pré-remplie, comme la spec le demande : sur une image fixe, un champ vide ne
+  // dit pas que le glossaire se filtre. « pièce jointe » ne retient que la catégorie D — le compte
+  // affiché passe donc à 4 sur l'ensemble du catalogue, et l'effet du filtre se lit d'un coup.
   shoot(
     '04-glossaire',
     page({
@@ -285,7 +289,9 @@ async function main(): Promise<void> {
       css: optionsCss,
       width: 1280,
       background: '#ffffff',
-      markup: renderToStaticMarkup(createElement(Glossary, { locale: 'fr' })),
+      markup: renderToStaticMarkup(
+        createElement(Glossary, { locale: 'fr', initialQuery: 'pièce jointe' }),
+      ),
     }),
     '1280,800',
     'store',

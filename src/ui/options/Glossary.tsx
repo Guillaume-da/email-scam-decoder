@@ -15,9 +15,13 @@ import { stringsFor } from '../strings';
  *
  * Aucun texte n'est écrit ici. Les fiches viennent de `core/knowledge`, exactement celles que la
  * bannière affiche en contexte : ce que l'utilisateur lit ici est ce qu'il relira sur un message.
+ *
+ * `initialQuery` n'existe que pour le rendu statique des captures (`scripts/build-screenshots.ts`),
+ * qui doit montrer le filtrage à l'œuvre alors qu'aucun événement de saisie ne peut être joué. La
+ * page d'options ne le passe pas : le glossaire s'y ouvre sans filtre.
  */
-export function Glossary({ locale }: { locale: Locale }) {
-  const [query, setQuery] = useState('');
+export function Glossary({ locale, initialQuery = '' }: { locale: Locale; initialQuery?: string }) {
+  const [query, setQuery] = useState(initialQuery);
   const strings = stringsFor(locale);
   const headingId = useId();
   const searchId = useId();
