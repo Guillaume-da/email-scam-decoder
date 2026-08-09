@@ -156,8 +156,8 @@ export const FR: Readonly<Record<string, Explanation>> = {
     title: 'La signature est valide, mais au nom de quelqu’un d’autre',
     technique:
       'C’est le point le moins intuitif du courrier électronique : une signature valide ne prouve ' +
-      'pas l’identité de l’expéditeur affiché. Elle prouve seulement que *quelqu’un* a signé. Ici, ' +
-      'le domaine signataire n’est pas celui que vous lisez dans le champ « De ».',
+      'pas l’identité de l’expéditeur affiché. Elle prouve seulement que quelqu’un a signé, pas ' +
+      'qui. Ici, le domaine signataire n’est pas celui que vous lisez dans le champ « De ».',
     goal:
       'Profiter du fait qu’une signature valide s’affiche souvent comme un gage de confiance, sans ' +
       'que personne ne vérifie au nom de qui elle a été apposée.',
@@ -183,7 +183,7 @@ export const FR: Readonly<Record<string, Explanation>> = {
   C3: {
     title: 'Le nom d’une marque sert de décor devant le vrai domaine',
     technique:
-      'Dans une adresse web, le domaine réellement contacté se lit **à la fin**, juste avant le ' +
+      'Dans une adresse web, le domaine réellement contacté se lit à la fin, juste avant le ' +
       'premier « / ». Tout ce qui précède peut être choisi librement par le propriétaire du domaine. ' +
       'Le nom de la marque est bien là, mais du mauvais côté.',
     goal:
@@ -370,9 +370,9 @@ export const FR: Readonly<Record<string, Explanation>> = {
   D5: {
     title: 'La pièce jointe est une page web',
     technique:
-      'La fausse page de connexion est **dans le fichier**. Aucun lien n’apparaît dans le message, ' +
-      'donc rien à vérifier : la page s’ouvre depuis votre disque, avec une adresse locale qui ne ' +
-      'ressemble à aucun domaine suspect.',
+      'La fausse page de connexion est dans le fichier lui-même. Aucun lien n’apparaît dans le ' +
+      'message, donc rien à vérifier : la page s’ouvre depuis votre disque, avec une adresse ' +
+      'locale qui ne ressemble à aucun domaine suspect.',
     goal:
       'Afficher un formulaire de collecte d’identifiants en échappant à tous les contrôles fondés ' +
       'sur les liens et les noms de domaine.',

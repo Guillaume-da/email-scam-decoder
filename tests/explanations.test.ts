@@ -28,6 +28,15 @@ const BLAMING: Readonly<Record<Locale, RegExp>> = {
   en: /\b(you almost fell|careless|na[ïi]ve|your mistake|you should have known)\b/i,
 };
 
+/**
+ * L'emphase Markdown, `*ceci*` ou `**cela**`.
+ *
+ * Les accents graves ne sont pas visés : les fiches s'en servent pour citer un nom de fichier ou
+ * une extension (`facture.pdf.exe`), et cette convention se lit très bien telle quelle. L'emphase,
+ * elle, n'a aucune raison d'apparaître : elle ne signale rien une fois affichée en toutes lettres.
+ */
+const MARKUP = /\*\*[^*]+\*\*|\*[^*\n]+\*/;
+
 const entriesOf = (locale: Locale): Array<[string, Explanation]> =>
   Object.entries(EXPLANATIONS[locale]);
 
@@ -71,6 +80,17 @@ describe.each(LOCALES)('textes pédagogiques — %s', (locale) => {
   it('donne un conseil actionnable, pas une généralité', () => {
     for (const [ruleId, explanation] of entriesOf(locale)) {
       expect(explanation.advice.length, `${ruleId}`).toBeGreaterThan(30);
+    }
+  });
+
+  it('n’écrit aucun balisage', () => {
+    // Les fiches sont rendues en texte nu, dans le volet comme dans le glossaire. Un `**gras**`
+    // laissé dans une chaîne s'affiche donc tel quel — y compris sur les captures de la fiche du
+    // store, où il se lit comme un défaut du produit.
+    for (const [ruleId, explanation] of entriesOf(locale)) {
+      for (const block of BLOCKS) {
+        expect(MARKUP.test(explanation[block]), `${ruleId} contient du balisage`).toBe(false);
+      }
     }
   });
 });

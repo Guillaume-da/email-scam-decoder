@@ -146,8 +146,8 @@ export const EN: Readonly<Record<string, Explanation>> = {
     title: 'The signature is valid, but in someone else’s name',
     technique:
       'This is the least intuitive part of email: a valid signature does not prove the identity of ' +
-      'the displayed sender. It only proves that *someone* signed. Here, the signing domain is not ' +
-      'the one you read in the "From" field.',
+      'the displayed sender. It only proves that someone signed, not who. Here, the signing ' +
+      'domain is not the one you read in the "From" field.',
     goal:
       'To benefit from a valid signature being displayed as a mark of trust, while nobody checks ' +
       'whose name it was applied in.',
@@ -172,7 +172,7 @@ export const EN: Readonly<Record<string, Explanation>> = {
   C3: {
     title: 'A brand name is used as decoration in front of the real domain',
     technique:
-      'In a web address, the domain actually contacted reads **at the end**, just before the first ' +
+      'In a web address, the domain actually contacted reads at the end, just before the first ' +
       '"/". Everything before it is freely chosen by whoever owns the domain. The brand name is ' +
       'there, but on the wrong side.',
     goal:
@@ -350,9 +350,9 @@ export const EN: Readonly<Record<string, Explanation>> = {
   D5: {
     title: 'The attachment is a web page',
     technique:
-      'The fake sign-in page is **inside the file**. No link appears in the message, so there is ' +
-      'nothing to check: the page opens from your own disk, under a local address that resembles no ' +
-      'suspicious domain.',
+      'The fake sign-in page is inside the file itself. No link appears in the message, so there ' +
+      'is nothing to check: the page opens from your own disk, under a local address that ' +
+      'resembles no suspicious domain.',
     goal:
       'To display a credential collection form while escaping every check based on links and domain ' +
       'names.',
