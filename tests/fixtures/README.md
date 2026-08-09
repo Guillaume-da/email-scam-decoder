@@ -128,6 +128,20 @@ Quatre pièges, tous rencontrés :
   charabia et cassé la structure MIME. Un identifiant mélange presque toujours chiffres et lettres ;
   `Content-Disposition` et `alternative` n'en sont pas.
 
+#### Le cinquième piège : réparer le masquage en l'annulant
+
+La méthode « tout ce qui reste identique au vrai message est un résidu » a une bonne mémoire et un
+mauvais discernement : elle a aussi masqué des sujets de campagne, des noms d'en-têtes
+(`client-ip=`, `smtp.mailfrom=`) et des frontières MIME, qui sont identiques au vrai message sans
+rien révéler de personne. Le commit `d1774ab` a voulu réparer ces dégâts et a restauré **quatre
+fixtures dans leur état d'avant masquage** — ramenant avec elles ce que la passe avait
+correctement retiré.
+
+D'où l'épinglage par empreinte SHA-256 dans `tests/corpus-integrity.test.ts` : les treize fixtures
+tirées du réel y sont figées. Aucune expression régulière ne pouvait tenir ce rôle — le masquage
+conserve la forme, donc un jeton masqué ressemble trait pour trait à un jeton vivant. Quand une de
+ces empreintes casse, **relire le fichier avant de la réécrire**, jamais l'inverse.
+
 #### Adresses IP
 
 Les messages **synthétiques** n'utilisent que les plages de documentation RFC 5737. Les fixtures
