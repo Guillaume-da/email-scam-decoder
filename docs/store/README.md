@@ -26,14 +26,12 @@ par GitHub Pages (`docs/_config.yml` exclut `store/`) : c'est un document de tra
 
 ### Ce qui demande une action hors dépôt
 
-- [x] **Dépôt créé et poussé** — `Guillaume-da/email-scam-decoder`, **privé pour l'instant**
-- [ ] **Basculer le dépôt en public.** C'est le verrou : GitHub Pages ne sert pas un site depuis un
-      dépôt privé sans compte payant, donc pas d'URL de politique, donc pas de soumission possible.
-      `gh repo edit Guillaume-da/email-scam-decoder --visibility public --accept-visibility-change-consequences`
-- [ ] **Activer Pages** sur `main` / dossier `/docs` — Settings › Pages, ou
-      `gh api -X POST repos/Guillaume-da/email-scam-decoder/pages -f 'source[branch]=main' -f 'source[path]=/docs'`
-- [ ] **Vérifier la politique en navigation privée** :
-      `https://guillaume-da.github.io/email-scam-decoder/privacy`
+- [x] **Dépôt créé et poussé** — `Guillaume-da/email-scam-decoder`, **public**
+- [x] **Pages actif** sur `main` / dossier `/docs`
+- [x] **Politique en ligne** — `https://guillaume-da.github.io/email-scam-decoder/privacy/` répond
+      200, la version anglaise aussi (`/privacy-en/`). `store/`, `PROJET.md` et l'addendum sont
+      exclus du site publié et répondent 404, comme voulu.
+      **C'est l'URL `/privacy/` qui va dans le formulaire du store.**
 - [x] **Captures d'écran** — les cinq sont produites par `npm run build:screenshots`, en 1280 × 800,
       dans [`screenshots/`](screenshots/). Elles sont rendues hors de Gmail ;
       [`screenshots.md`](screenshots.md) dit pourquoi et ce que ça coûte
