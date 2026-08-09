@@ -200,30 +200,6 @@ l'écart.
 
 ---
 
-## Publication
-
-Le dossier de soumission est préparé : [`docs/store/`](docs/store/) contient les textes de fiche en
-français et en anglais, la justification de chaque permission, les réponses au formulaire d'usage
-des données, la note au relecteur et le scénario des captures d'écran. La liste de contrôle est dans
-[`docs/store/README.md`](docs/store/README.md).
-
-Ce qui était listé ici comme non résolu l'est désormais, sauf un point :
-
-- ✅ politique de confidentialité — [`docs/privacy.md`](docs/privacy.md), FR et EN, publiable par
-  GitHub Pages ;
-- ✅ déclaration d'usage des données — [`docs/store/data-usage.md`](docs/store/data-usage.md) ;
-- ✅ nom et description du manifeste en français **et** en anglais, par `_locales/` — l'ADR 009 a
-  été rouvert pour ces deux chaînes seulement, et un test interdit aux deux sources de diverger ;
-- ⚠️ **la conformité de l'accès `view=om` aux conditions d'utilisation de Google n'est établie par
-  aucun avis formel.** Elle ne le sera pas avant de soumettre. La décision de publier quand même,
-  ses raisons, ses mitigations et son critère de bascule sont dans
-  [l'ADR 017](docs/adr/017-publication-publique-sur-option-a.md). L'ADR 001 avait promis
-  l'implémentation de l'option B avant la mise en ligne ; l'ADR 017 revient sur cet engagement et
-  dit ce qui le réactiverait.
-
-Reste à faire hors dépôt : créer le dépôt public, activer Pages, prendre les captures d'écran,
-ouvrir le compte développeur.
-
 ## Licence
 
 MIT — voir [`LICENSE`](LICENSE). L'argument principal de cette extension est qu'on peut vérifier ce
