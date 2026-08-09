@@ -4,6 +4,37 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 Versions selon [SemVer](https://semver.org/lang/fr/) — avant `1.0.0`, une version mineure peut
 changer un comportement.
 
+## 0.4.1 — 2026-08-09
+
+Version de soumission au Chrome Web Store. Une seule correction visible dans le produit ; le reste
+prépare le dossier.
+
+### Corrigé
+
+- **Du balisage Markdown s'affichait tel quel dans les fiches pédagogiques.** `C4`, `D5` et `B5`
+  portaient des astérisques d'emphase — `**dans le fichier**`, `*quelqu'un*` — alors que le volet et
+  le glossaire rendent du texte nu. Les trois sont reformulées de manière à garder l'accent sans
+  balisage. Un test par langue interdit le retour de l'emphase ; les accents graves autour d'un nom
+  de fichier restent, c'est une convention de citation lisible telle quelle.
+
+### Ajouté
+
+- **Les cinq captures de la fiche du store**, produites par `npm run build:screenshots` en
+  1280 × 800, depuis les composants du paquet alimentés par le vrai moteur.
+  `docs/store/screenshots.md` dit pourquoi elles sont rendues hors de Gmail et ce que ça coûte.
+- **`Glossary` accepte `initialQuery`, `TechnicalDetails` accepte `defaultOpen`.** Uniquement pour
+  le rendu statique des captures, où aucun événement de saisie ne peut être joué. Ni la page
+  d'options ni le volet ne les passent : leur comportement est inchangé.
+
+### Sécurité
+
+- **Les treize fixtures tirées de courrier réel sont épinglées par empreinte SHA-256.** Le commit
+  `d1774ab` réparait deux lignes de sujet abîmées par une passe de masquage trop gourmande, et avait
+  restauré quatre de ces fichiers dans leur état d'avant masquage — ramenant un lien signé par
+  destinataire. Aucun motif ne pouvait détecter ça : le masquage conserve longueur et classes de
+  caractères, donc un jeton masqué a trait pour trait l'allure d'un jeton vivant. Seule l'identité
+  du contenu approuvé est vérifiable. Le résidu est masqué et l'historique a été réécrit.
+
 ## 0.4.0 — 2026-08-08
 
 Préparation de l'adaptateur par webmail annoncé au §5 de `docs/PROJET.md`. Aucune règle ne change,
