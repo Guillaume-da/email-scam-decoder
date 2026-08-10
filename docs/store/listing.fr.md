@@ -108,6 +108,11 @@ Interface bureau de Gmail uniquement. Français et anglais.
 Le code est public et vérifiable.
 ```
 
+**Pour coller dans le tableau de bord, utiliser `listing.fr.txt`** : même texte, paragraphes sur une
+seule ligne. Le champ du store conserve les retours à la ligne, et les coupures à 100 caractères du
+bloc ci-dessus se retrouveraient telles quelles dans la fiche publiée. Toute modification du texte
+doit être reportée dans les deux fichiers.
+
 ---
 
 ## Ce qu'il ne faut pas écrire
