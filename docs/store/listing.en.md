@@ -101,6 +101,10 @@ Gmail desktop interface only. French and English.
 The source code is public and verifiable.
 ```
 
+**To paste into the dashboard, use `listing.en.txt`**: same text, one line per paragraph. The store
+field preserves line breaks, and the 100-character wrapping of the block above would show up as-is
+in the published listing. Any edit to the text must be carried into both files.
+
 ---
 
 ## What must not be written
